@@ -1,0 +1,37 @@
+{
+  "title": "Load each picture once",
+  "task": "A viewer has tabs, and each tab shows one picture. Loading a picture is slow, so two tabs with the same file must share one picture. When the last tab that shows it closes, the picture is freed. If it is wanted again later, it is loaded again.\n\n`main` and `Picture` are finished. `Picture` prints when it is loaded and when it is freed. Write the class `Library`: `get(file)` returns the picture somebody still has, and otherwise loads it. The library itself must not keep a picture alive.\n\nFor this input\n\n```\nopen left sea.png\nopen right sea.png\nclose left\nclose right\nopen left sea.png\n```\n\nthe output is\n\n```\nload sea.png\nleft shows sea.png, used 1x\nright shows sea.png, used 2x\nfree sea.png\nload sea.png\nleft shows sea.png, used 1x\nbye\nfree sea.png\n```",
+  "checks": [
+    { "name": "the example", "stdin": "open left sea.png\nopen right sea.png\nclose left\nclose right\nopen left sea.png\n", "stdout": "load sea.png\nleft shows sea.png, used 1x\nright shows sea.png, used 2x\nfree sea.png\nload sea.png\nleft shows sea.png, used 1x\nbye\nfree sea.png\n" },
+    { "name": "two different pictures", "stdin": "open a one.png\nopen b two.png\nclose a\n", "stdout": "load one.png\na shows one.png, used 1x\nload two.png\nb shows two.png, used 1x\nfree one.png\nbye\nfree two.png\n" },
+    { "name": "a tab changes to another picture", "stdin": "open a one.png\nopen b one.png\nopen a two.png\nopen b two.png\n", "stdout": "load one.png\na shows one.png, used 1x\nb shows one.png, used 2x\nload two.png\na shows two.png, used 1x\nfree one.png\nb shows two.png, used 2x\nbye\nfree two.png\n" },
+    { "name": "the same picture again in the same tab", "stdin": "open a one.png\nopen a one.png\n", "stdout": "load one.png\na shows one.png, used 1x\na shows one.png, used 1x\nbye\nfree one.png\n" },
+    { "name": "closing a tab that is not there", "stdin": "close a\nopen a one.png\nclose b\n", "stdout": "load one.png\na shows one.png, used 1x\nbye\nfree one.png\n" }
+  ],
+  "hints": [
+    "If the library kept a `shared_ptr` for each file, would anything ever be freed? Which pointer knows a thing without owning it?",
+    "`std::map<std::string, std::weak_ptr<Picture>>` remembers one for each file. For a new file, `[]` makes an empty one.",
+    "Call `lock()` on what you remembered. If the result is not empty, return it.",
+    "Otherwise make the picture with `make_shared`, keep it in a local variable, let the map know it, and return it."
+  ],
+  "quiz": [
+    {
+      "question": "Three `shared_ptr`s own one object, and one `weak_ptr` knows it. Two of the `shared_ptr`s end. What is true?",
+      "options": ["The object is freed, because fewer than half are left", "The object lives, because one owner is left", "The object lives until the `weak_ptr` ends as well"],
+      "answer": 1,
+      "why": "The object lives as long as the count of `shared_ptr`s is above zero. The `weak_ptr` does not count."
+    },
+    {
+      "question": "Why does `weak_ptr` have `lock()` and no `->`?",
+      "options": ["Because it only works with threads", "Because `->` would be too slow", "Because the thing may be gone, so you have to ask and test first"],
+      "answer": 2,
+      "why": "`lock()` gives an owner or an empty pointer. While you hold the owner, the thing cannot vanish in the middle of your work."
+    },
+    {
+      "question": "A function prints the details of a picture that somebody else owns with a `shared_ptr`. What should its parameter be?",
+      "options": ["`const Picture& picture`", "`std::shared_ptr<Picture> picture`", "`std::weak_ptr<Picture> picture`"],
+      "answer": 0,
+      "why": "It only looks, and the caller keeps the picture alive during the call. With a `shared_ptr` parameter it would count up and down for nothing, and could not be used with a picture that is a plain variable."
+    }
+  ]
+}

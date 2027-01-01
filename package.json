@@ -1,0 +1,43 @@
+{
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "mygo dev",
+    "build": "mygo build",
+    "generate": "mygo generate",
+    "dev:web": "vite",
+    "build:web": "tsc --noEmit && vite build && bun scripts/notices.ts && bun scripts/helper.ts",
+    "release": "bun scripts/release.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "tsc --noEmit && bun test src scripts && go vet ./... && go test ./..."
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.98.0",
+    "monaco-editor": "^0.58.0",
+    "mygo-runtime": "1.0.0-beta.20",
+    "radix-ui": "^1.10.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-resizable-panels": "^4.28.2",
+    "sonner": "^2.0.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "mygo-cli": "1.0.0-beta.20",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0",
+    "typescript": "^7",
+    "vite": "^8"
+  }
+}

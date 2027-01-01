@@ -1,0 +1,38 @@
+{
+  "title": "The shortest way out",
+  "task": "A small robot stands in a maze and has to find the exit. The input is a map, at most 50 by 50 fields, and all lines are equally long. `#` is a wall, `.` is free, `S` is where the robot stands, and `E` is the exit. There is exactly one `S` and one `E`.\n\nIn one step the robot moves up, down, left or right, never diagonally and never out of the map. Print the fewest steps from `S` to `E`, or `no way` if it cannot get there.\n\nFor the input\n\n```\nS..#\n.#..\n...E\n```\n\nthe program prints:\n\n```\n5 steps\n```\n\nReading the map and finding a letter in it are written already. Write `shortest_way` with a breadth first search.",
+  "checks": [
+    { "name": "the example", "stdin": "S..#\n.#..\n...E\n", "stdout": "5 steps\n" },
+    { "name": "next to each other", "stdin": "SE\n", "stdout": "1 steps\n" },
+    { "name": "walled in", "stdin": "S#.\n##.\n..E\n", "stdout": "no way\n" },
+    { "name": "a short way and a long one", "stdin": ".......\n.#####.\nS.E..#.\n.###.#.\n.......\n", "stdout": "2 steps\n" },
+    { "name": "a long way round", "stdin": "S#...\n.#.#.\n.#.#.\n.#.#.\n...#E\n", "stdout": "16 steps\n" },
+    { "name": "an open field", "stdin": "S........\n.........\n.........\n.........\n.........\n.........\n.........\n........E\n", "stdout": "15 steps\n" }
+  ],
+  "hints": [
+    "Take the breadth first search with the friends and change three things: the queue holds places, distance is a vector of vectors, and the neighbours are calculated.",
+    "`std::vector<std::vector<int>> distance(rows, std::vector<int>(cols, -1));` makes a map of the same size, full of -1.",
+    "A neighbour is of interest only if it is inside the map, no wall, and not found yet. Check these in this order.",
+    "Return the distance as soon as you take the E out of the queue. If the queue runs empty first, there is no way."
+  ],
+  "quiz": [
+    {
+      "question": "Why does breadth first search find the way with the fewest steps?",
+      "options": ["It tries every possible way and compares them", "The queue hands out all nodes at distance 1 before any at distance 2, and so on", "It always walks in the direction of the goal"],
+      "answer": 1,
+      "why": "When a node is found for the first time, all shorter distances are already done. It knows nothing about directions and compares no complete ways."
+    },
+    {
+      "question": "A search marks a node as visited only when it takes it out of the queue, and not when it puts it in. What happens?",
+      "options": ["The same node can be in the queue several times", "Some nodes are never found", "The distances become negative"],
+      "answer": 0,
+      "why": "Until it is taken out, every neighbour that sees it will add it again. The queue grows, and a queue with a fixed size overflows. Mark it when you find it."
+    },
+    {
+      "question": "You want to know whether two towns belong to the same road network. Distances do not matter. What do you use?",
+      "options": ["Only breadth first search can tell", "A sort", "Either search: start at one town and see whether the other is reached"],
+      "answer": 2,
+      "why": "Both searches visit everything that can be reached. Only for the fewest steps does it have to be breadth first."
+    }
+  ]
+}

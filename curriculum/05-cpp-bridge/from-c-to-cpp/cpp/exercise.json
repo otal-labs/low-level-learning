@@ -1,0 +1,37 @@
+{
+  "title": "Too heavy to fly",
+  "task": "At the airport, a bag may weigh 23 kg. Read bags until the input ends. Each line has the owner's name and the weight in kilos.\n\nFor each bag that is **heavier** than 23 kg, print the owner and how much it is over: the name to the left in 10 characters, then the number to the right in 6 characters with one digit after the point. After all bags, print how many there were and how much is over in total.\n\nFor this input\n\n```\nalice 20.5\nbob 25\nchidi 23\ndana 31.5\n```\n\nthe output is\n\n```\nbob          2.0\ndana         8.5\n4 bags, 10.5 kg over\n```\n\nUse a `std::vector<Bag>` and no `new`, `malloc` or array.",
+  "checks": [
+    { "name": "the example", "stdin": "alice 20.5\nbob 25\nchidi 23\ndana 31.5\n", "stdout": "bob          2.0\ndana         8.5\n4 bags, 10.5 kg over\n" },
+    { "name": "nobody is over", "stdin": "alice 3\nbob 22.9\n", "stdout": "2 bags, 0.0 kg over\n" },
+    { "name": "no bags at all", "stdout": "0 bags, 0.0 kg over\n" },
+    { "name": "exactly at the limit and just above", "stdin": "erin 23\nfarid 23.1\n", "stdout": "farid        0.1\n2 bags, 0.1 kg over\n" },
+    { "name": "a long name keeps its letters", "stdin": "maximiliana 40\ngus 24.5\n", "stdout": "maximiliana  17.0\ngus          1.5\n2 bags, 18.5 kg over\n" }
+  ],
+  "hints": [
+    "`while (std::cin >> next.owner >> next.kilos)` stops by itself at the end of the input. What do you do with `next` inside the loop?",
+    "`over_limit` can compare first and subtract only when there is something over. Exactly 23 is not over.",
+    "The format for a line of the table is `{:<10}{:>6.1f}`, and `std::format` takes the name and the number after it.",
+    "Add to a `double total` in the same `if` that prints the line."
+  ],
+  "quiz": [
+    {
+      "question": "In `for (auto bag : bags) { bag.kilos = 0; }`, what happens to the vector?",
+      "options": ["All bags in it weigh 0 afterwards", "It does not compile, because `bags` cannot be changed in a loop", "Nothing, only copies were changed"],
+      "answer": 2,
+      "why": "Without the `&`, `bag` is a copy of each element. The copy is set to 0 and thrown away. `auto&` changes the bags themselves."
+    },
+    {
+      "question": "What is the type of `n` after `auto n = 3;`?",
+      "options": ["`int`, for as long as `n` exists", "Whatever is put into it later", "There is none until the program runs"],
+      "answer": 0,
+      "why": "`auto` asks the compiler to work the type out from the right side, once. After `n = 2.5;` it holds 2, because it is still an `int`."
+    },
+    {
+      "question": "A C programmer writes `std::vector<int> v(5);` and then looks for the place to call `free`. What do you tell them?",
+      "options": ["Call `v.clear()` before the function ends", "The vector gives its memory back when it goes out of scope", "Call `free(v.data())`"],
+      "answer": 1,
+      "why": "The end of the vector frees what it owns. `free` on its memory would be a second free, of memory that did not even come from `malloc`."
+    }
+  ]
+}

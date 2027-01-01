@@ -1,0 +1,38 @@
+{
+  "title": "A line from a spreadsheet",
+  "task": "A spreadsheet saves each row as one line, with commas between the fields. A field that has a comma in it stands between double quotes. Read one line and print each field on a line of its own, between `[` and `]`.\n\nFor the input `Ghent,\"Sea, sand\",12` it prints:\n\n```\n[Ghent]\n[Sea, sand]\n[12]\n```\n\nThe rules:\n\n- A field can be empty. The line `a,` has two fields, and the second is empty.\n- A field is quoted when its first character is a `\"`. It goes on until the closing `\"`, and these two do not belong to the text.\n- Inside a quoted field, two quotes in a row stand for one: `\"a \"\"b\"\" c\"` is `a \"b\" c`.\n- Behind the closing quote, only a comma or the end of the line may come.\n- In a field without quotes, no `\"` may come.\n\nWhen a character does not fit, print `broken at N`, where `N` is its place in the line, counted from 1, and stop. The end of the line has a place too, one behind the last character: a quoted field that is never closed is broken there. The complete fields before it are printed as usual.\n\nThe line comes one character at a time, and has at most 200. Draw the table on paper before you write: a row for each state, and columns for `\"`, the comma, the end of the line, and everything else.",
+  "checks": [
+    { "name": "the example", "stdin": "Ghent,\"Sea, sand\",12\n", "stdout": "[Ghent]\n[Sea, sand]\n[12]\n" },
+    { "name": "empty fields, one of them in quotes", "stdin": ",\"\",x,\n", "stdout": "[]\n[]\n[x]\n[]\n" },
+    { "name": "two quotes stand for one", "stdin": "\"say \"\"hi\"\"\",\"\"\"\"\n", "stdout": "[say \"hi\"]\n[\"]\n" },
+    { "name": "a quote in a field without quotes", "stdin": "5\" pipe,3\n", "stdout": "broken at 2\n" },
+    { "name": "something behind the closing quote", "stdin": "\"a\"b,c\n", "stdout": "broken at 4\n" },
+    { "name": "a quote that is never closed", "stdin": "x,\"abc\n", "stdout": "[x]\nbroken at 7\n" }
+  ],
+  "hints": [
+    "The state `QUOTE_SEEN` is the one people forget. After a `\"` inside a quoted field you cannot know yet whether it was the closing one. The next character tells you.",
+    "The row for `START`: a `\"` leads to `QUOTED`, a comma or the end of the line leads to `START` again (an empty field is complete), everything else to `PLAIN`. Now write the other three rows, and then `next`.",
+    "When is a field complete? Whenever the new state is `START`. The end of the line does the same as a comma, except inside of the quotes.",
+    "Which characters belong to the text? All that lead to `PLAIN`, and all that lead to `QUOTED`, except when the machine comes from `START`: that one is the opening quote."
+  ],
+  "quiz": [
+    {
+      "question": "What does a state machine have to remember about the characters it has seen?",
+      "options": ["All of them, in an array that grows", "The last two", "Only which state it is in"],
+      "answer": 2,
+      "why": "Everything about the past that matters is in the state. That is what makes it small, and able to work on a text of any length."
+    },
+    {
+      "question": "A tokenizer hangs on the input `5 % 3` and never ends. What is the likely cause?",
+      "options": ["The branch for unknown characters does not move forward", "The number 5 is read twice, because its value was not stored", "The text has no zero at the end"],
+      "answer": 0,
+      "why": "If nothing uses up the `%`, the next call sees the same character again. Every branch has to take at least one."
+    },
+    {
+      "question": "Why draw a table of states and characters before writing the code?",
+      "options": ["The compiler needs the table", "Every combination gets an answer, also the ones you would have forgotten", "It makes the program run faster"],
+      "answer": 1,
+      "why": "Bugs in such programs are nearly always in a case nobody thought of, like the end of the text right after a point. The table has a field for each."
+    }
+  ]
+}

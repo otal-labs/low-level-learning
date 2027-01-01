@@ -1,0 +1,40 @@
+{
+  "title": "Load a table",
+  "task": "Read a table of numbers and print the sum of each row. The input begins with the number of rows and the number of columns, then come the numbers, row by row.\n\nWrite `load_table`. It returns a status and prints nothing. `main` prints the sums, or one line with the error. The possible errors are, in the order in which you find them:\n\n- `error: bad size`: the two sizes are missing, are not numbers, or are not from 1 to 1000.\n- `error: missing value at row R column C`: the input ended too early.\n- `error: bad value at row R column C`: something there is not a whole number.\n\nRows and columns are counted from 1. For this input\n\n```\n2 3\n1 2 3\n4 5 x\n```\n\nthe output is `error: bad value at row 2 column 3`. With `6` instead of `x` it is:\n\n```\n6\n15\n```\n\nPrint the errors on **stdout** in this exercise, so that the checks can see them. If there is an error, print no sums. Every value fits in an `int`, but a sum may not: use `long`. Both the table and the sums come from the heap, and nothing may leak, whatever the input is.",
+  "checks": [
+    { "name": "a good table", "stdin": "2 3\n1 2 3\n4 5 6\n", "stdout": "6\n15\n" },
+    { "name": "a bad value", "stdin": "2 3\n1 2 3\n4 5 x\n", "stdout": "error: bad value at row 2 column 3\n" },
+    { "name": "the input ends", "stdin": "2 2\n1 2\n3\n", "stdout": "error: missing value at row 2 column 2\n" },
+    { "name": "a size of zero", "stdin": "0 4\n", "stdout": "error: bad size\n" },
+    { "name": "a size that is too large", "stdin": "2 1001\n1 2\n", "stdout": "error: bad size\n" },
+    { "name": "a large sum", "stdin": "1 2\n2000000000 2000000000\n", "stdout": "4000000000\n" },
+    { "name": "no input", "stdin": "", "stdout": "error: bad size\n" },
+    { "name": "one number", "stdin": "1 1\n-5\n", "stdout": "-5\n" }
+  ],
+  "hints": [
+    "`scanf(\"%d\", &value)` returns 1 when it worked, 0 when something else stood there, and `EOF` when the input is over. That tells the last two errors apart.",
+    "The row and the column of the error have to get out of `load_table` too. A `struct table` that `load_table` fills can have members for them.",
+    "Let `load_table` fill the struct, and let `main` free `table.values` at the end, whether it worked or not. That is safe if `values` begins as `NULL`.",
+    "In `main`: one variable for the exit, everything that is owned begins as `NULL`, one label at the end."
+  ],
+  "quiz": [
+    {
+      "question": "A function has three resources and five places where it can fail. What does `goto cleanup` give you?",
+      "options": ["It makes the function faster", "The errors no longer have to be checked one by one as they happen", "One place that frees everything, however far the function got"],
+      "answer": 2,
+      "why": "Every check is still there. But none of them has to know what is open at that moment, since freeing `NULL` does nothing."
+    },
+    {
+      "question": "Why should messages about errors go to stderr?",
+      "options": ["stdout may be sent to a file or another program, and the message would end up in the data", "stdout can only be used by main", "stderr is shown in red"],
+      "answer": 0,
+      "why": "The two streams can be sent to different places. Data belongs in one, and what a person should read belongs in the other."
+    },
+    {
+      "question": "Which of these is a case for `assert`?",
+      "options": ["The user typed a letter instead of a number", "A `static` helper gets `NULL`, although all callers in this file check for that", "The file to open does not exist, although the user has typed its name correctly"],
+      "answer": 1,
+      "why": "If the callers are correct, it cannot happen. So when it does, the program has a mistake. The other two happen in correct programs."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "A small shell",
+  "task": "Write a shell. It reads lines until the input ends, and does what they say. Words are separated by one or more spaces. A line has at most 200 characters and 30 words.\n\n- An empty line does nothing.\n- `cd FOLDER` changes the folder of the shell. If that fails, print `cd: cannot go to FOLDER`, and the status is 1, otherwise 0.\n- `status` prints the status of the last command, 0 at the beginning. It does not change the status itself.\n- `exit` ends the shell at once.\n- `COMMAND ARGUMENTS...` runs a program and waits for it. The status is its exit code, 127 if there is no such program, or 128 plus the number of the signal that killed it.\n- `COMMAND ... | COMMAND ...` runs two programs, the output of the first being the input of the second. The status is that of the second. There is at most one `|` in a line. It stands alone between spaces, and there is a command on both sides.\n\nFor the input\n\n```\necho hello   world\nseq 5 | tail -2\nfalse\nstatus\ncd /\npwd\n```\n\nthe output is\n\n```\nhello world\n4\n5\n1\n/\n```\n\nWhen a person is typing, `main` prints a `> ` before each line. In the checks it does not. Messages about a missing program should go to the standard error, so they are not checked.",
+  "checks": [
+    { "name": "the example", "stdin": "echo hello   world\nseq 5 | tail -2\nfalse\nstatus\ncd /\npwd\n", "stdout": "hello world\n4\n5\n1\n/\n" },
+    { "name": "the status of everything", "stdin": "status\ntrue\nstatus\nnosuchprogram\nstatus\nstatus\nsh crash.sh\nstatus\ntrue | false\nstatus\nfalse | true\nstatus\n", "stdout": "0\n0\n127\n127\n139\n1\n0\n" },
+    { "name": "folders", "stdin": "cd nowhere\nstatus\ncd /usr\nstatus\npwd\ncd bin\npwd\n", "stdout": "cd: cannot go to nowhere\n1\n0\n/usr\n/usr/bin\n" },
+    { "name": "a pipe with much in it", "stdin": "seq 100000 | tail -1\nyes | head -3\nseq 3\n", "stdout": "100000\ny\ny\ny\n1\n2\n3\n" },
+    { "name": "exit, and empty lines", "stdin": "echo one\n\nexit\necho two\n", "stdout": "one\n" }
+  ],
+  "hints": [
+    "Take over run and cut from the job runner of the first lesson. The new parts are small when these two work.",
+    "Compare the first word with the built-in names before you fork. cd and exit call chdir and exit in the shell itself.",
+    "For the pipe, go through the words, find the one that is \"|\", and put NULL there. words is then the left command, and &words[i + 1] the right one.",
+    "fflush(stdout) before each fork. The output of status and cd is in a buffer, and the child would print it again or too early."
+  ],
+  "quiz": [
+    {
+      "question": "Why can cd not be a program like ls?",
+      "options": ["Because it needs permissions that programs do not have", "Because it would change the folder of the child, which ends right after", "Because it has no output"],
+      "answer": 1,
+      "why": "Every process has a folder of its own. Only the shell can change that of the shell."
+    },
+    {
+      "question": "In seq 5 | tail -2, the parent forgets to close the writing end. What do you see?",
+      "options": ["4 and 5, and then an error message", "Nothing is wrong, since the parent does not write", "Nothing, and the shell does not come back"],
+      "answer": 2,
+      "why": "tail prints when its input has ended. It never ends, as long as somebody could still write."
+    },
+    {
+      "question": "Why does the shell first start both programs and only then wait?",
+      "options": ["The first may fill the pipe, and needs the second to empty it", "waitpid can only be called once", "The second one would otherwise run in the wrong folder"],
+      "answer": 0,
+      "why": "With little output it would work either way. With much, the writer waits for a reader that was never started."
+    }
+  ]
+}

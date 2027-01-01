@@ -1,0 +1,9 @@
+{
+  "linux": {
+    "recommends": {
+      "deb": ["pulseaudio-utils"],
+      "rpm": ["pulseaudio-utils"],
+      "arch": ["libpulse: choose the microphone and the speakers for a spoken conversation"]
+    }
+  }
+}

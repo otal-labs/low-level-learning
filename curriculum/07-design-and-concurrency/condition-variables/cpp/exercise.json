@@ -1,0 +1,37 @@
+{
+  "title": "A queue that can be closed",
+  "task": "`main` reads words and puts them into a queue. Three workers take them out and count words and letters. Everything is finished except for three functions of `BoundedQueue`, and the members they need:\n\n- `push` puts an item in. While the queue is full, it waits. It also keeps `most_` up to date, the largest size there ever was.\n- `pop` takes the oldest item out. While the queue is empty, it waits. When the queue is empty **and** closed, it returns `std::nullopt`.\n- `close` says that no more items will come. Items that are still inside are worked on. No worker may be left sleeping.\n\nNo thread may run in circles while it waits.\n\nFor this input\n\n```\nthe quick order of things\n```\n\nthe output is\n\n```\n5 words, 21 letters\nnever too full\n```",
+  "sanitizer": "thread",
+  "checks": [
+    { "name": "the example", "stdin": "the quick order of things\n", "stdout": "5 words, 21 letters\nnever too full\n" },
+    { "name": "no words, and the workers still go home", "stdout": "0 words, 0 letters\nnever too full\n" },
+    { "name": "fewer words than workers", "stdin": "one\n", "stdout": "1 words, 3 letters\nnever too full\n" },
+    { "name": "many more words than places", "stdin": "a bb ccc dddd eeeee ffffff ggggggg hhhhhhhh a bb ccc dddd eeeee ffffff ggggggg hhhhhhhh a bb ccc dddd eeeee ffffff ggggggg hhhhhhhh a bb ccc dddd eeeee ffffff ggggggg hhhhhhhh a bb ccc dddd eeeee ffffff ggggggg hhhhhhhh\n", "stdout": "40 words, 180 letters\nnever too full\n" }
+  ],
+  "hints": [
+    "Begin with `push` and `pop` from the lesson. You need two condition variables, and one `bool` for the closing.",
+    "If your program does not end, a worker is asleep in `pop`. Which second reason has to let it out of `wait`?",
+    "After `wait` in `pop` there are two cases: there is an item, or the queue is empty and closed. Look at `items_` to find out which.",
+    "`close` concerns all workers. `notify_one` wakes only one of them."
+  ],
+  "quiz": [
+    {
+      "question": "A thread notifies, and at this moment nobody is waiting. What happens to the notification?",
+      "options": ["It is lost", "It is kept for the next one who waits", "The thread that notifies waits until somebody comes"],
+      "answer": 0,
+      "why": "That is why the condition itself is a variable. Whoever comes later sees that it is true and does not go to sleep at all."
+    },
+    {
+      "question": "Why does `wait` need a `std::unique_lock` and not a `std::lock_guard`?",
+      "options": ["A `lock_guard` works only in one thread", "A `unique_lock` is faster", "`wait` has to unlock the mutex while it sleeps, and lock it again afterwards"],
+      "answer": 2,
+      "why": "A `lock_guard` holds its mutex from beginning to end. If the sleeper kept it, nobody could ever change the condition."
+    },
+    {
+      "question": "What is wrong with `if (items_.empty()) { not_empty_.wait(lock); }`?",
+      "options": ["Nothing, it saves one look at the queue", "After waking up, the queue can be empty all the same", "`wait` must not be called in a member function"],
+      "answer": 1,
+      "why": "Another thread may have been faster, and a thread may be woken without a reason. Look again after every wakeup, or give `wait` the condition."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "title": "C systems",
+  "summary": "C the way operating systems and libraries are written.",
+  "lessons": [
+    "preprocessor",
+    "many-files",
+    "bits",
+    "integers",
+    "function-pointers",
+    "files",
+    "opaque-types",
+    "errors",
+    "state-machines",
+    "calculator"
+  ],
+  "highlighted": false
+}

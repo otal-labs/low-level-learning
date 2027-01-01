@@ -1,0 +1,36 @@
+{
+  "title": "Describe the build",
+  "build": "cmake",
+  "task": "The C++ files of this program are finished, and you write the `CMakeLists.txt`. The one that is there builds something, but not what is wanted.\n\n```\nCMakeLists.txt\nsrc/main.cpp                    includes tariff/tariff.h\ntariff/include/tariff/tariff.h\ntariff/src/tariff.cpp           includes tariff/tariff.h\n```\n\nWhat it has to describe:\n\n- The project is called `parcels` and has the version `1.4`.\n- A library `tariff` from `tariff/src/tariff.cpp`. Its header folder is for everybody who uses it.\n- `tariff` needs at least C++20, and so does everybody who includes its header.\n- `tariff.cpp` is compiled with the definition `TARIFF_CENTS_PER_KG=120`. That is the library's own business: `main.cpp` must not see it.\n- A program `app` from `src/main.cpp`, which uses the library.\n- `app` is compiled with the definition `APP_VERSION`, and its value is the version of the project, as a text in quotes.\n- If nobody chooses a build type, it is `Release`.\n\nThe program tells what it finds. It has to print\n\n```\nversion 1.4\nC++20 or later: yes\nrelease build: yes\nsees the tariff's secret: no\n3 kg cost 360 cents\n```\n\nWith numbers as arguments, it only prints the price of each: `app 1 10` prints `120` and `1200`.",
+  "checks": [
+    { "name": "the whole description", "stdout": "version 1.4\nC++20 or later: yes\nrelease build: yes\nsees the tariff's secret: no\n3 kg cost 360 cents\n" },
+    { "name": "prices", "args": ["1", "10"], "stdout": "120\n1200\n" },
+    { "name": "nothing weighs nothing", "args": ["0"], "stdout": "0\n" }
+  ],
+  "hints": [
+    "Work in the order of the task, and run after each line. Every point is one command, and the lesson has all of them but the last.",
+    "Settings that a user of the library needs are PUBLIC. The others are PRIVATE. Go through the four commands about tariff and decide for each.",
+    "The build type is a variable. if(NOT CMAKE_BUILD_TYPE) ... endif() goes around the line that sets it, and it stands before the targets.",
+    "set(CMAKE_BUILD_TYPE Release) sets the variable. For the version, project() takes VERSION 1.4, and then PROJECT_VERSION has it. The quotes around ${PROJECT_VERSION} belong to the value."
+  ],
+  "quiz": [
+    {
+      "question": "A library uses zlib only in its .cpp files. How should it link to it?",
+      "options": ["PUBLIC, because the program needs zlib in the end", "INTERFACE, because zlib is somebody else's", "PRIVATE, because its header does not mention zlib"],
+      "answer": 2,
+      "why": "The users of the library never see zlib when they compile. CMake still links it into the program, so PRIVATE is enough."
+    },
+    {
+      "question": "A colleague says that the program is much slower on their computer. They configured with cmake -S . -B build. What do you ask first?",
+      "options": ["Which build type did you choose?", "Did you delete the build folder before?", "Which version of make do you have?"],
+      "answer": 0,
+      "why": "Without a build type there is no optimisation at all. -DCMAKE_BUILD_TYPE=Release changes that."
+    },
+    {
+      "question": "The linker says: cannot find -lnetwrok. What happened?",
+      "options": ["The library's folder is missing in target_include_directories", "A target name is misspelled in target_link_libraries", "The library network was built with another build type"],
+      "answer": 1,
+      "why": "CMake knows no target called netwrok, so it takes the word for a system library and hands it to the linker."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Watch it merge",
+  "task": "Write a merge sort that puts the **largest first**, and show its work. Read whole numbers until there are no more, at most 100. After every merge print the part that has just been joined. At the end print all numbers after `Sorted:`.\n\nFor the input `5 2 9 7` the program prints:\n\n```\n5 2\n9 7\n9 7 5 2\nSorted: 9 7 5 2\n```\n\nThe first line is the left half, the second the right half, and the third the two together. Split at `from + (to - from) / 2`, and sort the left half before the right, so that your lines come in the same order. With fewer than two numbers nothing is merged, and only the last line appears.\n\n`print_part` and `main` are finished. Write `merge` and `merge_sort`.",
+  "checks": [
+    { "name": "the example", "stdin": "5 2 9 7\n", "stdout": "5 2\n9 7\n9 7 5 2\nSorted: 9 7 5 2\n" },
+    { "name": "an odd number of values", "stdin": "1 2 3 4 5\n", "stdout": "2 1\n5 4\n5 4 3\n5 4 3 2 1\nSorted: 5 4 3 2 1\n" },
+    { "name": "equal and negative values", "stdin": "-3 8 -3\n", "stdout": "8 -3\n8 -3 -3\nSorted: 8 -3 -3\n" },
+    { "name": "two values", "stdin": "4 6\n", "stdout": "6 4\nSorted: 6 4\n" },
+    { "name": "one value", "stdin": "42\n", "stdout": "Sorted: 42\n" },
+    { "name": "no values", "stdin": "", "stdout": "Sorted:\n" }
+  ],
+  "hints": [
+    "Write merge first and test it alone: call it from main with values that are two sorted halves already, such as 9 5 7 2 with the middle at 2.",
+    "Largest first changes one single comparison. Which one?",
+    "`merge_sort` has a base case, a middle, two calls of itself and one call of `merge`. If you see endless lines or a stack overflow, look at the base case."
+  ],
+  "quiz": [
+    {
+      "question": "In a merge of 100 and 100 sorted values, how many values does each round look at?",
+      "options": ["All that are left", "The two at the front", "One from the middle of each half"],
+      "answer": 1,
+      "why": "Both halves are sorted, so the smallest of all that are left must be one of the two fronts. That is the whole reason why joining is so cheap."
+    },
+    {
+      "question": "Merge sort gets data that is sorted already. What happens?",
+      "options": ["It splits and joins as always, with about n log n steps", "It notices that and stops at once", "It becomes as slow as n²"],
+      "answer": 0,
+      "why": "Nothing in it depends on the order. Insertion sort is the one that is done quickly with sorted data."
+    },
+    {
+      "question": "Why does merge write into a second array?",
+      "options": ["To keep the original in case of an error", "Because recursion needs one for each call", "Because writing into the first would destroy values that are still to be read"],
+      "answer": 2,
+      "why": "If the smallest value comes from the right half, it belongs into the first box, and a value of the left half is still standing there."
+    }
+  ]
+}

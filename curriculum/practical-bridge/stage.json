@@ -1,0 +1,17 @@
+{
+  "title": "Practical bridge",
+  "summary": "The tools a real codebase expects you to know.",
+  "lessons": [
+    "compiling-and-linking",
+    "make",
+    "cmake",
+    "debugging-with-gdb",
+    "debugging-with-lldb",
+    "sanitizers",
+    "profiling",
+    "cache-friendly-code",
+    "testing-larger-code",
+    "reading-a-codebase"
+  ],
+  "highlighted": true
+}

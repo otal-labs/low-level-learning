@@ -1,0 +1,38 @@
+{
+  "title": "The longest line",
+  "task": "Read text line by line until the input ends, and find the longest line. A line can have **any** length, so an array with a fixed size does not do.\n\nWrite a growing array of characters for this. Start with a small capacity and double it when it is full.\n\nPrint the number of characters in the longest line, without the end of the line, and then the line itself. If several lines are equally long, take the first of them:\n\n```\n9: over here\n```\n\nThat is the output for this input:\n\n```\nhello\nover here\nbye\n```\n\nIf there is no input at all, or only empty lines, print `0:`. The last line of the input may or may not end with a new line.",
+  "checks": [
+    { "name": "the example", "stdin": "hello\nover here\nbye\n", "stdout": "9: over here\n" },
+    { "name": "the first of two", "stdin": "one\ntwo\nsix\n", "stdout": "3: one\n" },
+    { "name": "no end after the last line", "stdin": "a\nbcd", "stdout": "3: bcd\n" },
+    { "name": "no input", "stdin": "", "stdout": "0:\n" },
+    { "name": "300 characters", "stdin": "short\nabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\nend\n", "stdout": "300: abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\n" },
+    { "name": "empty lines between", "stdin": "\n\nab\n\n", "stdout": "2: ab\n" }
+  ],
+  "hints": [
+    "Begin with a struct for text and a function `text_push` that adds one `char`. It is `list_push` with another type.",
+    "You need two texts: the current line, and the longest so far. An empty text for the next line can keep its memory: set count to 0.",
+    "When a line is finished and longer than the best, the two structs can trade places. Then nothing has to be copied.",
+    "Print with `printf(\"%zu: \", best.count)` and then a loop with `putchar`. Then you need no zero at the end. Do not forget the last line if the input ends without a new line."
+  ],
+  "quiz": [
+    {
+      "question": "A list has count 8 and capacity 8. You push one more, with doubling. What happens?",
+      "memory": {"areas": [{"cells": [{"label": "data", "to": "heap"}, {"label": "count", "value": "8"}, {"label": "capacity", "value": "8"}]}, {"name": "heap", "array": ["3", "1", "4", "1", "5", "9", "2", "6"]}]}, "options": ["Eight elements may be copied, and the capacity is 16", "One element is stored behind the eight, and the capacity becomes 9", "The push fails because the list is full"],
+      "answer": 0,
+      "why": "There is no room, so a piece for 16 is asked for and the eight old elements go there. The next seven pushes only store."
+    },
+    {
+      "question": "Somebody grows a list by 1000 places each time, instead of doubling. What does that mean for ten million elements?",
+      "options": ["It is as good as doubling, because 1000 places are far more than one push needs", "It fails sooner or later, because `realloc` wants sizes that are powers of two", "It moves ten thousand times, with more elements each time"],
+      "answer": 2,
+      "why": "A fixed amount only makes the square smaller by a constant. The growth has to be a share of the size for the average to stay small."
+    },
+    {
+      "question": "Why should you keep the index 3 and not the address of element 3?",
+      "options": ["An index needs less memory", "The next push can move all elements, and then the address is no longer valid", "An address cannot be stored in a struct"],
+      "answer": 1,
+      "why": "The index is counted from wherever the data is now. The address leads to the old piece, which `realloc` has freed."
+    }
+  ]
+}

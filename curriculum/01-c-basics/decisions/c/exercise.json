@@ -1,0 +1,37 @@
+{
+  "title": "What does the parcel cost?",
+  "task": "A post office weighs what you bring and tells you the price. Read the weight in grams, a whole number, and one letter: `s` for standard or `e` for express. Print the kind of mail and its price.\n\n| Weight | Kind | Price |\n| --- | --- | --- |\n| up to 100 g | Letter | 2 |\n| up to 2000 g | Packet | 5 |\n| up to 20000 g | Parcel | 12 |\n\n\"Up to\" includes the number itself. Express costs twice as much. If the weight is zero, negative or over 20000, print `Refused`.\n\nFor the input `750 e` the program prints:\n\n```\nPacket: 10\n```\n\nReading is written already. The letter is always `s` or `e`.",
+  "checks": [
+    { "name": "the example", "stdin": "750 e\n", "stdout": "Packet: 10\n" },
+    { "name": "the heaviest letter", "stdin": "100 s\n", "stdout": "Letter: 2\n" },
+    { "name": "the heaviest packet", "stdin": "2000 s\n", "stdout": "Packet: 5\n" },
+    { "name": "the heaviest parcel by express", "stdin": "20000 e\n", "stdout": "Parcel: 24\n" },
+    { "name": "too heavy", "stdin": "20001 s\n", "stdout": "Refused\n" },
+    { "name": "nothing on the scale", "stdin": "0 e\n", "stdout": "Refused\n" }
+  ],
+  "hints": [
+    "There are two separate questions here, how heavy and how fast. You do not need every combination of the two.",
+    "Begin the chain with the weights you refuse. Each later else if then only needs the upper end of its range.",
+    "Keep a number that is 1 for standard and 2 for express, and multiply each price by it."
+  ],
+  "quiz": [
+    {
+      "question": "A chain asks `if (n > 0)`, then `else if (n > 100)`, then `else`. What happens for `n = 500`?",
+      "options": ["The second part runs, because it fits better", "The first part runs", "The first and the second part run"],
+      "answer": 1,
+      "why": "The first true condition wins, and 500 is greater than 0. The second question can never be reached with a true answer. Ask the narrower question first."
+    },
+    {
+      "question": "Which condition is true exactly when `hour` is from 22 up to 5 at night, on a clock from 0 to 23?",
+      "options": ["`hour >= 22 && hour <= 5`", "`22 <= hour <= 5`", "`hour >= 22 || hour <= 5`"],
+      "answer": 2,
+      "why": "No number is at least 22 and at most 5 at the same time, so `&&` can never be true here. One of the two is enough: that is `||`."
+    },
+    {
+      "question": "`level` is 3. What does `if (level = 0)` do?",
+      "options": ["It sets `level` to 0, and the braces are skipped", "It compares, and the braces are skipped", "It sets `level` to 0, and the braces run"],
+      "answer": 0,
+      "why": "One `=` changes the variable. The condition is then the value 0, which counts as false. So nothing seems to happen, but `level` is no longer 3."
+    }
+  ]
+}

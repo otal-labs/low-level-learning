@@ -1,0 +1,36 @@
+{
+  "title": "Five bugs in the guest list",
+  "task": "The program in the starter compiles without a warning. It reads names with the number of people each guest brings, and prints a summary. **It has five memory bugs.** Find and repair them. You do not have to write anything new.\n\nThe input has any number of lines with a name and a number. The output has the first guest, then the guest who brings the most people (the first of them, if there are several), and then how many people come, counting the guests themselves:\n\n```\nfirst: Tom brings 1\nmost: Priya brings 4\npeople: 7\n```\n\nThat is the output for `Tom 1` and `Priya 4`: two guests who bring five. For no guests at all, only `people: 0` is printed.\n\nRun it, read the report, repair that one bug, and run it again. The next bug can only show itself when the one before is gone.",
+  "checks": [
+    { "name": "the example", "stdin": "Tom 1\nPriya 4\n", "stdout": "first: Tom brings 1\nmost: Priya brings 4\npeople: 7\n" },
+    { "name": "no guests", "stdin": "", "stdout": "people: 0\n" },
+    { "name": "one guest, alone", "stdin": "Ann 0\n", "stdout": "first: Ann brings 0\nmost: Ann brings 0\npeople: 1\n" },
+    { "name": "several bring the same", "stdin": "Io 2\nUma 3\nBo 3\nKit 1\nLen 0\n", "stdout": "first: Io brings 2\nmost: Uma brings 3\npeople: 14\n" }
+  ],
+  "hints": [
+    "first is taken while the vector is still growing. When is it safe to look for the first guest?",
+    "One of the bugs gives no report but a wrong number. Which member of Summary has no first value?",
+    "How often does the loop in `summarise` run when there are three guests? And what is `guests[0]` when there are none?",
+    "The last bug is a leak. summary is made with new. Does it have to be?"
+  ],
+  "quiz": [
+    {
+      "question": "`int* p = &list[0]; list.push_back(5);` When may you still use `p`?",
+      "options": ["Always, the first element never moves", "Never rely on it: the vector may have moved its elements", "Only if the new element is not negative"],
+      "answer": 1,
+      "why": "If there was no room left, all elements are in a new place and the old one is freed. You can take the address again afterwards, or keep the index."
+    },
+    {
+      "question": "The report names two places in your code: a read on line 30, freed on line 12. What do you do first?",
+      "options": ["Decide which of the two is wrong", "Remove line 12", "Test for `nullptr` on line 30"],
+      "answer": 0,
+      "why": "Either the memory was given back too early, or it was used too late. `nullptr` does not help: the pointer still holds the old address."
+    },
+    {
+      "question": "Your program runs through once without any report. What do you know?",
+      "options": ["It has no memory bugs", "It has no leaks, but there may be other bugs", "This run did nothing that the checks can see"],
+      "answer": 2,
+      "why": "Only what was executed was checked, and memory that is read before it is written is not found at all. Try other inputs, above all the empty one."
+    }
+  ]
+}

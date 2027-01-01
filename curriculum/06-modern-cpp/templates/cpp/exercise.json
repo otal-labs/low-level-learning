@@ -1,0 +1,37 @@
+{
+  "title": "A tally for everything",
+  "task": "The first word of the input says what follows: `numbers`, `words` or `letters`. Count how often each value comes, and print one line for each different value, in the order in which it came **first**: the value, a colon, a space, and the count.\n\nNumbers are read as `int`, words as `std::string`, and letters as `char`. Write the counting and the reading only once: make `Tally` a class template, and write a function template `read_all<T>()` that returns a `Tally<T>`.\n\nFor this input\n\n```\nwords red blue red green red\n```\n\nthe output is\n\n```\nred: 3\nblue: 1\ngreen: 1\n```",
+  "checks": [
+    { "name": "the example", "stdin": "words red blue red green red\n", "stdout": "red: 3\nblue: 1\ngreen: 1\n" },
+    { "name": "numbers, also negative ones", "stdin": "numbers 7 -2 7 0 -2 7\n", "stdout": "7: 3\n-2: 2\n0: 1\n" },
+    { "name": "letters without spaces between them", "stdin": "letters abca\n", "stdout": "a: 2\nb: 1\nc: 1\n" },
+    { "name": "numbers are compared as numbers", "stdin": "numbers 05 5 +5\n", "stdout": "5: 3\n" },
+    { "name": "nothing to count", "stdin": "words\n", "stdout": "" }
+  ],
+  "hints": [
+    "First repair `add` for `int`: go through the entries, and when the value is there already, count it and return.",
+    "Put `template <typename T>` above the class and replace `int` by `T`, but only where it means the value. The count stays an `int`.",
+    "`read_all` has no parameter from which `T` could be deduced. So the call has to name it: `read_all<std::string>()`.",
+    "Inside `read_all`, `T value{};` makes an empty value of the type, and `std::cin >> value` knows how to read it."
+  ],
+  "quiz": [
+    {
+      "question": "A template is used with `int`, `double` and `int` again. How many functions does the compiler make from it?",
+      "options": ["One that works for all types", "Two", "Three, one for each call"],
+      "answer": 1,
+      "why": "One for each different type. Both calls with `int` use the same one."
+    },
+    {
+      "question": "An error message of forty lines begins inside `/usr/include/c++/13`. Where do you look first?",
+      "options": ["At the first line with `error:`, and then at the `required from here` in your own file", "At the last line, because it is the newest", "At the library file, to find the bug in it"],
+      "answer": 0,
+      "why": "The first error says what was missing, and `required from here` shows your line that asked for it. The rest is the way between them."
+    },
+    {
+      "question": "`template <typename T> T half(T x);` is announced in a header, and its body is in `half.cpp`. What happens in `main.cpp`?",
+      "options": ["Everything works, as with any function", "The compiler reports a syntax error in the header", "It compiles, and the linker finds no `half` for the type you use"],
+      "answer": 2,
+      "why": "While `half.cpp` is compiled, nobody says which types are needed, so nothing is made. The body has to be in the header."
+    }
+  ]
+}

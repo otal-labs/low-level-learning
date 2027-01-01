@@ -1,0 +1,39 @@
+{
+  "title": "Marks in an arena",
+  "task": "Give an arena a way to go back halfway: a **mark**. A function can set a mark, take what it needs for a while, and go back to the mark. What was taken before the mark stays.\n\nThe arena in the starter has a block of 64 bytes. Read commands until the input ends:\n\n- `take SIZE ALIGN`: take a piece. Print `at N`, where `N` is how far the piece is from the beginning of the block, or `full` if it does not fit. After `full`, nothing has changed.\n- `mark`: set a mark at what is used now. There can be several marks.\n- `back`: go back to the latest mark and remove it, so that the next `back` goes to the one before. Without any mark, go back to the beginning.\n\nWhen the input ends, print `peak N`: the largest number of bytes that was ever in use at the same time, counted from the beginning of the block, with padding.\n\nFor this input\n\n```\ntake 5 1\nmark\ntake 8 8\ntake 48 1\nback\ntake 2 2\n```\n\nthe output is\n\n```\nat 0\nat 8\nat 16\nat 6\npeak 64\n```",
+  "checks": [
+    { "name": "the example", "stdin": "take 5 1\nmark\ntake 8 8\ntake 48 1\nback\ntake 2 2\n", "stdout": "at 0\nat 8\nat 16\nat 6\npeak 64\n" },
+    { "name": "a piece that does not fit changes nothing", "stdin": "take 60 4\ntake 8 8\ntake 4 4\ntake 1 1\n", "stdout": "at 0\nfull\nat 60\nfull\npeak 64\n" },
+    { "name": "back without a mark", "stdin": "take 10 1\nback\ntake 3 1\n", "stdout": "at 0\nat 0\npeak 10\n" },
+    { "name": "no commands", "stdin": "", "stdout": "peak 0\n" },
+    { "name": "an alignment beyond the end", "stdin": "take 1 1\ntake 1 128\ntake 1 1\n", "stdout": "at 0\nfull\nat 1\npeak 2\n" },
+    { "name": "a gigantic size", "stdin": "take 1 1\ntake 18446744073709551615 1\ntake 1 1\n", "stdout": "at 0\nfull\nat 1\npeak 2\n" },
+    { "name": "marks inside marks", "stdin": "take 4 4\nmark\ntake 4 4\nmark\ntake 4 4\nback\ntake 1 1\nback\ntake 1 1\nback\ntake 1 1\n", "stdout": "at 0\nat 4\nat 8\nat 8\nat 4\nat 0\npeak 12\n" }
+  ],
+  "hints": [
+    "`take` is the function from the lesson. It returns `void*`, so convert it for the subtraction: `static_cast<std::byte*>(piece) - arena.data.get()`.",
+    "A mark is nothing but a copy of used. The latest mark is removed first, so the marks are a stack, and a vector can be one.",
+    "The peak only has to be looked at in one place: right after used has become larger.",
+    "The gigantic size is the largest `std::size_t`. Which of the two ways to compare is safe with it?"
+  ],
+  "quiz": [
+    {
+      "question": "When is an arena a bad choice?",
+      "options": ["When there are thousands of small pieces", "When the pieces have different sizes", "When each piece ends at another time"],
+      "answer": 2,
+      "why": "An arena can only give back everything, or everything after a mark. Pieces that come and go on their own need an owner each."
+    },
+    {
+      "question": "Why does a `std::string` in an arena leak?",
+      "options": ["The arena takes back its bytes, but the string's own memory on the heap is never freed", "A string is not aligned correctly", "Strings are too large for an arena"],
+      "answer": 0,
+      "why": "A long string keeps its characters in a separate piece from new. Only the end of the string would free that, and the arena never ends the things in it."
+    },
+    {
+      "question": "5 bytes of an arena are used. You take 4 bytes with alignment 4. How many are used afterwards?",
+      "options": ["9", "12", "8"],
+      "answer": 1,
+      "why": "The next multiple of 4 is 8. The piece goes from 8 to 12, and bytes 5 to 7 are padding."
+    }
+  ]
+}

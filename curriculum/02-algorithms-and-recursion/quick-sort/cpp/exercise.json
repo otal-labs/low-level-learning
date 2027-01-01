@@ -1,0 +1,37 @@
+{
+  "title": "The best offer first",
+  "task": "You compare offers for a new chair. Each line has the shop, one word with at most 19 letters, the price in cents, and how many days the delivery takes. There are at most 50 lines. The program prints the best offer first:\n\n- The cheaper one comes first.\n- If the price is the same, the one that is delivered sooner comes first.\n- If that is the same as well, the shops come in alphabetical order.\n\nFor the input\n\n```\nWoodland 12900 5\nSitwell 9950 14\nErgo 12900 2\nBasil 9950 14\n```\n\nthe program prints:\n\n```\nBasil 99.50 in 14 days\nSitwell 99.50 in 14 days\nErgo 129.00 in 2 days\nWoodland 129.00 in 5 days\n```\n\nEverything is written except for the comparison. All names begin with a capital letter, and no two offers are the same.",
+  "checks": [
+    { "name": "the example", "stdin": "Woodland 12900 5\nSitwell 9950 14\nErgo 12900 2\nBasil 9950 14\n", "stdout": "Basil 99.50 in 14 days\nSitwell 99.50 in 14 days\nErgo 129.00 in 2 days\nWoodland 129.00 in 5 days\n" },
+    { "name": "only the price differs", "stdin": "Alba 300 1\nCord 100 1\nBird 200 1\n", "stdout": "Cord 1.00 in 1 days\nBird 2.00 in 1 days\nAlba 3.00 in 1 days\n" },
+    { "name": "only the days differ", "stdin": "Alba 500 9\nBird 500 30\nCord 500 4\n", "stdout": "Cord 5.00 in 4 days\nAlba 5.00 in 9 days\nBird 5.00 in 30 days\n" },
+    { "name": "cheap and slow beats dear and quick", "stdin": "Quick 2000000000 0\nSlow 5 365\n", "stdout": "Slow 0.05 in 365 days\nQuick 20000000.00 in 0 days\n" },
+    { "name": "more than sixteen offers", "stdin": "R 7 1\nQ 7 1\nP 7 1\nO 7 1\nN 7 1\nM 7 1\nL 7 1\nK 7 1\nJ 7 1\nI 7 1\nH 7 1\nG 7 1\nF 7 1\nE 7 1\nD 7 1\nC 7 1\nB 7 1\nA 7 1\n", "stdout": "A 0.07 in 1 days\nB 0.07 in 1 days\nC 0.07 in 1 days\nD 0.07 in 1 days\nE 0.07 in 1 days\nF 0.07 in 1 days\nG 0.07 in 1 days\nH 0.07 in 1 days\nI 0.07 in 1 days\nJ 0.07 in 1 days\nK 0.07 in 1 days\nL 0.07 in 1 days\nM 0.07 in 1 days\nN 0.07 in 1 days\nO 0.07 in 1 days\nP 0.07 in 1 days\nQ 0.07 in 1 days\nR 0.07 in 1 days\n" },
+    { "name": "no offers", "stdin": "", "stdout": "" }
+  ],
+  "hints": [
+    "Take the rules one at a time. When may you look at the days at all?",
+    "If the prices are different, the answer is settled: the cheaper one comes first. Only the code after that deals with equal prices.",
+    "The lesson has the same shape with two rules. You need three."
+  ],
+  "quiz": [
+    {
+      "question": "After one partition the pivot stands at index 8. What do you know about it?",
+      "options": ["It is in its final place", "Everything to its left is sorted", "It is the value in the middle"],
+      "answer": 0,
+      "why": "Everything smaller is on its left, so exactly 8 values come before it in the finished order. The sides themselves are still mixed."
+    },
+    {
+      "question": "Quick sort takes the last value as its pivot. Which input makes it slow?",
+      "options": ["Values in random order", "Values that are all different", "Values that are already sorted"],
+      "answer": 2,
+      "why": "The last one is then the largest, one side is empty, and each round gets rid of a single value. That gives n levels instead of log n."
+    },
+    {
+      "question": "What must the comparison for `std::sort` say when `a` and `b` are equal?",
+      "options": ["true", "`false`", "It does not matter"],
+      "answer": 1,
+      "why": "The question is whether `a` comes before `b`, and equal values do not. With `<=` the function says yes in both directions, and `std::sort` may run out of the vector."
+    }
+  ]
+}

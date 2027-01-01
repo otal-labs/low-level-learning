@@ -1,0 +1,37 @@
+{
+  "title": "A small web server",
+  "task": "Write the part of a web server that reads a request and answers it. It is the function `handle_request` in `server.c`. It gets a connection that has already been accepted, handles one request and returns. `main` closes the connection.\n\n`main` plays the browser. For each line of the input, such as `GET /`, it makes a connection, sends a complete request with that method and path, and prints the answer. The lines `raw TEXT` send TEXT followed by an empty line instead. The requests arrive in small pieces.\n\nRead until the empty line that ends the headers. Then answer:\n\n| Request | Status | Body |\n| --- | --- | --- |\n| `GET /` | `200 OK` | `welcome` |\n| `GET /hello/NAME` | `200 OK` | `hello NAME`. NAME is everything behind the second slash and is not empty |\n| `GET /visits` | `200 OK` | `N visits`, where N is the number of all requests since the start, with this one |\n| `GET` with any other path | `404 Not Found` | `not found` |\n| any other method | `405 Method Not Allowed` | `only GET` |\n| a first line that does not have three parts, or whose third part does not begin with `HTTP/` | `400 Bad Request` | `bad request` |\n\nEvery body ends with a line end. An answer consists of the status line, the three headers `Content-Type: text/plain`, `Content-Length` and `Connection: close` in this order, an empty line and the body. All lines before the body end with `\\r\\n`. `main` leaves the `\\r` out when it prints, so for the input `GET /hello/Ada` the output is\n\n```\nHTTP/1.1 200 OK\nContent-Type: text/plain\nContent-Length: 10\nConnection: close\n\nhello Ada\n```\n\nIf the headers are longer than 4000 bytes, or the browser hangs up before the empty line, answer with `400 Bad Request`. A request like that counts as a visit too.",
+  "checks": [
+    { "name": "a greeting", "stdin": "GET /hello/Ada\n", "stdout": "HTTP/1.1 200 OK\nContent-Type: text/plain\nContent-Length: 10\nConnection: close\n\nhello Ada\n" },
+    { "name": "the front page, and a page that is not there", "stdin": "GET /\nGET /secret\nGET /hello/\n", "stdout": "HTTP/1.1 200 OK\nContent-Type: text/plain\nContent-Length: 8\nConnection: close\n\nwelcome\nHTTP/1.1 404 Not Found\nContent-Type: text/plain\nContent-Length: 10\nConnection: close\n\nnot found\nHTTP/1.1 404 Not Found\nContent-Type: text/plain\nContent-Length: 10\nConnection: close\n\nnot found\n" },
+    { "name": "counting visits", "stdin": "GET /\nraw nonsense\nGET /visits\n", "stdout": "HTTP/1.1 200 OK\nContent-Type: text/plain\nContent-Length: 8\nConnection: close\n\nwelcome\nHTTP/1.1 400 Bad Request\nContent-Type: text/plain\nContent-Length: 12\nConnection: close\n\nbad request\nHTTP/1.1 200 OK\nContent-Type: text/plain\nContent-Length: 9\nConnection: close\n\n3 visits\n" },
+    { "name": "other methods, and three parts that are no HTTP", "stdin": "DELETE /visits\nraw GET / FTP/1.0\nraw GET /\n", "stdout": "HTTP/1.1 405 Method Not Allowed\nContent-Type: text/plain\nContent-Length: 9\nConnection: close\n\nonly GET\nHTTP/1.1 400 Bad Request\nContent-Type: text/plain\nContent-Length: 12\nConnection: close\n\nbad request\nHTTP/1.1 400 Bad Request\nContent-Type: text/plain\nContent-Length: 12\nConnection: close\n\nbad request\n" },
+    { "name": "headers without an end", "stdin": "flood\n", "stdout": "HTTP/1.1 400 Bad Request\nContent-Type: text/plain\nContent-Length: 12\nConnection: close\n\nbad request\n" }
+  ],
+  "hints": [
+    "Three steps make it manageable: read the headers into a buffer, take the first line apart, send an answer. Write a function for each.",
+    "Read into a buffer with room for a zero at the end, and put that zero behind what you have after each read. Then strstr(buffer, \"\\r\\n\\r\\n\") tells whether the end is there.",
+    "sscanf(buffer, \"%15s %1999s %15s\", method, path, version) == 3 takes the first line apart. But cut the text at the first \\r\\n before, or it takes a word from the next line. A \" %c\" at the end of the format finds a fourth part, which is one too many.",
+    "One function that gets the status and the body can send every answer. snprintf returns the length, and strlen(body) is the Content-Length."
+  ],
+  "quiz": [
+    {
+      "question": "A server answers with Content-Length: 100 and sends 80 bytes, keeping the connection open. What does the browser do?",
+      "options": ["It shows the 80 bytes at once and is content", "It waits for the other 20", "It sends the request again with a smaller length"],
+      "answer": 1,
+      "why": "The length is a promise. The browser cannot know that nothing more will come."
+    },
+    {
+      "question": "A server joins its folder and the path of the request: /srv/www + /../../etc/passwd. What is wrong?",
+      "options": ["The path has too many slashes, and open fails", "Nothing, because browsers never send such a path", "It hands out files from outside of its folder"],
+      "answer": 2,
+      "why": "Anybody can send any text, with nc for example. A path from outside has to be checked before it is used."
+    },
+    {
+      "question": "Why must the server read in a loop until it finds the empty line?",
+      "options": ["The request may arrive in several pieces", "The headers are sent in random order", "read returns one line at a time"],
+      "answer": 0,
+      "why": "TCP has no messages. The empty line is the agreed mark for the end of the headers, wherever the pieces are cut."
+    }
+  ]
+}

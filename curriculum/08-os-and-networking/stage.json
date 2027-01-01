@@ -1,0 +1,17 @@
+{
+  "title": "OS and networking",
+  "summary": "Processes, files, signals and sockets.",
+  "lessons": [
+    "processes",
+    "file-descriptors",
+    "pipes",
+    "signals",
+    "virtual-memory",
+    "small-shell",
+    "sockets",
+    "protocols",
+    "http-server",
+    "many-clients"
+  ],
+  "highlighted": false
+}

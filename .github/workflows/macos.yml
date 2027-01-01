@@ -1,0 +1,85 @@
+# Tries the app on a Mac: the Go tests with every lesson, the build, and a first start with a picture of it. It runs by hand:
+# gh workflow run macos.yml --ref <branch>
+# With a version it only builds and starts that version, and keeps the files for a release: scripts/release.ts runs it so.
+name: macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: macos-latest has a processor of Apple's, macos-15-intel one of Intel's
+        default: macos-latest
+      version:
+        description: The version to build for a release, empty to run the tests
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ inputs.version }}
+      FETCH_TOOLS: /Users/runner/.local/share/low-level-voice
+      LIVE_TOOLS: /Users/runner/.local/share/low-level-voice
+      LOGS: /tmp/logs
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+      - name: Build the app
+        run: |
+          mkdir -p $LOGS
+          (sw_vers; /usr/bin/clang --version; cmake --version; ls -l /bin/sh; /bin/sh -c 'ulimit -a') > $LOGS/system.txt 2>&1
+          bun install --frozen-lockfile
+          if [ -n "$VERSION" ]; then sed -i '' "s/version: \"[^\"]*\"/version: \"$VERSION\"/" mygo.config.ts; fi
+          bun run build -- -platform darwin/universal 2>&1 | tee $LOGS/build.txt
+      - name: Start it once
+        if: success() || failure()
+        run: |
+          open build/darwin-universal/*.app
+          sleep 20
+          screencapture -x $LOGS/window.png || true
+          pgrep -fl LowLevelLearning | tee $LOGS/running.txt
+          osascript -e 'quit app "LowLevelLearning"' || true
+      - name: The files of a release
+        if: inputs.version != ''
+        run: |
+          [ -s $LOGS/running.txt ]
+          cd build/darwin-universal
+          codesign --verify --deep --strict *.app
+          COPYFILE_DISABLE=1 tar --no-xattrs -czf "$(basename *.dmg .dmg)-darwin-universal.tar.gz" *.app
+      - uses: actions/upload-artifact@v7
+        if: inputs.version != ''
+        with:
+          name: release
+          path: |
+            build/darwin-universal/*.dmg
+            build/darwin-universal/*.tar.gz
+            build/darwin-universal/install.sh
+      - name: Go tests and every lesson
+        if: (success() || failure()) && inputs.version == ''
+        run: |
+          go vet ./... > $LOGS/vet.txt 2>&1 || echo "vet failed" >> $LOGS/failed
+          go test -timeout 5m ./internal/tools > $LOGS/tools.txt 2>&1 || echo "tools failed" >> $LOGS/failed
+          try() { name=$1; shift; go test -v -timeout 9m "$@" > $LOGS/$name.txt 2>&1 || echo "$name failed" >> $LOGS/failed; }
+          try live ./internal/live
+          try lessons ./curriculum &
+          (try toolchain ./internal/toolchain; try voice ./internal/voice
+           try others $(go list ./... | grep -v -e /curriculum -e /internal/toolchain -e /internal/live -e /internal/voice -e /internal/tools)) &
+          wait
+          for f in $LOGS/*.txt; do echo "== $f"; grep -E '^(ok|FAIL|---|\? |panic)|^ *--- FAIL' "$f" | grep -v PASS | head -60 || true; done
+          [ ! -e $LOGS/failed ] || { cat $LOGS/failed; exit 1; }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mac
+          path: /tmp/logs

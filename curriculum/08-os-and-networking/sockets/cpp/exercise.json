@@ -1,0 +1,36 @@
+{
+  "title": "A server that counts words",
+  "task": "Write the server of a small service: somebody calls, sends a text, and gets back how many words and letters it has.\n\nThe class `Socket` from the lesson is in `socket.h`, with everything that the client needs. For each line of the input, the client calls the server, sends the line without its line end, ends its half of the connection, reads the answer until the server hangs up, and prints it.\n\nWrite the class `Server` in `server.cpp`:\n\n- The constructor creates a socket that listens on the loopback, on any free port. If something fails, it throws a `std::system_error`.\n- `port()` returns the number of the port in the normal byte order.\n- `serve_one()` waits for one caller, reads everything until the caller has finished, sends the answer and hangs up. The answer is one line: `W words, L letters`. A word is a group of characters without spaces, and a letter is any character that is no space.\n\nFor the input\n\n```\nthe ferry leaves at nine\nhello\n```\n\nthe output is\n\n```\n5 words, 20 letters\n1 words, 5 letters\n```\n\nA text can arrive in several pieces.",
+  "checks": [
+    { "name": "the example", "stdin": "the ferry leaves at nine\nhello\n", "stdout": "5 words, 20 letters\n1 words, 5 letters\n" },
+    { "name": "many spaces", "stdin": "   two    words   \n", "stdout": "2 words, 8 letters\n" },
+    { "name": "no text at all", "stdin": " \n", "stdout": "0 words, 0 letters\n" },
+    { "name": "a long text in pieces", "stdin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb cc\n", "stdout": "3 words, 251 letters\n" },
+    { "name": "nobody calls", "stdout": "\n" }
+  ],
+  "hints": [
+    "The constructor is the first part of main in the lesson. The member for the listener is initialised in the initialiser list, and bind and listen come in the body.",
+    "Remember the port in a member when getsockname has told it. ntohs turns it back into the normal byte order.",
+    "serve_one is five lines if you use Socket for the caller, read_all for its text, and a std::istringstream to take the words apart. The destructor of the caller hangs up."
+  ],
+  "quiz": [
+    {
+      "question": "Why can a Socket be moved but not copied?",
+      "options": ["Copying a number is slower than moving it", "Two copies would close the same descriptor twice, and the second time it may already be somebody else's", "The system forbids two descriptors for one connection"],
+      "answer": 1,
+      "why": "The descriptor is a thing with one owner, like memory in a unique_ptr. After closing, its number is given to the next open or accept."
+    },
+    {
+      "question": "A server handles three callers at the same time. How many sockets has it open?",
+      "options": ["4", "1", "3"],
+      "answer": 0,
+      "why": "One for each caller, and the listener, which goes on waiting for new ones."
+    },
+    {
+      "question": "A client sends its question and then waits for the answer. The server uses read_all, and both hang. What is missing?",
+      "options": ["The server has to call accept again", "The client has to call connect a second time", "The client has to end its half with shutdown, or the protocol must say how long the question is"],
+      "answer": 2,
+      "why": "The server cannot know that the question is complete. As long as the other side could still write, read waits."
+    }
+  ]
+}

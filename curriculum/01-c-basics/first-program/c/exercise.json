@@ -1,0 +1,32 @@
+{
+  "title": "A door sign",
+  "task": "Print a sign for a door. It has to look exactly like this, three lines and nothing else:\n\n```\n+--------+\n| Closed |\n+--------+\n```\n\nThe frame is made of `+`, `-` and `|`. There are eight `-` between the corners.",
+  "checks": [
+    { "name": "prints the sign", "stdout": "+--------+\n| Closed |\n+--------+\n" }
+  ],
+  "hints": [
+    "One call of `printf` for each line of the sign keeps it readable.",
+    "Compare your output with the task line by line. Does every line end with `\\n`?",
+    "The first and the last line are the same call. The one between them has a space on both sides of the word."
+  ],
+  "quiz": [
+    {
+      "question": "A program calls `printf(\"a\");` and then `printf(\"b\\n\");`. What is printed?",
+      "options": ["`a` and `b` on two lines", "`ab` on one line", "`a b` on one line, with a space"],
+      "answer": 1,
+      "why": "The first call has no `\\n`, so the second goes on right behind it. `printf` adds no space and no new line by itself."
+    },
+    {
+      "question": "The compiler reports an error. What did the program print?",
+      "options": ["Nothing, it never ran", "Everything up to the line with the error", "The error message"],
+      "answer": 0,
+      "why": "The program only exists once it has been translated. The message comes from the compiler, not from your program."
+    },
+    {
+      "question": "The error names line 8, and line 8 looks right. Where do you look next?",
+      "options": ["At the end of the file", "At the line with `#include`", "At the line before it"],
+      "answer": 2,
+      "why": "The compiler reports the place where it noticed. A missing semicolon is noticed at whatever comes next, often on the following line."
+    }
+  ]
+}

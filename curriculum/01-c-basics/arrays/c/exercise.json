@@ -1,0 +1,38 @@
+{
+  "title": "A month of rain",
+  "task": "Read how many millimetres of rain fell on each day, as whole numbers, until there are no more. There are never more than 31. Then print three lines: the average with two digits after the point, on how many days it rained more than the average, and which day was the wettest. The first number is day 1. If two days are equally wet, print the earlier one.\n\nFor the input `0 4 11 1 4` the program prints:\n\n```\nAverage: 4.00\nAbove average: 1\nWettest day: 3\n```\n\nThe two days with exactly 4 are not above the average. If there are no numbers at all, print `No days` and nothing else.\n\nWrite the two functions first, and then use them in `main`. Take out the line in `main` that prints what is there now.",
+  "checks": [
+    { "name": "the example", "stdin": "0 4 11 1 4\n", "stdout": "Average: 4.00\nAbove average: 1\nWettest day: 3\n" },
+    { "name": "two wettest days", "stdin": "7 20 3 20\n", "stdout": "Average: 12.50\nAbove average: 2\nWettest day: 2\n" },
+    { "name": "one day", "stdin": "9\n", "stdout": "Average: 9.00\nAbove average: 0\nWettest day: 1\n" },
+    { "name": "a dry week", "stdin": "0 0 0 0 0 0 0\n", "stdout": "Average: 0.00\nAbove average: 0\nWettest day: 1\n" },
+    { "name": "a full month", "stdin": "1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 32\n", "stdout": "Average: 2.00\nAbove average: 1\nWettest day: 31\n" },
+    { "name": "no numbers", "stdin": "", "stdout": "No days\n" }
+  ],
+  "hints": [
+    "Why can you not count the days above the average while you read? Because you only know the average at the end. So there are at least two loops: read first, look again afterwards.",
+    "Handle the empty month right after reading. An average of no numbers would divide by zero.",
+    "An average of 12 instead of 12.50 comes from dividing two ints.",
+    "Return the index of the wettest day from the function, and add 1 only where you print it."
+  ],
+  "quiz": [
+    {
+      "question": "`int a[5];` Which index belongs to the last box?",
+      "options": ["5", "4", "It depends on what is stored"],
+      "answer": 1,
+      "why": "The indexes start at 0, so five boxes are 0, 1, 2, 3 and 4. `a[5]` would be the first place behind the array."
+    },
+    {
+      "question": "A program without a sanitizer reads `a[5]` from an array of 5 ints. What happens?",
+      "options": ["C stops the program with an error", "The result is 0", "Nobody checks, and it probably gets some bytes that belong to something else"],
+      "answer": 2,
+      "why": "C trusts you. The program may look fine for years, which makes this mistake so dangerous. The sanitizer in this app does check."
+    },
+    {
+      "question": "A function gets an `int` and an array, and changes both. What does the caller see?",
+      "options": ["Only the array has changed", "Both have changed", "Neither has changed"],
+      "answer": 0,
+      "why": "The `int` was copied. For the array only the place where it begins was handed over, so the function worked on the caller's own boxes."
+    }
+  ]
+}

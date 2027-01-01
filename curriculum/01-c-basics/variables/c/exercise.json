@@ -1,0 +1,32 @@
+{
+  "title": "Two cars change places",
+  "task": "Two parking spaces, A and B, each hold one car. The number of the car is kept in a variable. The program prints who stands where. Then the cars change places, and it prints the same line again. At the end it prints the parking fee, which is 3.5, with two digits after the point.\n\nThe output has to be:\n\n```\nA: 417 B: 902\nA: 902 B: 417\nFee: 3.50\n```\n\nDo the swap by moving values between variables. Do not write the numbers 417 and 902 a second time: the swap should still work if somebody parks two other cars in the first two lines.",
+  "checks": [
+    { "name": "swaps the cars and prints the fee", "stdout": "A: 417 B: 902\nA: 902 B: 417\nFee: 3.50\n" }
+  ],
+  "hints": [
+    "Try `space_a = space_b;` first and print both. Which number is now in neither box?",
+    "Two real cars could not swap spaces either without a third place to wait. Make a third variable.",
+    "Save one car in the third variable before you write over its space. That takes three assignments, and the order matters."
+  ],
+  "quiz": [
+    {
+      "question": "`x` holds 5. The program runs `x = x + 2;` and then `x = x + 2;` once more. What is in `x`?",
+      "options": ["9", "7", "Nothing, because `x` cannot be equal to `x + 2`"],
+      "answer": 0,
+      "why": "`=` means becomes. The right side is worked out with the current value: 5 becomes 7, and 7 becomes 9."
+    },
+    {
+      "question": "A program declares `int points;` and prints it straight away. What appears?",
+      "options": ["Always 0", "The program does not compile", "Whatever was left in those bytes"],
+      "answer": 2,
+      "why": "The declaration reserves the bytes and does not clean them. The compiler only warns, so the program runs and prints rubbish that may look right by accident."
+    },
+    {
+      "question": "The variable `price` holds 4.256. What does `printf(\"%.1f\", price)` do to it?",
+      "options": ["It changes `price` to 4.3", "It prints 4.3 and leaves `price` as it was", "It prints 4.2 and leaves `price` as it was"],
+      "answer": 1,
+      "why": "The gap only says how the value is written out, and `printf` rounds to the nearest. The box still holds 4.256."
+    }
+  ]
+}

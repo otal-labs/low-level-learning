@@ -1,0 +1,37 @@
+{
+  "title": "Does it fit on the label?",
+  "task": "An old label printer has narrow and wide letters. The small letters `i` and `l` are 1 wide, `m` and `w` are 3 wide, and all other characters are 2 wide. A label is 12 wide.\n\nRead words until the input ends. For each, print the word, its width, and `fits` or `is too wide`.\n\nThe widths of the 26 small letters come from a table that the compiler fills: write `make_widths()`, and check the table with `static_assert`. Make `width` a `constexpr` function that takes a `std::string_view`, and let the compiler check `static_assert(width(\"milk\") == 7);`.\n\nFor this input\n\n```\nmilk\nmarmalade\nTea42\n```\n\nthe output is\n\n```\nmilk 7 fits\nmarmalade 19 is too wide\nTea42 10 fits\n```",
+  "checks": [
+    { "name": "the example", "stdin": "milk\nmarmalade\nTea42\n", "stdout": "milk 7 fits\nmarmalade 19 is too wide\nTea42 10 fits\n" },
+    { "name": "exactly as wide as the label", "stdin": "butter\nmmmm\nwwwwl\n", "stdout": "butter 12 fits\nmmmm 12 fits\nwwwwl 13 is too wide\n" },
+    { "name": "narrow letters only", "stdin": "illi\nllllllllllll\n", "stdout": "illi 4 fits\nllllllllllll 12 fits\n" },
+    { "name": "signs that are not letters", "stdin": "{~}\na-b_c!\n", "stdout": "{~} 6 fits\na-b_c! 12 fits\n" },
+    { "name": "no words", "stdout": "" }
+  ],
+  "hints": [
+    "Begin with `make_widths`: give every element a 2 first, and then correct the four letters that are different.",
+    "`c - 'a'` is the position of a small letter in the alphabet, from 0 to 25. For other characters it would be outside of the table, so test first.",
+    "Change `width` to `constexpr int width(std::string_view text)`. A `std::string` can still be passed to it.",
+    "If the compiler says `non-constant condition for static assertion`, something in your function is not `constexpr`."
+  ],
+  "quiz": [
+    {
+      "question": "`constexpr int area(int a, int b)` is called with two numbers that the user typed. What happens?",
+      "options": ["It does not compile", "It runs like an ordinary function while the program runs", "The compiler guesses the numbers"],
+      "answer": 1,
+      "why": "`constexpr` on a function is a permission to use it at compile time, not a duty. `consteval` would refuse this call."
+    },
+    {
+      "question": "What is the difference between `assert(x)` and `static_assert(x)`?",
+      "options": ["`static_assert` is only for static variables", "None, one is the newer spelling", "`assert` checks while the program runs, `static_assert` while it is compiled"],
+      "answer": 2,
+      "why": "So `static_assert` can only use what the compiler knows. In return it can never fail for a user."
+    },
+    {
+      "question": "Why does the table in this lesson carry `static_assert`s next to it?",
+      "options": ["So that anyone who breaks the recipe learns it when compiling", "So that the table is calculated faster", "Because `constexpr` arrays need them"],
+      "answer": 0,
+      "why": "They are tests that cannot be forgotten. They add nothing to the finished program."
+    }
+  ]
+}

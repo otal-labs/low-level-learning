@@ -1,0 +1,36 @@
+{
+  "title": "Four bugs in the guest list",
+  "task": "The program in the starter compiles, though not without a warning. It reads names, keeps each in a linked list, and prints the list in reverse order with its length. **It has four memory bugs.** Find and repair them. You do not have to write anything new.\n\nThe input has any number of names with at most 30 letters. The output has the names, the last one first, and then the count:\n\n```\nPriya\nTom\n2 guests\n```\n\nThat is the output for the names `Tom` and `Priya`. For no names at all it is `0 guests`.\n\nRun it, read the report, repair that one bug, and run it again. The next bug can only show itself when the one before is gone.",
+  "checks": [
+    { "name": "the example", "stdin": "Tom\nPriya\n", "stdout": "Priya\nTom\n2 guests\n" },
+    { "name": "no guests", "stdin": "", "stdout": "0 guests\n" },
+    { "name": "one guest", "stdin": "Ann\n", "stdout": "Ann\n1 guests\n" },
+    { "name": "a long name", "stdin": "Bartholomew-Alexander-Johanson\nIo\n", "stdout": "Io\nBartholomew-Alexander-Johanson\n2 guests\n" }
+  ],
+  "hints": [
+    "Begin with the first report and answer the four questions. How long is the region, and how many bytes were written?",
+    "One of the bugs gives no report but a wrong number. Which member of `struct list` was never given a value?",
+    "clear walks through the list. What does it read from a guest after giving that guest back?",
+    "Every guest has two pieces of memory: the struct, and the copy of the name. Count the `free` calls."
+  ],
+  "quiz": [
+    {
+      "question": "The report says heap-buffer-overflow, WRITE of size 1, 0 bytes after a 10-byte region. What is the likely cause?",
+      "options": ["The piece was freed before the last write to it", "The ending zero of a string did not fit", "The memory was never given back"],
+      "answer": 1,
+      "why": "One byte, exactly behind the end: that is the shape of a string copy for which only `strlen` bytes were asked."
+    },
+    {
+      "question": "Two pointers hold the same address. You call `free` on one and set it to `NULL`. What about the other?",
+      "memory": {"areas": [{"cells": [{"label": "first", "to": "heap"}, {"label": "second", "to": "heap"}]}, {"name": "heap", "array": ["7", "8", "9"]}], "text": "Before `free(first)`."}, "options": ["It still holds the old address and must not be used", "It becomes `NULL` too", "It keeps the memory alive until it is freed as well"],
+      "answer": 0,
+      "why": "There is one piece of memory, and it is gone. The second pointer is an independent variable and knows nothing about that."
+    },
+    {
+      "question": "Your program runs through once without any report. What do you know?",
+      "options": ["It has no memory bugs", "It has no leaks, but it may still have one of the four other bugs", "This run did nothing that the sanitizer can see"],
+      "answer": 2,
+      "why": "Only what was executed was checked, and memory that is read before it is written is not found at all. Try other inputs, above all the empty and the longest."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Words that come back",
+  "task": "A writer wants to know which words they use again and again. Read words until the input ends, each at most 19 letters long, and at most 1000 different ones. Print every word that came more than once, with how often it came, in the order in which the words first appeared. Then print how many different words there were.\n\nFor the input `the sea and the sky and the wind` the program prints:\n\n```\nthe 3\nand 2\n5 different words\n```\n\nWords are the same only if every character is the same: `The` and `the` are two words. Use a `std::unordered_map`.",
+  "checks": [
+    { "name": "the example", "stdin": "the sea and the sky and the wind\n", "stdout": "the 3\nand 2\n5 different words\n" },
+    { "name": "nothing comes twice", "stdin": "one two three\n", "stdout": "3 different words\n" },
+    { "name": "the same letters in another order", "stdin": "stop pots spot tops stop\nopts tops\n", "stdout": "stop 2\ntops 2\n5 different words\n" },
+    { "name": "capitals count", "stdin": "The the THE The\n", "stdout": "The 2\n3 different words\n" },
+    { "name": "one word many times", "stdin": "na na na na na na na na\n", "stdout": "na 8\n1 different words\n" },
+    { "name": "no words", "stdin": "", "stdout": "0 different words\n" }
+  ],
+  "hints": [
+    "The map knows how often each word came, but not in which order. What can you add beside it that keeps an order?",
+    "When a word comes for the first time, its count is still 0. That is the moment to write it down somewhere else as well.",
+    "At the end, walk through the words in the order you wrote down, and ask the map for each count."
+  ],
+  "quiz": [
+    {
+      "question": "Two different words have the same hash. What does a hash table do?",
+      "options": ["The new word replaces the old one", "Both stay in the same bucket, and the words themselves are compared", "It reports an error"],
+      "answer": 1,
+      "why": "This happens all the time, because there are far more words than buckets. The hash only says where to look. The comparison says whether it is the right one."
+    },
+    {
+      "question": "A table has 16 buckets and 16,000 entries, spread evenly. How much work is it to find one?",
+      "options": ["About 1000 comparisons at most", "One comparison", "About 14 comparisons, by halving"],
+      "answer": 0,
+      "why": "Each bucket has about 1000 entries, and they are searched one after the other. That is why the number of buckets has to grow with the entries."
+    },
+    {
+      "question": "`stock` is a `std::unordered_map` with 2 keys. The program runs `if (stock[\"glue\"] == 0)`, and `glue` is not in it. What happens?",
+      "options": ["The program stops, because the key is missing", "Nothing changes, and the condition is false", "The condition is true, and stock now has 3 keys"],
+      "answer": 2,
+      "why": "`[]` adds a missing key with the value 0. If you only want to look, ask `stock.contains(\"glue\")`."
+    }
+  ]
+}

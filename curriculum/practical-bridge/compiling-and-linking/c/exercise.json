@@ -1,0 +1,36 @@
+{
+  "title": "Be the linker",
+  "task": "Write the part of a linker that checks the names. The input is what `nm` says about some object files, one symbol on each line: the file, the letter and the name. There are at most 200 lines, and no file or symbol has more than 60 characters.\n\n```\nmain.o T main\nmain.o U shelf_load\nmain.o U paint\nload.o T shelf_load\nload.o t round_up\nold.o T shelf_load\n```\n\nGo through the lines from the first to the last, and print a line for every problem:\n\n- A `U` for a name that has no `T` in the whole input: `undefined reference to NAME in FILE`\n- A `T` for a name that had a `T` in an earlier line: `multiple definition of NAME in FILE, first in OTHER`, where `OTHER` is the file of the first one.\n\nAt the end, if no file has a `T` for `main`, print `undefined reference to main`. If there was no problem at all, print `linked`.\n\nA `t` is private to its file, so it never helps anybody. For the input above the output is\n\n```\nundefined reference to paint in main.o\nmultiple definition of shelf_load in old.o, first in load.o\n```",
+  "checks": [
+    { "name": "the example", "stdin": "main.o T main\nmain.o U shelf_load\nmain.o U paint\nload.o T shelf_load\nload.o t round_up\nold.o T shelf_load\n", "stdout": "undefined reference to paint in main.o\nmultiple definition of shelf_load in old.o, first in load.o\n" },
+    { "name": "everything fits", "stdin": "main.o U open_door\nmain.o T main\ndoor.o T open_door\n", "stdout": "linked\n" },
+    { "name": "private names do not help, and may repeat", "stdin": "main.o T main\nmain.o U round_up\na.o t round_up\nb.o t round_up\n", "stdout": "undefined reference to round_up in main.o\n" },
+    { "name": "three definitions and no main", "stdin": "a.o T stop\nb.o T stop\nc.o T stop\n", "stdout": "multiple definition of stop in b.o, first in a.o\nmultiple definition of stop in c.o, first in a.o\nundefined reference to main\n" },
+    { "name": "nothing to link", "stdout": "undefined reference to main\n" }
+  ],
+  "hints": [
+    "The definition may come after the line that needs it. So read all lines into an array of structs before you check anything.",
+    "Both rules ask the same question: which is the first line with a T for this name? Write one function that returns its index, or -1.",
+    "For a T line at index i, that function always finds something. If it finds a line before i, you have a multiple definition."
+  ],
+  "quiz": [
+    {
+      "question": "You included <math.h> and call sqrt. The build says: undefined reference to `sqrt'. What is missing?",
+      "options": ["Another #include", "A declaration of sqrt in your file", "-lm at the end of the command"],
+      "answer": 2,
+      "why": "The header worked, or the compiler would have complained. The linker is the one that found no code, and the code is in a library."
+    },
+    {
+      "question": "nm shows \"t check_seat\" in seats.o. main.c calls check_seat. What happens?",
+      "options": ["The linker reports an undefined reference", "It links, because the function exists", "The linker reports a multiple definition"],
+      "answer": 0,
+      "why": "A small t is private to its file, because the function is static. For main.o it is as if it did not exist."
+    },
+    {
+      "question": "A program builds without errors, but on another computer it says: error while loading shared libraries. What does that tell you?",
+      "options": ["It was compiled with the wrong compiler flags", "A library it looks up at the start is not there", "One of its object files was not linked"],
+      "answer": 1,
+      "why": "Shared libraries stay outside of the program and are searched each time it starts. ldd shows which ones it needs."
+    }
+  ]
+}

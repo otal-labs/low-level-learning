@@ -1,0 +1,38 @@
+{
+  "title": "Eight lamps in one byte",
+  "task": "A stage has eight lamps with the numbers 0 to 7. Keep all of them in **one** `unsigned char`, where bit `n` is lamp `n`. All are off at the beginning.\n\nRead commands until the input ends:\n\n- `on N`, `off N`, `flip N`: change one lamp. If `N` is not between 0 and 7, print `no lamp N` and change nothing.\n- `left`: every lamp takes the state of its neighbour with the next smaller number. Lamp 0 takes the state of lamp 7.\n- `show`: print the lamps as eight binary digits with lamp 7 first, then the same byte as two hexadecimal digits, then how many are on.\n\nFor this input\n\n```\non 0\non 7\nshow\nleft\nshow\nflip 9\n```\n\nthe output is\n\n```\n10000001 81 2\n00000011 03 2\nno lamp 9\n```",
+  "checks": [
+    { "name": "the example", "stdin": "on 0\non 7\nshow\nleft\nshow\nflip 9\n", "stdout": "10000001 81 2\n00000011 03 2\nno lamp 9\n" },
+    { "name": "all off", "stdin": "show\nleft\nshow\n", "stdout": "00000000 00 0\n00000000 00 0\n" },
+    { "name": "on twice, off twice", "stdin": "on 3\non 3\nshow\noff 3\noff 3\nshow\n", "stdout": "00001000 08 1\n00000000 00 0\n" },
+    { "name": "flip", "stdin": "flip 6\nflip 5\nflip 6\nshow\n", "stdout": "00100000 20 1\n" },
+    { "name": "not a lamp", "stdin": "on -1\noff 8\non 40\nshow\n", "stdout": "no lamp -1\nno lamp 8\nno lamp 40\n00000000 00 0\n" },
+    { "name": "all on", "stdin": "on 0\non 1\non 2\non 3\non 4\non 5\non 6\non 7\nleft\nshow\n", "stdout": "11111111 ff 8\n" }
+  ],
+  "hints": [
+    "`on`, `off` and `flip` are one line each, with the mask `1u << n`. Check `n` before you shift.",
+    "For the count and for the binary digits you need the same loop over eight bits.",
+    "left is two parts: everything one place up, and what was bit 7 comes in at the bottom. Join them with |.",
+    "`lamps << 1` has nine bits. Storing it in an `unsigned char` cuts off the ninth."
+  ],
+  "quiz": [
+    {
+      "question": "`x` is `0x2c`. What is `x & 0x0f`?",
+      "options": ["0x20", "0x0c", "0x2f"],
+      "answer": 1,
+      "why": "The mask has ones in the lower four bits, so only the last hexadecimal digit is left."
+    },
+    {
+      "question": "Which line switches bit 4 off and leaves the others alone?",
+      "options": ["`x &= ~(1u << 4);`", "`x ^= 1u << 4;`", "`x &= 1u << 4;`"],
+      "answer": 0,
+      "why": "`~` makes a mask with a 1 everywhere but at bit 4. The `^` would switch it on when it was off, and the last line would clear all the others."
+    },
+    {
+      "question": "Four flags are given the values 1, 2, 3 and 4. What goes wrong?",
+      "options": ["Flags have to begin at 0", "The third cannot be stored in an `unsigned`", "3 is the same as the first and the second together"],
+      "answer": 2,
+      "why": "3 is binary 11. Whoever sets flags 1 and 2 seems to have set the third as well. Each flag needs a bit of its own: 1, 2, 4, 8."
+    }
+  ]
+}

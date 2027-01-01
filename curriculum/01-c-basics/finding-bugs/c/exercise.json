@@ -1,0 +1,37 @@
+{
+  "title": "Four mistakes in a freezer",
+  "task": "A cold store writes down its temperature every hour, in whole degrees. The program reads at most 50 of them, until there are no more, and prints the coldest, the warmest and the average with one digit after the point.\n\nFor the input `-18 -21 -4 -19` it should print:\n\n```\nColdest: -21\nWarmest: -4\nAverage: -15.5\n```\n\nIf there are no readings, it should print `No readings` and nothing else.\n\nSomebody has written the program already, and it has four mistakes. Find them and correct them. The plan of the program is fine: every mistake can be repaired within one or two lines, so do not write it anew. For each one, note what you saw first and which step led you to the line.",
+  "checks": [
+    { "name": "the example", "stdin": "-18 -21 -4 -19\n", "stdout": "Coldest: -21\nWarmest: -4\nAverage: -15.5\n" },
+    { "name": "above zero", "stdin": "3 5 4\n", "stdout": "Coldest: 3\nWarmest: 5\nAverage: 4.0\n" },
+    { "name": "both sides of zero", "stdin": "-2 0 1 3\n", "stdout": "Coldest: -2\nWarmest: 3\nAverage: 0.5\n" },
+    { "name": "one reading", "stdin": "-7\n", "stdout": "Coldest: -7\nWarmest: -7\nAverage: -7.0\n" },
+    { "name": "no readings", "stdin": "", "stdout": "No readings\n" }
+  ],
+  "hints": [
+    "Start with what the compiler says. There is a warning, and it names the first mistake.",
+    "Now try small inputs that you can work out by hand. A single reading of -7, for example, and then 3 5 4. Write down what you expect for all three lines.",
+    "If the warmest reading is 0 and you never typed a 0, where in warmest could a 0 come from?",
+    "For coldest, write down which indexes the loop uses when there are three readings. For the average, look at the types on both sides of the division."
+  ],
+  "quiz": [
+    {
+      "question": "The compiler reports 14 errors. What do you do?",
+      "options": ["Fix all 14 from top to bottom, then compile", "Fix the first, compile again, and look at the new list", "Start with the last one, because it is nearest to the end"],
+      "answer": 1,
+      "why": "One mistake can confuse the compiler for the rest of the file. After the first is fixed, many of the others may be gone."
+    },
+    {
+      "question": "A trace shows `#0 in area main.c:5` and `#1 in main main.c:20`. What does it tell you?",
+      "options": ["`main` was called by `area` in line 5", "There are two bugs, in line 5 and in line 20", "It went wrong in line 5, in `area`, which line 20 of `main` had called"],
+      "answer": 2,
+      "why": "The top line is where the program was. Each line below is the place that called the one above. The bad value may come from line 20."
+    },
+    {
+      "question": "Where does `assert` belong?",
+      "options": ["Where only a mistake in the program itself could make the condition false", "Where a user might type something wrong", "At the beginning of every function"],
+      "answer": 0,
+      "why": "A failed `assert` stops the program with a message for programmers. A person who types nonsense should get a friendly answer, and that needs an `if`."
+    }
+  ]
+}

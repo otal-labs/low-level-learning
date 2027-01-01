@@ -1,0 +1,36 @@
+{
+  "title": "A job runner",
+  "task": "Write a program that runs a list of jobs. Each line of the input is one command with its arguments, separated by single spaces. Run them one after the other, each in a process of its own. After each job, print how it ended:\n\n- `[N] ok` if it ended with 0. N is the number of the job, from 1.\n- `[N] failed with CODE` if it ended with another code.\n- `[N] killed by signal NUMBER` if a signal ended it.\n- `[N] not found` if there is no such program. Your child reports that with the code 127.\n\nAt the end, print `X of Y jobs ok`. The jobs print their own output directly. It has to appear in the right order, between your lines.\n\nFor the input\n\n```\necho hello\nexpr 6 * 7\nfalse\nsh crash.sh\nnosuchprogram\n```\n\nthe output is\n\n```\nhello\n[1] ok\n42\n[2] ok\n[3] failed with 1\n[4] killed by signal 11\n[5] not found\n2 of 5 jobs ok\n```\n\n`crash.sh` is a small script that lies beside your program. (Do not wonder about `expr 5 - 5`: it ends with 1 when its result is 0.) A line has at most 200 characters and 20 words, and there are no empty lines.",
+  "checks": [
+    { "name": "the example", "stdin": "echo hello\nexpr 6 * 7\nfalse\nsh crash.sh\nnosuchprogram\n", "stdout": "hello\n[1] ok\n42\n[2] ok\n[3] failed with 1\n[4] killed by signal 11\n[5] not found\n2 of 5 jobs ok\n" },
+    { "name": "many arguments", "stdin": "echo a b c d e f g h i j k l m n o p\nexpr 1 + 2 + 3\n", "stdout": "a b c d e f g h i j k l m n o p\n[1] ok\n6\n[2] ok\n2 of 2 jobs ok\n" },
+    { "name": "other exit codes", "stdin": "expr 5 - 5\nexpr 5 +\ntest 3 -gt 2\n", "stdout": "0\n[1] failed with 1\n[2] failed with 2\n[3] ok\n1 of 3 jobs ok\n" },
+    { "name": "no jobs", "stdout": "0 of 0 jobs ok\n" }
+  ],
+  "hints": [
+    "Cut the line into words first: strtok(line, \" \\n\") gives the first word, and strtok(NULL, \" \\n\") each further one. Put the pointers into an array and NULL behind the last.",
+    "In the child, call execvp with the first word and the array. What comes after it only runs if it failed.",
+    "If the order of the lines is wrong or lines appear twice: is there anything in the buffer when you call fork? Flush before it, each time.",
+    "waitpid fills in the status. Ask WIFSIGNALED and WIFEXITED before you use WTERMSIG or WEXITSTATUS, and compare the code with 127 before the others."
+  ],
+  "quiz": [
+    {
+      "question": "After fork, the child sets a global variable to 5. What does the parent see?",
+      "options": ["5, because global variables are shared", "The old value, because the child has its own copy of everything", "5, but only after wait"],
+      "answer": 1,
+      "why": "Both memories are separate from the moment of the fork. To send something back, processes need a pipe, a file or shared memory."
+    },
+    {
+      "question": "When does the line after execvp run?",
+      "options": ["Always, once the new program has ended", "Never", "Only if execvp failed"],
+      "answer": 2,
+      "why": "The new program replaces the old one, together with the line. If it could not be loaded, the old program goes on."
+    },
+    {
+      "question": "A program prints a line twice when its output goes into a file, and once in the terminal. It uses fork. What happened?",
+      "options": ["The text was still in the buffer of printf when the process was copied", "Two children were started", "The file was opened twice"],
+      "answer": 0,
+      "why": "In a terminal the buffer is emptied at the end of each line, in a file only when it is full. fflush(stdout) before fork helps."
+    }
+  ]
+}

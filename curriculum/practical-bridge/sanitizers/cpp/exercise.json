@@ -1,0 +1,36 @@
+{
+  "title": "Build a small address sanitizer",
+  "task": "Write the bookkeeping of an address sanitizer. There is a memory of 200 cells, numbered from 0, and a shadow with one note for each cell. At the start, every cell is forbidden.\n\nEach line of the input is one command. A NAME is a word.\n\n- `alloc NAME SIZE` hands out a block. Blocks follow one another in memory: the first starts at cell 4, and in front of each other one there are 4 forbidden cells, the red zone. The cells of the block may now be used. Cells are never handed out twice. Print `NAME at START`. If the block does not end inside the 200 cells, print `out of memory` and change nothing.\n- `free NAME` marks the cells of the block as freed. Print nothing, or `double-free` if it was freed before.\n- `use NAME INDEX` looks at the cell `INDEX` places behind the start of the block. Print `ok` if the cell may be used, `use-after-free` if it was freed, and `buffer-overflow` if it is a forbidden cell or outside of the memory. The index can be negative.\n\nAt the end of the input, print `leak of SIZE cells in NAME` for each block that was not freed, in the order in which they were handed out.\n\nA name is used for only one `alloc`, sizes are at least 1, and `free` and `use` only name blocks that were allocated. For the input\n\n```\nalloc seats 5\nalloc bags 3\nuse seats 4\nuse seats 5\nuse seats 9\nfree seats\nuse seats 0\nfree seats\n```\n\nthe output is\n\n```\nseats at 4\nbags at 13\nok\nbuffer-overflow\nok\nuse-after-free\ndouble-free\nleak of 3 cells in bags\n```\n\nDo you see why `use seats 9` is `ok`?",
+  "checks": [
+    { "name": "the example", "stdin": "alloc seats 5\nalloc bags 3\nuse seats 4\nuse seats 5\nuse seats 9\nfree seats\nuse seats 0\nfree seats\n", "stdout": "seats at 4\nbags at 13\nok\nbuffer-overflow\nok\nuse-after-free\ndouble-free\nleak of 3 cells in bags\n" },
+    { "name": "in front of a block, and outside of the memory", "stdin": "alloc c 2\nuse c -1\nuse c -4\nuse c -5\nuse c 1\nuse c 500\nfree c\n", "stdout": "c at 4\nbuffer-overflow\nbuffer-overflow\nbuffer-overflow\nok\nbuffer-overflow\n" },
+    { "name": "a wild index lands in a freed block", "stdin": "alloc x 10\nalloc y 10\nfree x\nuse y -14\nuse y -5\nuse y -4\nfree y\nuse x 14\n", "stdout": "x at 4\ny at 18\nuse-after-free\nuse-after-free\nbuffer-overflow\nuse-after-free\n" },
+    { "name": "exactly full, one too many, and leaks in order", "stdin": "alloc zebra 100\nalloc owl 93\nalloc ant 92\nalloc fly 1\nuse ant 91\nuse ant 92\n", "stdout": "zebra at 4\nout of memory\nant at 108\nout of memory\nok\nbuffer-overflow\nleak of 100 cells in zebra\nleak of 92 cells in ant\n" },
+    { "name": "nothing happens", "stdout": "\n" }
+  ],
+  "hints": [
+    "Three kinds of notes are enough, and an enum class gives them names: forbidden, usable, freed. The shadow is a vector or an array of 200 of them.",
+    "Keep the blocks in a vector of structs with a name, a start, a size and whether it was freed. A small function finds the one with a name.",
+    "use never looks at the size of the block. Calculate the cell, check that it is in the memory at all, and then ask only the shadow. That is why use seats 9 is ok: cell 13 belongs to bags."
+  ],
+  "quiz": [
+    {
+      "question": "auto view = std::string_view(person.name() + \"!\"); and the next line prints view. What is the problem?",
+      "options": ["A string_view cannot hold a \"!\"", "view copies the characters, which is slow", "The joined string is destroyed at the end of the first line, and view still points to it"],
+      "answer": 2,
+      "why": "The + makes a new string that nobody keeps. Only an owner, a std::string, keeps the characters alive."
+    },
+    {
+      "question": "A pointer reads 200 bytes behind the end of its block, and AddressSanitizer reports nothing. How is that possible?",
+      "options": ["The address lies inside of another block, which may be used", "It checks only writes", "200 bytes are fewer than one page"],
+      "answer": 0,
+      "why": "The shadow says whether a place is good, not whether this pointer should be there. Only the red zones between blocks are forbidden."
+    },
+    {
+      "question": "A test runs without any report. What do you know?",
+      "options": ["The program has no memory bugs", "On the path that this run took, none of the checked mistakes happened", "The results are right"],
+      "answer": 1,
+      "why": "Sanitizers watch what happens. Code that did not run was not checked, and a wrong result is no forbidden act."
+    }
+  ]
+}

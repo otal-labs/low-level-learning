@@ -1,0 +1,37 @@
+{
+  "title": "Best jump of each half",
+  "task": "An athlete makes a number of jumps. You want the best one from the first half of the training and the best one from the second half.\n\nWrite `const int *largest(const int *begin, const int *end)`. It returns the address of the largest number between `begin` and `end`, where `end` is one past the last. When several are equally large, it returns the first of them. When there are no numbers, it returns `NULL`.\n\n`main` reads a count `n` from 1 to 100, and then `n` whole numbers. The first half has `n / 2` numbers, rounded down, and the second half has the rest. Print the largest number of each half and its position in the whole list, counted from 0:\n\n```\nfirst half: 310 at 1\nsecond half: 305 at 4\n```\n\nThat is the output for `5` and then `290 310 280 300 305`. When a half has no numbers, print `first half: none`.",
+  "checks": [
+    { "name": "the example", "stdin": "5\n290 310 280 300 305\n", "stdout": "first half: 310 at 1\nsecond half: 305 at 4\n" },
+    { "name": "equal jumps count once, the first", "stdin": "6\n7 9 9 4 4 1\n", "stdout": "first half: 9 at 1\nsecond half: 4 at 3\n" },
+    { "name": "a single jump", "stdin": "1\n250\n", "stdout": "first half: none\nsecond half: 250 at 0\n" },
+    { "name": "numbers below zero", "stdin": "4\n-5 -2 -9 -3\n", "stdout": "first half: -2 at 1\nsecond half: -3 at 3\n" },
+    { "name": "the largest at the borders", "stdin": "4\n8 1 9 2\n", "stdout": "first half: 8 at 0\nsecond half: 9 at 2\n" }
+  ],
+  "hints": [
+    "largest does not know about halves. main calls it twice, with different addresses.",
+    "Keep a pointer to the best number so far, not only the number. Start with the first one, after you have checked that there is one.",
+    "The first half goes from jumps to jumps + n / 2. Where does the second half begin, and where does it end?",
+    "To get the position of the number at best, subtract the address of the first element of the whole array from it."
+  ],
+  "quiz": [
+    {
+      "question": "`double *p` points at the first element of an array. How many bytes further is `p + 3`?",
+      "options": ["3", "24", "12"],
+      "answer": 1,
+      "why": "A pointer moves by whole elements. A `double` takes 8 bytes, so three of them are 24 bytes."
+    },
+    {
+      "question": "Why does a function that takes an array also need its length?",
+      "options": ["It only gets the address of the first element", "The length could change during the call", "`sizeof` is too slow for large arrays"],
+      "answer": 0,
+      "why": "The array decays to a pointer when it is handed over. An address says where the elements begin, not how many there are."
+    },
+    {
+      "question": "`begin` and `end` describe a part of an array, and `begin == end`. What does that mean?",
+      "options": ["The part has one element", "It is a mistake and the program stops", "The part is empty"],
+      "answer": 2,
+      "why": "`end` is one past the last element. If that is where the part begins, there is nothing in it, and a loop with `p != end` does not run at all."
+    }
+  ]
+}

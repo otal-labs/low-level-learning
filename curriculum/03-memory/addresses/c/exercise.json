@@ -1,0 +1,37 @@
+{
+  "title": "Parking time",
+  "task": "A parking meter counts seconds. Drivers want hours, minutes and seconds.\n\nWrite the function `split_time`. It gets a number of seconds and three addresses, and stores the hours, minutes and seconds there. It returns 1 when that worked. When the number of seconds is negative it stores nothing and returns 0.\n\n`main` reads one whole number and prints the result like this:\n\n```\n3725 seconds is 1 h 2 min 5 s\n```\n\nFor a negative number it prints this line instead:\n\n```\n-5 is not a time\n```\n\nThere are always numbers in front of `h`, `min` and `s`, even when they are 0. Hours can be more than 24.",
+  "checks": [
+    { "name": "the example", "stdin": "3725\n", "stdout": "3725 seconds is 1 h 2 min 5 s\n" },
+    { "name": "less than a minute", "stdin": "59\n", "stdout": "59 seconds is 0 h 0 min 59 s\n" },
+    { "name": "exactly one hour", "stdin": "3600\n", "stdout": "3600 seconds is 1 h 0 min 0 s\n" },
+    { "name": "nothing at all", "stdin": "0\n", "stdout": "0 seconds is 0 h 0 min 0 s\n" },
+    { "name": "more than a day", "stdin": "100000\n", "stdout": "100000 seconds is 27 h 46 min 40 s\n" },
+    { "name": "negative", "stdin": "-5\n", "stdout": "-5 is not a time\n" }
+  ],
+  "hints": [
+    "Inside `split_time`, `hours` is an address. What do you write to reach the `int` that lives there?",
+    "An hour is 3600 seconds. Division gives the whole hours, and `%` gives what is left over for the minutes.",
+    "Test for a negative number first and return 0 there, before you store anything. In `main`, use what `split_time` returned to choose the line to print."
+  ],
+  "quiz": [
+    {
+      "question": "`int a = 1; int b = 2; int *p = &a; p = &b; *p = 9;` What are `a` and `b` now?",
+      "memory": {"areas": [{"cells": [{"label": "p", "to": "a"}]}, {"cells": [{"label": "a", "value": "1"}, {"label": "b", "value": "2"}]}], "text": "After `p = &a`, before the rest has run."}, "options": ["`a` is 9, `b` is 2", "`a` is 1, `b` is 9", "both are 9"],
+      "answer": 1,
+      "why": "`p = &b` only changes where `p` points, so `a` is left alone. After that, `*p` is `b`."
+    },
+    {
+      "question": "Why does `scanf` need `&count` and `printf` only `count`?",
+      "options": ["`scanf` has to store into your variable, `printf` only needs its value", "`scanf` works with whole numbers and `printf` with text", "`printf` adds the `&` by itself"],
+      "answer": 0,
+      "why": "A function gets copies. A copy of the value is enough for printing. To store something, `scanf` has to know where the variable lives."
+    },
+    {
+      "question": "A function is declared as `void reset(int *n)`. Inside it says `n = 0;`. What happens to the caller's variable?",
+      "options": ["It becomes 0", "The program stops with a null pointer report", "Nothing"],
+      "answer": 2,
+      "why": "`n` is the function's own copy of the address. `n = 0` makes that copy null and touches nothing else. `*n = 0` would change the caller's variable."
+    }
+  ]
+}

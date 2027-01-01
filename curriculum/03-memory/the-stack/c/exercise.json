@@ -1,0 +1,35 @@
+{
+  "title": "Two boxes, two labels",
+  "task": "A program prints labels for boxes. The function `make_label` in the starter returns the address of its own local array, so its label is gone before it is printed.\n\nChange `make_label` so that the caller brings the room for the text, and call it from `main` for two boxes. **Make both labels first, and print them afterwards.**\n\nThe input has two lines. Each has a name of at most 20 letters and a number from 0 to 999. The label is the name, a `-`, and the number with three digits. Print them like this:\n\n```\n[lamps-007]\n[books-120]\n```\n\nThat is the output for `lamps 7` and `books 120`.",
+  "checks": [
+    { "name": "the example", "stdin": "lamps 7\nbooks 120\n", "stdout": "[lamps-007]\n[books-120]\n" },
+    { "name": "two boxes of the same kind", "stdin": "cups 1\ncups 2\n", "stdout": "[cups-001]\n[cups-002]\n" },
+    { "name": "the longest name", "stdin": "abcdefghijklmnopqrst 999\na 0\n", "stdout": "[abcdefghijklmnopqrst-999]\n[a-000]\n" },
+    { "name": "the second is longer than the first", "stdin": "x 5\nscrewdrivers 45\n", "stdout": "[x-005]\n[screwdrivers-045]\n" }
+  ],
+  "hints": [
+    "`make_label` needs two more parameters: where to write, and how much room there is. It does not have to return anything.",
+    "In main, each label needs an array of its own. How many characters does the longest label have, together with the ending zero?",
+    "Inside `make_label`, `out` is a pointer, so `sizeof out` is not the size of the array. That is why the size is a parameter."
+  ],
+  "quiz": [
+    {
+      "question": "A function returns the address of a local array, and the program printed the right text ten times. What does that prove?",
+      "options": ["The array was copied to the caller", "Nothing, the bytes happened to be untouched so far", "The compiler made the array live longer"],
+      "answer": 1,
+      "why": "The lifetime is over as soon as the function returns. The old bytes may still be there for a while, until another call uses that place."
+    },
+    {
+      "question": "Which of these is safe?",
+      "options": ["Handing `&count`, a local variable, to a function you call", "Returning `&count` from the function that declares it", "Keeping `&count` in a pointer after the block that declares it"],
+      "answer": 0,
+      "why": "While the called function runs, the caller's frame is still there. In the two other cases the variable is gone when the address is used."
+    },
+    {
+      "question": "`shelf_label` uses a `static` array and returns its address. Why did both labels come out the same?",
+      "options": ["`static` makes the array constant", "The second call failed and returned the old text", "There is only one array, and the second call wrote over it"],
+      "answer": 2,
+      "why": "A static variable exists once, however often the function is called. Both pointers lead to the same place."
+    }
+  ]
+}

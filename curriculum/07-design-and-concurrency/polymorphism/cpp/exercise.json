@@ -1,0 +1,38 @@
+{
+  "title": "Plants in the rain",
+  "task": "A garden has plants, and each kind reacts to rain in its own way. The input first names the plants, then comes the word `rain`, and then a number for each day: how much rain fell, 0 or more.\n\n- `fern` starts at 0 cm and grows 2 cm on each day with any rain. It is written already.\n- `cactus` starts at 0 cm and grows 1 cm each day, with or without rain. But more than 20 on one day drowns it, and then it is dead for good.\n- `vine` starts at 10 cm. On the third day of rain in a row it doubles its length, and begins to count from zero again. A dry day also sets the count back to zero.\n\nFor a plant nobody knows, print `no NAME here` at once and go on. At the end, describe each plant in the order of the input: `fern, 4 cm`, `cactus, 3 cm` or `cactus, drowned`, `vine, 20 cm`.\n\n`main` must not know which kinds there are. Only `make_plant` does.\n\nFor this input\n\n```\nfern vine rose\nrain 5 5 5 0\n```\n\nthe output is\n\n```\nno rose here\nfern, 6 cm\nvine, 20 cm\n```",
+  "checks": [
+    { "name": "the example", "stdin": "fern vine rose\nrain 5 5 5 0\n", "stdout": "no rose here\nfern, 6 cm\nvine, 20 cm\n" },
+    { "name": "a cactus at the limit, and a drowned one", "stdin": "cactus\nrain 20 0 20\n", "stdout": "cactus, 3 cm\n" },
+    { "name": "drowned stays drowned", "stdin": "cactus fern\nrain 1 21 0 0\n", "stdout": "cactus, drowned\nfern, 4 cm\n" },
+    { "name": "the vine counts days in a row", "stdin": "vine\nrain 1 1 0 1 1 1 1 1 1 1\n", "stdout": "vine, 40 cm\n" },
+    { "name": "no days", "stdin": "vine cactus fern\nrain\n", "stdout": "vine, 10 cm\ncactus, 0 cm\nfern, 0 cm\n" },
+    { "name": "two of a kind", "stdin": "fern fern\nrain 3\n", "stdout": "fern, 2 cm\nfern, 2 cm\n" }
+  ],
+  "hints": [
+    "Write `class Cactus : public Plant` with the same two functions as `Fern`, both with `override`. What does it have to remember besides its height?",
+    "The vine has to remember how many wet days in a row there were. A dry day sets that to 0, and so does the third wet one.",
+    "`make_plant` returns `nullptr` for unknown kinds. Test the pointer before you move it into the vector.",
+    "In the second loop, `plant->day(rain)` is all that is needed. There is no `if` about the kind anywhere in `main`."
+  ],
+  "quiz": [
+    {
+      "question": "`void feed(Animal animal)` is called with an `Owl`. What does `animal.sound()` call inside?",
+      "options": ["The function of `Owl`, because it is virtual", "The function of `Animal`, because the parameter is a copy of the animal part only", "It does not compile"],
+      "answer": 1,
+      "why": "The copy is sliced: it is a plain `Animal`. With `const Animal&`, the owl's function would be called."
+    },
+    {
+      "question": "What does `override` do?",
+      "options": ["It makes the compiler check that there is a virtual function to replace", "It makes the function virtual, faster and `const`", "It calls the function of the base class first"],
+      "answer": 0,
+      "why": "Without it, a small difference in the signature quietly makes a new function. With it, that is an error."
+    },
+    {
+      "question": "A program has exactly five kinds of messages, and every month somebody adds another thing to do with them. What fits better?",
+      "options": ["Virtual functions, because there are several kinds", "Neither, five structs without anything in common", "A `std::variant` and a new visitor for each operation"],
+      "answer": 2,
+      "why": "The kinds are fixed and the operations grow. With virtual functions, every new operation would change all five classes."
+    }
+  ]
+}

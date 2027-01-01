@@ -1,0 +1,37 @@
+{
+  "title": "The allotment",
+  "task": "A garden club keeps track of its beds and what grows in them. The program is finished, and three mistakes are hidden in it. Find them with the sanitizer's reports and a debugger, and repair them. Each needs only a few lines.\n\nThis is what it should do. Each line of the input is one command:\n\n- `move FROM TO COUNT` takes COUNT plants out of the bed FROM and puts them into the bed TO. A bed that does not exist yet is made, with no plants. A count may go below zero, which means that plants are owed.\n- `clear` removes all beds with no plants. The others stay in their order.\n- `list` prints all beds in the order in which they were made, each with its count, or `no beds`.\n\n`FROM` is made before `TO` if neither exists. For the input\n\n```\nmove shed beans 6\nmove beans herbs 6\nmove shed herbs 1\nlist\nclear\nlist\n```\n\nthe output is\n\n```\nshed -7\nbeans 0\nherbs 7\nshed -7\nherbs 7\n```\n\nA name has no spaces. For lldb, copy the program into a file, write the input into `input.txt`, and start it with `process launch -i input.txt`.",
+  "checks": [
+    { "name": "the example", "stdin": "move shed beans 6\nmove beans herbs 6\nmove shed herbs 1\nlist\nclear\nlist\n", "stdout": "shed -7\nbeans 0\nherbs 7\nshed -7\nherbs 7\n" },
+    { "name": "two empty beds in a row", "stdin": "move a b 0\nmove a c 0\nmove d e 1\nclear\nlist\n", "stdout": "d -1\ne 1\n" },
+    { "name": "everything is empty", "stdin": "move a b 3\nmove b a 3\nclear\nlist\n", "stdout": "no beds\n" },
+    { "name": "from a bed into itself", "stdin": "move pond pond 4\nlist\n", "stdout": "pond 0\n" },
+    { "name": "many beds", "stdin": "move s a 1\nmove s b 1\nmove s c 1\nmove s d 1\nmove s e 1\nmove s f 1\nmove s g 1\nmove s h 1\nlist\n", "stdout": "s -8\na 1\nb 1\nc 1\nd 1\ne 1\nf 1\ng 1\nh 1\n" }
+  ],
+  "hints": [
+    "Start with the smallest input that fails: one move and list. The sanitizer names a line. Go to that frame and compare the address of from with that of the same bed in beds_.",
+    "A reference dies when the vector grows, and an index does not. What if find_or_add returned an index? Or make sure that both beds exist before you take the first reference.",
+    "For clear, use two empty beds in a row, and watch i and beds_. Which bed is at i after an erase, and which one is looked at next?",
+    "The third one shows only without a report: list prints a count that never changed. Break in change and print &bed and &beds_[0]."
+  ],
+  "quiz": [
+    {
+      "question": "You hold a reference to v[0] and call v.push_back(x). When is the reference still good?",
+      "options": ["Always, because v[0] is not touched", "Only if the vector had room for one more", "Only if x is smaller than v[0]"],
+      "answer": 1,
+      "why": "Without room, the vector moves everything to a new place and frees the old one. The reference stays with the old place."
+    },
+    {
+      "question": "AddressSanitizer reports a use after free in line 41. Why start a debugger as well?",
+      "options": ["To find out which line it was", "To make sure that the report is right", "To see the values at that moment, such as which element it was"],
+      "answer": 2,
+      "why": "The report has the place and the history of the memory. It does not know your variables. The debugger shows them, with the program stopped at the bug."
+    },
+    {
+      "question": "A program gives a wrong total. All sanitizers are silent. What do you do?",
+      "options": ["Use the debugger alone: nothing forbidden happened, so no sanitizer will help", "Give the sanitizers more memory", "Conclude that the input is wrong"],
+      "answer": 0,
+      "why": "Sanitizers find what the language forbids. Adding the wrong numbers is allowed. You have to compare with what you expect."
+    }
+  ]
+}

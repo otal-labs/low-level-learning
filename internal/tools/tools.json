@@ -1,0 +1,256 @@
+{
+  "voice": [
+    {
+      "id": "freya-stt",
+      "for": "linux-x64",
+      "version": "0.3.1",
+      "file": "tools/linux-x64/freya-stt/miskal/_native/liblct_engine_v3.so",
+      "sha256": "d10a80148c9014cc8de2bdd8307c3f84e6ac0cfd44e151e9da3f6a51eaaeb44f",
+      "bytes": 1347118,
+      "archives": [
+        {
+          "url": "https://files.pythonhosted.org/packages/3c/0d/5204c8209a80d36864a5b43fdc43dd00807bf311aea09f74d30372bf710d/miskal-0.3.1-py3-none-manylinux_2_28_x86_64.whl",
+          "sha256": "7e93c7c28af409986821da795f366aff8043a061e84e3a85965e7288a2ea7312"
+        }
+      ]
+    },
+    {
+      "id": "freya-stt",
+      "for": "darwin-arm64",
+      "version": "0.3.1",
+      "file": "tools/darwin-arm64/freya-stt/miskal/_native/liblct_engine.dylib",
+      "sha256": "9392711eebd1662d9bd41930446f9f36004c2feb8f5493dd5da9088354ee2244",
+      "bytes": 532558,
+      "archives": [
+        {
+          "url": "https://files.pythonhosted.org/packages/6b/38/ff4db28aa90fd17a098a395fe9fc01673721ac058e234a7144351a3f92ba/miskal-0.3.1-py3-none-macosx_11_0_arm64.whl",
+          "sha256": "682e5eade92293c4437f2261c5f5b63594c41a34b7f3eebeed3d88384bb0ebd9"
+        }
+      ]
+    },
+    {
+      "id": "freya-stt",
+      "for": "darwin-x64",
+      "version": "0.3.1",
+      "file": "tools/darwin-x64/freya-stt/miskal/_native/liblct_engine.dylib",
+      "sha256": "6142012f6436c25357e132bb33d4a6d6fca6eaecd7a37679a96efb862ae002d2",
+      "bytes": 668678,
+      "archives": [
+        {
+          "url": "https://files.pythonhosted.org/packages/37/bc/90a649d95c2fc34b427dbc955f41aa5d63e89704e9d7b8ac73351f9b32e7/miskal-0.3.1-py3-none-macosx_10_12_x86_64.whl",
+          "sha256": "08f4d41b0a8b7e756170cb1cbf61ce946aca8ed2781c2b09d1a2153df80a4679"
+        }
+      ]
+    },
+    {
+      "id": "audio-cpp",
+      "for": "linux-x64",
+      "version": "0.9.10-preview",
+      "file": "tools/linux-x64/audio-cpp/audiocpp_server",
+      "sha256": "d225ef64bf6e7315a7c65aa843c8ab65f9fb3e306c5898d54fd4487dd6fd8266",
+      "bytes": 97058937,
+      "archives": [
+        {
+          "url": "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.10-preview/audio-v0.9.10-preview-bin-ubuntu-x64-vulkan-portable.tar.gz",
+          "sha256": "7e402e38c77d9e361ee943096594130ee3ba2df7c296fe209e4dde00952ed703"
+        }
+      ]
+    },
+    {
+      "id": "audio-cpp",
+      "for": "darwin-arm64",
+      "version": "0.9.10-preview",
+      "file": "tools/darwin-arm64/audio-cpp/audiocpp_server",
+      "sha256": "6d7d269d4366299cf3c01cc5fb675407f13d83e8c89b360a967d9f56e1823c34",
+      "bytes": 47503546,
+      "archives": [
+        {
+          "url": "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.10-preview/audio-v0.9.10-preview-bin-macos-arm64-metal.tar.gz",
+          "sha256": "090b762746f191343b185a98378f4c2c69d916f28d4a0cf5c943a90a6414fc9d"
+        }
+      ]
+    },
+    {
+      "id": "audio-cpp",
+      "for": "darwin-x64",
+      "version": "0.9.10-preview",
+      "file": "tools/darwin-x64/audio-cpp/audiocpp_server",
+      "sha256": "89d024f6ea9e911ca575fb9c368eb92284bea65594e19012fa5f6a46722e3ddf",
+      "bytes": 50545594,
+      "archives": [
+        {
+          "url": "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.10-preview/audio-v0.9.10-preview-bin-macos-x64-cpu.tar.gz",
+          "sha256": "6db4eb65a52fe9aa7cf38e826befdc16e6743e977214ca8319013cc4b323a4f4"
+        }
+      ]
+    },
+    {
+      "id": "espeak-ng",
+      "for": "linux-x64",
+      "version": "1.52.0",
+      "file": "tools/linux-x64/espeak-ng/espeakng_loader/libespeak-ng.so.1",
+      "sha256": "b15ce0803b26254e8a0d088c6b9281a2637b2b02613147cc320cfdefaf2c3ccf",
+      "bytes": 10078484,
+      "archives": [
+        {
+          "url": "https://files.pythonhosted.org/packages/de/1e/25ec5ab07528c0fbb215a61800a38eca05c8a99445515a02d7fa5debcb32/espeakng_loader-0.2.4-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "sha256": "08721baf27d13d461f6be6eed9a65277e70d68234ff484fd8b9897b222cdcb6d"
+        }
+      ]
+    },
+    {
+      "id": "espeak-ng",
+      "for": "darwin-arm64",
+      "version": "1.52.0",
+      "file": "tools/darwin-arm64/espeak-ng/espeakng_loader/libespeak-ng.1.dylib",
+      "sha256": "bb635eee1ee9c456f4a5cf06fb6cb352ecdd4d61e1951743b423ef22bb57f470",
+      "bytes": 9892565,
+      "archives": [
+        {
+          "url": "https://files.pythonhosted.org/packages/a8/26/258c0cd43b9bc1043301c5f61767d6a6c3b679df82790c9cb43a3277b865/espeakng_loader-0.2.4-py3-none-macosx_11_0_arm64.whl",
+          "sha256": "d27cdca31112226e7299d8562e889d3e38a1e48055c9ee381b45d669072ee59f"
+        }
+      ]
+    },
+    {
+      "id": "espeak-ng",
+      "for": "darwin-x64",
+      "version": "1.52.0",
+      "file": "tools/darwin-x64/espeak-ng/espeakng_loader/libespeak-ng.1.dylib",
+      "sha256": "d6a7203a3d84c384c5932c468a4d2645b2e7c42613af4e25a621336ab4c1f02a",
+      "bytes": 9938387,
+      "archives": [
+        {
+          "url": "https://files.pythonhosted.org/packages/f8/92/f44ed7f531143c3c6c97d56e2b0f9be8728dc05e18b96d46eb539230ed46/espeakng_loader-0.2.4-py3-none-macosx_10_12_x86_64.whl",
+          "sha256": "b77477ae2ddf62a748e04e49714eabb2f3a24f344166200b00539083bd669904"
+        }
+      ]
+    },
+    {
+      "id": "freya-en",
+      "file": "models/freya-stt/miskal-en.fry",
+      "sha256": "4e33219daf775b16fc2ea7decd5d8c689e833d67d9ad525382e9876e75b1030e",
+      "bytes": 5854208,
+      "url": "https://huggingface.co/freyavoice/miskal-en/resolve/3a52f56d4dd30a6acf32ab60dca34a95f88d4fe4/miskal-en.fry"
+    },
+    {
+      "id": "freya-en-tokenizer",
+      "file": "models/freya-stt/spm-en-1024-v1.model",
+      "sha256": "277660be595c3c99abecbcc7b5375507920cf76a6a6d7f765389cd3331f74d4f",
+      "bytes": 15934,
+      "url": "https://huggingface.co/freyavoice/miskal-en/resolve/3a52f56d4dd30a6acf32ab60dca34a95f88d4fe4/spm-en-1024-v1.model"
+    },
+    {
+      "id": "freya-en-language",
+      "file": "models/freya-stt/miskal-en-lm.tlm",
+      "sha256": "f1fb40d83faffa30197b8da262674967e274bce09cd88d2cea32729e2ae0053f",
+      "bytes": 1881486,
+      "url": "https://huggingface.co/freyavoice/miskal-en/resolve/3a52f56d4dd30a6acf32ab60dca34a95f88d4fe4/miskal-en-lm.tlm"
+    },
+    {
+      "id": "kokoro",
+      "file": "models/kokoro-82m-q8_0.gguf",
+      "sha256": "9a4ca6176460cdc8c7845b804c0bbe85a4791ee3ffff568a3fdadbb708c63f47",
+      "bytes": 189550976,
+      "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/0dc9c9307387635eb7731ae879671026c6994824/Kokoro-82M-GGUF/kokoro-82m-q8_0.gguf"
+    }
+  ],
+  "local": [
+    {
+      "id": "llama-server-tutor",
+      "for": "linux-x64",
+      "version": "b13874",
+      "file": "tools/linux-x64/llama-server-tutor/llama-server",
+      "sha256": "612c417e893c726c59d4821a6a973cea28a233f9849ff3fddcb03f4b59f6002f",
+      "bytes": 673334890,
+      "archives": [
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13874/llama-b13874-bin-ubuntu-cuda-13.5-x64.tar.gz",
+          "sha256": "e1c3ab08e0ffcd471fc8685356a0d69000b125fd0a78fcc5837d26aa4bd7394c",
+          "strip": 1
+        },
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13874/cudart-llama-b13874-bin-ubuntu-cuda-13.5-x64.tar.gz",
+          "sha256": "81562dee50342d102ec155e9ea5b7cd50a61b2f1be30fc2cbae655ab3d877efa",
+          "strip": 1
+        }
+      ]
+    },
+    {
+      "id": "llama-server-tutor",
+      "for": "darwin-arm64",
+      "version": "b13874",
+      "file": "tools/darwin-arm64/llama-server-tutor/llama-server",
+      "sha256": "f72e3b8568b4feb24582ab06738f0483492f741310879916a167d5568209b1e7",
+      "bytes": 17997401,
+      "archives": [
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13874/llama-b13874-bin-macos-arm64.tar.gz",
+          "sha256": "44b036174acd46ad31ca51d6b005967f6ffc466854ebf064b20d0e09256f69fd",
+          "strip": 1
+        }
+      ]
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "file": "models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "sha256": "a890a0e126b81d9718d67d35f848c6e92d63d25e34984d4d2d663cedb40fd9ce",
+      "bytes": 25096552544,
+      "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
+    },
+    {
+      "id": "qwen4-35b-a3b-engram",
+      "file": "models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+      "bytes": 11520258240,
+      "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf"
+    }
+  ],
+  "live": [
+    {
+      "id": "clangd",
+      "for": "linux-x64",
+      "version": "23.1.0",
+      "file": "tools/linux-x64/clangd/bin/clangd",
+      "sha256": "5a535973dd1274270c8a0d34677fe4758d8c9aaa164aa3701602c957c42dc9e2",
+      "bytes": 117949007,
+      "archives": [
+        {
+          "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-linux-23.1.0.zip",
+          "sha256": "e53b1a96196095faedb7642cf64964f7fb9ad4a0c1f00dd2c172a3d9dcbafdfd",
+          "strip": 1
+        }
+      ]
+    },
+    {
+      "id": "clangd",
+      "for": "darwin-arm64",
+      "version": "23.1.0",
+      "file": "tools/darwin-arm64/clangd/bin/clangd",
+      "sha256": "23197c85e1fbe16de89666bb6d1132b36b02213906b09e12d687eda8cc3b6a57",
+      "bytes": 100060151,
+      "archives": [
+        {
+          "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-mac-23.1.0.zip",
+          "sha256": "1082e6638223b785ca2daf0939f13afcd0bb95c84ee9a4bbaff4745365159253",
+          "strip": 1
+        }
+      ]
+    },
+    {
+      "id": "clangd",
+      "for": "darwin-x64",
+      "version": "23.1.0",
+      "file": "tools/darwin-x64/clangd/bin/clangd",
+      "sha256": "23197c85e1fbe16de89666bb6d1132b36b02213906b09e12d687eda8cc3b6a57",
+      "bytes": 100060151,
+      "archives": [
+        {
+          "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-mac-23.1.0.zip",
+          "sha256": "1082e6638223b785ca2daf0939f13afcd0bb95c84ee9a4bbaff4745365159253",
+          "strip": 1
+        }
+      ]
+    }
+  ]
+}

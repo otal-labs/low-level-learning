@@ -1,0 +1,38 @@
+{
+  "title": "Numbers people can read",
+  "task": "1234567 is hard to read, and 1'234'567 is not. Read whole numbers until there are no more, and print each on a line of its own, with a `'` between groups of three digits, counted from the right.\n\nFor the input `1234567 950 -20005` the program prints:\n\n```\n1'234'567\n950\n-20'005\n```\n\nWatch the zeros: 20005 is `20'005` and not `20'5`. The numbers lie between -2000000000 and 2000000000.\n\nDo it with a recursive function. It has no idea how long the number is, and does not need one.",
+  "checks": [
+    { "name": "the example", "stdin": "1234567 950 -20005\n", "stdout": "1'234'567\n950\n-20'005\n" },
+    { "name": "the first number with a mark", "stdin": "999 1000 1001\n", "stdout": "999\n1'000\n1'001\n" },
+    { "name": "groups of zeros", "stdin": "1000000 3000040\n", "stdout": "1'000'000\n3'000'040\n" },
+    { "name": "zero", "stdin": "0\n", "stdout": "0\n" },
+    { "name": "small negative numbers", "stdin": "-1 -999 -1000\n", "stdout": "-1\n-999\n-1'000\n" },
+    { "name": "the largest", "stdin": "2000000000 -2000000000\n", "stdout": "2'000'000'000\n-2'000'000'000\n" }
+  ],
+  "hints": [
+    "For which numbers is there nothing to do except print them? That is the base case.",
+    "What do `n / 1000` and `n % 1000` give you for 1234567? One of the two is the smaller problem.",
+    "Everything in front has to be printed first, and the last three digits after it. So does the recursive call stand before or after your `printf`?",
+    "`%03d` prints a number with three digits and fills up with zeros. Deal with the minus in `main`, so that the function never sees a negative number."
+  ],
+  "quiz": [
+    {
+      "question": "`void f(int n) { if (n > 0) { f(n - 1); printf(\"%d \", n); } }` What does `f(3)` print?",
+      "options": ["3 2 1", "1 2 3", "3 3 3"],
+      "answer": 1,
+      "why": "The `printf` comes after the call, so it runs on the way back. The deepest call with something to print is the one for 1, and it finishes first."
+    },
+    {
+      "question": "A recursive function has the base case `n == 0` and calls itself with `n - 2`. What goes wrong?",
+      "options": ["Odd numbers jump over 0 and never stop", "Nothing, it is just quicker", "It stops too early for even numbers"],
+      "answer": 0,
+      "why": "From 5 it goes to 3, 1, -1 and on. `n <= 0` would catch both. A base case has to be impossible to miss."
+    },
+    {
+      "question": "Five calls of the same function are waiting for each other. How many variables called `n` exist?",
+      "options": ["One, which all share", "Two, the first and the current one", "Five, one in each frame"],
+      "answer": 2,
+      "why": "A parameter belongs to the call and not to the function. That is what lets a call go on after the inner one returns, with its own `n` untouched."
+    }
+  ]
+}

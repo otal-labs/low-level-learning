@@ -1,0 +1,39 @@
+{
+  "title": "Marks in an arena",
+  "task": "Give an arena a way to go back halfway: a **mark**. A function can set a mark, take what it needs for a while, and go back to the mark. What was taken before the mark stays.\n\nThe arena in the starter has a block of 64 bytes. Read commands until the input ends:\n\n- `take SIZE ALIGN`: take a piece. Print `at N`, where `N` is how far the piece is from the beginning of the block, or `full` if it does not fit. After `full`, nothing has changed.\n- `mark`: remember how much is used now.\n- `back`: go back to the last mark. If there never was one, go back to the beginning.\n\nWhen the input ends, print `peak N`: the largest number of bytes that was ever in use at the same time, counted from the beginning of the block, with padding.\n\nFor this input\n\n```\ntake 5 1\nmark\ntake 8 8\ntake 48 1\nback\ntake 2 2\n```\n\nthe output is\n\n```\nat 0\nat 8\nat 16\nat 6\npeak 64\n```",
+  "checks": [
+    { "name": "the example", "stdin": "take 5 1\nmark\ntake 8 8\ntake 48 1\nback\ntake 2 2\n", "stdout": "at 0\nat 8\nat 16\nat 6\npeak 64\n" },
+    { "name": "a piece that does not fit changes nothing", "stdin": "take 60 4\ntake 8 8\ntake 4 4\ntake 1 1\n", "stdout": "at 0\nfull\nat 60\nfull\npeak 64\n" },
+    { "name": "back without a mark", "stdin": "take 10 1\nback\ntake 3 1\n", "stdout": "at 0\nat 0\npeak 10\n" },
+    { "name": "no commands", "stdin": "", "stdout": "peak 0\n" },
+    { "name": "an alignment beyond the end", "stdin": "take 1 1\ntake 1 128\ntake 1 1\n", "stdout": "at 0\nfull\nat 1\npeak 2\n" },
+    { "name": "a gigantic size", "stdin": "take 1 1\ntake 18446744073709551615 1\ntake 1 1\n", "stdout": "at 0\nfull\nat 1\npeak 2\n" },
+    { "name": "back twice", "stdin": "take 4 4\nmark\ntake 4 4\nback\ntake 8 4\nback\ntake 1 1\n", "stdout": "at 0\nat 4\nat 4\nat 4\npeak 12\n" }
+  ],
+  "hints": [
+    "`arena_take` is the function from the lesson. Subtract `a.data` from the address it returns to get the number to print.",
+    "A mark is nothing but a copy of used. Going back is storing it again.",
+    "The peak only has to be looked at in one place: right after used has become larger.",
+    "The gigantic size is the largest `size_t`. Which of the two ways to compare is safe with it?"
+  ],
+  "quiz": [
+    {
+      "question": "When is an arena a bad choice?",
+      "options": ["When there are thousands of small pieces", "When the pieces have different sizes", "When each piece ends at another time"],
+      "answer": 2,
+      "why": "An arena can only give back everything, or everything after a mark. Pieces that come and go on their own need `malloc` and `free`."
+    },
+    {
+      "question": "5 bytes of an arena are used. You take 4 bytes with alignment 4. How many are used afterwards?",
+      "options": ["9", "12", "8"],
+      "answer": 1,
+      "why": "The next multiple of 4 is 8. The piece goes from 8 to 12, and bytes 5 to 7 are padding."
+    },
+    {
+      "question": "A pointer into the arena is used after `used = 0`. What does the address sanitizer say?",
+      "options": ["Nothing, for it the block is still allocated", "heap-use-after-free", "A leak, because the piece was never freed"],
+      "answer": 0,
+      "why": "The sanitizer watches `malloc` and `free`, and the block came from one `malloc` that is still valid. The slices are your own invention."
+    }
+  ]
+}

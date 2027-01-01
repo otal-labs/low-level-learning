@@ -1,0 +1,37 @@
+{
+  "title": "Be the linker",
+  "task": "Write the part of a linker that checks the names. The input is what `nm` says about some object files, one symbol on each line: the file, the letter and the name. In this input the names contain no spaces.\n\n```\nmain.o T main\nmain.o U shelf_load(int)\nmain.o U paint()\nload.o T shelf_load(int)\ngeo.o W area()\nload.o W area()\nold.o T shelf_load(int)\n```\n\nGo through the lines from the first to the last, and print a line for every problem:\n\n- A `U` for a name that has neither a `T` nor a `W` in the whole input: `undefined reference to NAME in FILE`\n- A `T` for a name that had a `T` in an earlier line: `multiple definition of NAME in FILE, first in OTHER`, where `OTHER` is the file of the first one.\n\nAt the end, if no file has a `T` for `main`, print `undefined reference to main`. If there was no problem at all, print `linked`.\n\nA `t` is private to its file, so it never helps anybody. A `W` may be there as often as it likes. For the input above the output is\n\n```\nundefined reference to paint() in main.o\nmultiple definition of shelf_load(int) in old.o, first in load.o\n```",
+  "checks": [
+    { "name": "the example", "stdin": "main.o T main\nmain.o U shelf_load(int)\nmain.o U paint()\nload.o T shelf_load(int)\ngeo.o W area()\nload.o W area()\nold.o T shelf_load(int)\n", "stdout": "undefined reference to paint() in main.o\nmultiple definition of shelf_load(int) in old.o, first in load.o\n" },
+    { "name": "everything fits, once through a weak symbol", "stdin": "main.o U open_door()\nmain.o T main\nmain.o U area()\ndoor.o T open_door()\ngeo.o W area()\n", "stdout": "linked\n" },
+    { "name": "other parameters are another function", "stdin": "main.o T main\nmain.o U wait(int)\ntime.o T wait(long)\n", "stdout": "undefined reference to wait(int) in main.o\n" },
+    { "name": "private names do not help, and may repeat", "stdin": "main.o T main\nmain.o U round_up(double)\na.o t round_up(double)\nb.o t round_up(double)\n", "stdout": "undefined reference to round_up(double) in main.o\n" },
+    { "name": "three definitions and no main", "stdin": "a.o T stop()\nb.o T stop()\nc.o T stop()\n", "stdout": "multiple definition of stop() in b.o, first in a.o\nmultiple definition of stop() in c.o, first in a.o\nundefined reference to main\n" },
+    { "name": "nothing to link", "stdout": "undefined reference to main\n" }
+  ],
+  "hints": [
+    "The definition may come after the line that needs it. So read all lines into a vector of structs before you check anything.",
+    "Several rules ask: is there a line with this name and this letter? Write one function for it that returns the index of the first such line, or -1.",
+    "For a T line at index i, that function always finds something. If it finds a line before i, you have a multiple definition."
+  ],
+  "quiz": [
+    {
+      "question": "The linker says: undefined reference to `send(int, bool)'. Your send.cpp has a function send. What do you check first?",
+      "options": ["Whether send.cpp includes <iostream>", "Whether send.cpp is in the build, and takes exactly an int and a bool", "Whether there is a semicolon missing before the call"],
+      "answer": 1,
+      "why": "The compiler accepted the call. The linker compares whole names with their types, so either the file is missing or the types differ."
+    },
+    {
+      "question": "Why does a template's body belong in the header?",
+      "options": ["The linker cannot read template symbols", "It would be private to its file otherwise", "The compiler makes the function where it is used, and needs the body there"],
+      "answer": 2,
+      "why": "Without a use there is no function, only a recipe. A .cpp file that holds the recipe but uses it with no type produces no code for it."
+    },
+    {
+      "question": "You add inline to a function in a header. What changes for the linker?",
+      "options": ["It accepts one copy in every file and keeps one of them", "The function has no symbol any more", "Each file gets its own private function"],
+      "answer": 0,
+      "why": "The symbol becomes weak. All copies have to be the same, and one is kept."
+    }
+  ]
+}

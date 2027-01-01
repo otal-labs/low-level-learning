@@ -1,0 +1,34 @@
+{
+  "title": "Tests that catch",
+  "task": "This time you do not write the program. You write its tests, and the program checks how good they are.\n\n`shorten` makes a title fit into a column. It is described in `shorten.h`:\n\n- A text that is not longer than `width` comes back as it is.\n- A longer text is cut, and ends with three dots. With the dots it is exactly `width` characters long: `shorten(\"Railway station\", 10)` is `Railway...`.\n- If a longer text has to fit into 3 characters or fewer, there is no room for letters. Then it is only dots, `width` of them.\n- A width is never negative.\n\nThe file `variants.cpp` has one right version of this function and eight that are wrong, each in its own way. **Do not read that file**, or the exercise is over. In `tests.cpp`, complete the function `tests_pass`. It is given a version of `shorten` and returns `true` if all your checks are fulfilled.\n\nFor the right version it has to return `true`. For each of the wrong ones it has to return `false`. The program tries them all and prints\n\n```\nright version: passes\nwrong versions caught: 8 of 8\n```\n\nWith the argument `right` it tries only the right version and prints the first of these lines. A version that throws an exception counts as caught.",
+  "checks": [
+    { "name": "the right version passes", "args": ["right"], "stdout": "right version: passes\n" },
+    { "name": "all wrong versions are caught", "stdout": "right version: passes\nwrong versions caught: 8 of 8\n" }
+  ],
+  "hints": [
+    "Every sentence of the description has a border. Test on both sides of it and exactly on it: a text one shorter than the width, equal to it, and one longer.",
+    "Do the same with the width: 4, 3, 2, 1 and 0, each with a long text.",
+    "Then combine the borders. A short text with a width of 3 or less is still a text that fits. What about the empty one?",
+    "A table of text, width and expected result, and one loop over it, is easier to extend than twenty ifs. A text with a space in front of the cut is worth a row as well."
+  ],
+  "quiz": [
+    {
+      "question": "Reduced tickets are for people of 65 and older. Which ages belong in the test?",
+      "options": ["20 and 80, one for each answer", "All from 0 to 120", "64, 65 and perhaps 66"],
+      "answer": 2,
+      "why": "Mistakes sit at the border: `>` in place of `>=` gives the right answer for 20 and 80. All ages would find it too, but three well chosen ones say what the test is about."
+    },
+    {
+      "question": "A class reads the current date itself and is hard to test. What do you change?",
+      "options": ["Hand the date or a clock to it", "Run the test only on certain days", "Make the date a private member"],
+      "answer": 0,
+      "why": "Then the test decides which day it is, and can try the 29th of February on any day."
+    },
+    {
+      "question": "A user reports a bug. What do you do first?",
+      "options": ["Repair the code, and then write a test", "Write a test that fails because of it", "Run all existing tests again"],
+      "answer": 1,
+      "why": "A test that you have never seen fail may not test what you think. And the old tests did not find it, or it would not have been reported."
+    }
+  ]
+}

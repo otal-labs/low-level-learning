@@ -1,0 +1,36 @@
+{
+  "title": "A table of commands",
+  "task": "Write a small calculator that knows five commands: `add`, `sub`, `mul`, `min` and `max`. Keep them in one table with the name and the function of each, in this order.\n\nEvery command except `help` is followed by two whole numbers. Read commands until the input ends:\n\n- For a command in the table, print the result.\n- For any other name, print `unknown: NAME`. Its two numbers are still read.\n- For `help`, print all names of the table in one line, with one space between them. It has no numbers.\n\nFor this input\n\n```\nmul 6 7\nmin 3 -2\npow 2 8\nhelp\n```\n\nthe output is\n\n```\n42\n-2\nunknown: pow\nadd sub mul min max\n```\n\nThe results always fit in an `int`. Names have at most 15 letters. No name of a command may appear outside of the table.",
+  "checks": [
+    { "name": "the example", "stdin": "mul 6 7\nmin 3 -2\npow 2 8\nhelp\n", "stdout": "42\n-2\nunknown: pow\nadd sub mul min max\n" },
+    { "name": "every command", "stdin": "add 5 3\nsub 5 3\nmul 5 3\nmin 5 3\nmax 5 3\n", "stdout": "8\n2\n15\n3\n5\n" },
+    { "name": "equal numbers", "stdin": "min 4 4\nmax 4 4\nsub 4 4\n", "stdout": "4\n4\n0\n" },
+    { "name": "unknown, then known", "stdin": "div 8 2\nadd 1 1\n", "stdout": "unknown: div\n2\n" },
+    { "name": "nothing to do", "stdin": "", "stdout": "" }
+  ],
+  "hints": [
+    "All five functions have the same shape: `int name(int a, int b)`. That is what allows them to stand in one table.",
+    "`struct command` has two members: `const char *name`, and a pointer to such a function.",
+    "One loop looks for the name in the table. A second one prints the names for `help`. `sizeof table / sizeof table[0]` is the number of entries."
+  ],
+  "quiz": [
+    {
+      "question": "`int *f(int);` and `int (*g)(int);` What are `f` and `g`?",
+      "options": ["Both are pointers to functions", "`f` is a function that returns an `int *`, `g` is a pointer to a function", "`f` is a pointer to a function, `g` is a function"],
+      "answer": 1,
+      "why": "Without the parentheses, the star belongs to the return type. With them, it says that `g` itself is a pointer."
+    },
+    {
+      "question": "`qsort` sorts an array of 20-byte structs. Why does it need to be told the 20?",
+      "options": ["To find and move the elements, since it does not know their type", "To check that your compare function is correct", "To ask for enough memory for a copy"],
+      "answer": 0,
+      "why": "It only has the address of the first byte. Element `i` begins `i * 20` bytes further."
+    },
+    {
+      "question": "A library calls your function with a `void *context`. Where does the value come from?",
+      "options": ["The library makes it and fills in what your function needs", "It is always `NULL` unless there was an error", "You handed it in when you registered the function"],
+      "answer": 2,
+      "why": "The library passes it on without looking at it. That is how your callback gets to your own data without a global variable."
+    }
+  ]
+}

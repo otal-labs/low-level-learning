@@ -1,0 +1,39 @@
+{
+  "title": "Read the messages",
+  "task": "A measuring station sends messages over a socket. The sending side is finished. Write the receiving side in `receive.c`.\n\nEvery message has this form:\n\n| Bytes | Meaning |\n| --- | --- |\n| 1 | the kind: `t` for a text, `n` for a number |\n| 4 | the length of the content, large end first |\n| length | the content |\n\nThe content of a `t` is the text, without an ending zero. The content of an `n` is always 4 bytes: a whole number with a sign, `int32_t`, large end first.\n\n`receive_messages` reads messages until the stream ends, and prints a line for each:\n\n- `text: hello` or `number: -5`\n- `bad message` if the kind is unknown, a text is longer than 100 bytes, or the length of a number is not 4. Do not read on after that.\n- `cut off` if the stream ends in the middle of a message, in its header or its content. That ends it too.\n\nIf the stream ends between two messages, print `end`.\n\nThe sender writes in small pieces, with pauses in between, so one `read` will often give you less than you want. You control it with the input. `piece 3` sets the size of the pieces, `text WORDS` and `number N` send a message, and `raw` sends bytes in hexadecimal, right or wrong. For the input\n\n```\npiece 3\ntext high tide\nnumber -5\nraw 74 00 00 00 09 61 62\n```\n\nthe output is\n\n```\ntext: high tide\nnumber: -5\ncut off\n```",
+  "checks": [
+    { "name": "the example", "stdin": "piece 3\ntext high tide\nnumber -5\nraw 74 00 00 00 09 61 62\n", "stdout": "text: high tide\nnumber: -5\ncut off\n" },
+    { "name": "byte by byte", "stdin": "piece 1\nnumber 1000\ntext \ntext a\nnumber -2147483648\n", "stdout": "number: 1000\ntext: \ntext: a\nnumber: -2147483648\nend\n" },
+    { "name": "a length that nobody should believe", "stdin": "text fine\nraw 74 ff ff ff ff 61\ntext not any more\n", "stdout": "text: fine\nbad message\n" },
+    { "name": "a text of 100 is right, and 101 is too much", "stdin": "text aaaaaaaaaabbbbbbbbbbccccccccccddddddddddeeeeeeeeeeffffffffffgggggggggghhhhhhhhhhiiiiiiiiiijjjjjjjjjj\ntext aaaaaaaaaabbbbbbbbbbccccccccccddddddddddeeeeeeeeeeffffffffffgggggggggghhhhhhhhhhiiiiiiiiiijjjjjjjjjjk\n", "stdout": "text: aaaaaaaaaabbbbbbbbbbccccccccccddddddddddeeeeeeeeeeffffffffffgggggggggghhhhhhhhhhiiiiiiiiiijjjjjjjjjj\nbad message\n" },
+    { "name": "a header that ends too early", "stdin": "piece 2\nnumber 7\nraw 6e 00 00\n", "stdout": "number: 7\ncut off\n" },
+    { "name": "a number of the wrong size", "stdin": "raw 6e 00 00 00 02 00 01\n", "stdout": "bad message\n" },
+    { "name": "an unknown kind", "stdin": "number 1\nraw 78 00 00 00 04 00 00 00 01\n", "stdout": "number: 1\nbad message\n" }
+  ],
+  "hints": [
+    "read_exactly from the lesson is the foundation. Its three results are three different things for you: go on, end, and cut off.",
+    "Read the kind first, as a message of one byte. Only there, the end of the stream is a goodbye. If it ends in the length or the content, the message is cut off.",
+    "Put the length together from four unsigned char. Check kind and length before you read the content.",
+    "A number needs the same four steps as the length, and then a cast to int32_t. For a text, \"%.*s\" prints a given number of characters."
+  ],
+  "quiz": [
+    {
+      "question": "A sends two messages of 10 bytes with two calls of write. B calls read with room for 100 bytes. What does it get?",
+      "options": ["10 bytes, the first message", "20 bytes, both messages", "Anything from 1 to 20 bytes"],
+      "answer": 2,
+      "why": "The stream knows no messages. How many bytes are there at the moment of the read depends on the network and on timing."
+    },
+    {
+      "question": "A program receives a length of 4000000000. What should it do?",
+      "options": ["Refuse it, because it is more than the agreed largest message", "Ask malloc for that much and see whether it works", "Read it in pieces of 4096 bytes"],
+      "answer": 0,
+      "why": "A length from outside is only a claim. Without a limit, the sender decides about your memory."
+    },
+    {
+      "question": "Why do you not write a struct to the network with one write?",
+      "options": ["write accepts only char pointers", "Padding, order of the bytes and sizes belong to your compiler and your processor", "Structs are too large"],
+      "answer": 1,
+      "why": "The other side may arrange the same struct in another way. And the padding carries bytes out that nobody wanted to send."
+    }
+  ]
+}

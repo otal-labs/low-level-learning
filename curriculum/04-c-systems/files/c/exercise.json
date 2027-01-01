@@ -1,0 +1,36 @@
+{
+  "title": "Save the high scores",
+  "task": "A game keeps its high scores in a binary file. Finish `save`, and write `load`, which reads them back.\n\nThe format, byte by byte:\n\n- 4 bytes: the letters `S`, `C`, `R`, `1`\n- 4 bytes: the number of scores, the lowest byte first\n- for each score 4 bytes, the lowest byte first\n\n`put_u32`, `get_u32` and the first half of `save` are there: it opens the file and writes the magic and the count. Add the scores. It returns 1, or 0 if anything failed.\n\n`load` reads the file into an array with room for `room` scores. It returns how many there were, or -1 if the file cannot be opened, the magic is wrong, there are more scores than fit, or the file ends too early.\n\n`main` is finished too. It reads scores from the input, saves them, loads them again and prints them, with the size of the file and its first 12 bytes. Then it damages the file and tries to load it, and tries to load the good one into an array that is too small. At the end it prints how many files your functions have left open. For the input `1000 7` it prints:\n\n```\nsaved 2 scores in 16 bytes\n53 43 52 31 02 00 00 00 e8 03 00 00\nloaded: 1000 7\ncut off: refused\nwrong magic: refused\nno room: refused\nleft open: 0\n```\n\nA score is from 0 to 4 thousand million, and there are at most 50. Without any scores, the size is 8, only 8 bytes are shown, and the line `no room` is left out.",
+  "checks": [
+    { "name": "the example", "stdin": "1000 7\n", "stdout": "saved 2 scores in 16 bytes\n53 43 52 31 02 00 00 00 e8 03 00 00\nloaded: 1000 7\ncut off: refused\nwrong magic: refused\nno room: refused\nleft open: 0\n" },
+    { "name": "no scores", "stdin": "", "stdout": "saved 0 scores in 8 bytes\n53 43 52 31 00 00 00 00\nloaded:\ncut off: refused\nwrong magic: refused\nleft open: 0\n" },
+    { "name": "a large score", "stdin": "4000000000\n", "stdout": "saved 1 scores in 12 bytes\n53 43 52 31 01 00 00 00 00 28 6b ee\nloaded: 4000000000\ncut off: refused\nwrong magic: refused\nno room: refused\nleft open: 0\n" },
+    { "name": "three scores", "stdin": "0 255 256\n", "stdout": "saved 3 scores in 20 bytes\n53 43 52 31 03 00 00 00 00 00 00 00\nloaded: 0 255 256\ncut off: refused\nwrong magic: refused\nno room: refused\nleft open: 0\n" }
+  ],
+  "hints": [
+    "In `save`, each score goes through `put_u32` into 4 bytes of its own, and then through `fwrite`. The header a few lines above shows how. If one `fwrite` fails, `ok` has to become 0.",
+    "`load` is `save` backwards: 8 bytes with `fread`, then 4 for each score. Compare the magic with `memcmp(header, \"SCR1\", 4)`, which gives 0 when they are equal.",
+    "Three things can be wrong before you read the first score: fewer than 8 bytes came, the magic is another one, `count` is larger than `room`. And after that, each `fread` can come back short.",
+    "There are several ways out of `load`, and the file is open on most of them. Close it on each one, or let a second function do the reading while `load` opens and closes."
+  ],
+  "quiz": [
+    {
+      "question": "`fread(buffer, 1, 512, f)` returns 200. What does that mean?",
+      "options": ["200 bytes were read, and the rest of `buffer` is untouched", "The reading failed, and `buffer` has no valid data", "The file has 200 bytes"],
+      "answer": 0,
+      "why": "The first 200 bytes are good. The file ended there, or an error happened after them. The file itself can be longer if you had read some of it before."
+    },
+    {
+      "question": "What happens to an existing file when you open it with `\"w\"` and close it at once?",
+      "options": ["Nothing, because nothing was written", "It is empty", "`fopen` returns `NULL` because it exists"],
+      "answer": 1,
+      "why": "The old contents go when it is opened. That is why careful programs write to a new file and rename it at the end."
+    },
+    {
+      "question": "Why should load check the count in the header against room?",
+      "options": ["`fread` is faster for small counts", "The count is always wrong if the computer is little endian", "The file could be damaged or made by an enemy, and the array has a fixed size"],
+      "answer": 2,
+      "why": "The number comes from outside of the program. Without the check, whoever makes the file decides how far you write past your array."
+    }
+  ]
+}

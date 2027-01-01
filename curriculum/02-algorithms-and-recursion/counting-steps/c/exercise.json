@@ -1,0 +1,37 @@
+{
+  "title": "Who finished between 40 and 50 minutes?",
+  "task": "After a race the finishing times are sorted, in whole minutes. The organiser asks again and again: how many came in between this minute and that one?\n\nThe input begins with the number of runners, at most 1000, and then their times in ascending order. After that come questions until the input ends, each with two numbers `from` and `to`, where `from` is never greater than `to`. For each question print how many times are at least `from` and at most `to`.\n\nFor the input\n\n```\n7\n38 41 41 45 50 50 63\n40 50\n64 90\n```\n\nthe program prints:\n\n```\n5\n0\n```\n\nWrite `count_below` as a binary search. Then a question needs no loop over the runners. It takes two calls of `count_below` and one subtraction. Reading is written already.",
+  "checks": [
+    { "name": "the example", "stdin": "7\n38 41 41 45 50 50 63\n40 50\n64 90\n", "stdout": "5\n0\n" },
+    { "name": "one single minute", "stdin": "7\n38 41 41 45 50 50 63\n41 41\n50 50\n44 44\n", "stdout": "2\n2\n0\n" },
+    { "name": "everybody and nobody", "stdin": "4\n30 31 32 33\n0 100\n30 33\n0 29\n34 34\n", "stdout": "4\n4\n0\n0\n" },
+    { "name": "a single runner", "stdin": "1\n55\n55 55\n54 54\n56 60\n", "stdout": "1\n0\n0\n" },
+    { "name": "all at the same time", "stdin": "5\n42 42 42 42 42\n42 42\n1 41\n43 50\n", "stdout": "5\n0\n0\n" },
+    { "name": "nobody finished", "stdin": "0\n10 20\n", "stdout": "0\n" }
+  ],
+  "hints": [
+    "Suppose you know how many are below 40 and how many are below 51. What is left when you take one from the other?",
+    "`count_below` does not search for a value that has to exist. In each step ask only: is the middle one below the limit? If yes, it and everything to its left count. If not, the answer is not further right.",
+    "At the end, low is the answer. The lesson has a version of this function with a wrong border. Correct the border and you understand it."
+  ],
+  "quiz": [
+    {
+      "question": "A list doubles from one million to two million sorted values. How many more steps does binary search need in the worst case?",
+      "options": ["Twice as many", "A million more", "One more"],
+      "answer": 2,
+      "why": "The first step throws away half, and then you are back at one million. Doubling the data adds a single step."
+    },
+    {
+      "question": "A function goes over all n values, and when it is done it goes over all of them once more. How does its work grow?",
+      "options": ["O(n)", "O(n²)", "O(log n)"],
+      "answer": 0,
+      "why": "The loops stand one after the other, so the steps are added: n + n = 2n. Twice the data is still twice the work. Only a loop inside a loop multiplies."
+    },
+    {
+      "question": "You have 500 unsorted values and need to look for a single one, once. What is best?",
+      "options": ["Sort them and use binary search", "Walk through them", "Use binary search directly"],
+      "answer": 1,
+      "why": "Sorting costs more steps than walking through once. Binary search on unsorted values gives wrong answers. It pays when you search many times."
+    }
+  ]
+}

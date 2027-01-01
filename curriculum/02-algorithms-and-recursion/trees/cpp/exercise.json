@@ -1,0 +1,37 @@
+{
+  "title": "Prices between two limits",
+  "task": "A shop wants to see all prices between two limits. The input begins with the two limits, the lower one first. Then come the prices, whole numbers, until the input ends. There are at most 1000. Put them into a binary search tree in the order in which they come. A price that is there already is not added again.\n\nPrint how high the tree is, and then all prices between the limits in ascending order. A price that is equal to a limit counts.\n\nFor the input\n\n```\n25 60\n50 30 70 20 40 60 30\n```\n\nthe program prints:\n\n```\nHeight: 3\nBetween: 30 40 50 60\n```\n\nAn empty tree has height 0. `main` is finished. Write the three recursive functions. In `print_between`, do not walk into a side that cannot hold anything between the limits.",
+  "checks": [
+    { "name": "the example", "stdin": "25 60\n50 30 70 20 40 60 30\n", "stdout": "Height: 3\nBetween: 30 40 50 60\n" },
+    { "name": "sorted prices make a high tree", "stdin": "2 4\n1 2 3 4 5\n", "stdout": "Height: 5\nBetween: 2 3 4\n" },
+    { "name": "nothing between the limits", "stdin": "41 49\n50 30 70 40\n", "stdout": "Height: 3\nBetween:\n" },
+    { "name": "everything between the limits", "stdin": "-100 100\n0 -5 5 -3 3\n", "stdout": "Height: 3\nBetween: -5 -3 0 3 5\n" },
+    { "name": "the same price again and again", "stdin": "7 7\n7 7 7 7\n", "stdout": "Height: 1\nBetween: 7\n" },
+    { "name": "no prices", "stdin": "1 9\n", "stdout": "Height: 0\nBetween:\n" }
+  ],
+  "hints": [
+    "All three functions begin in the same way: what is the answer for an empty tree?",
+    "First write `print_between` so that it prints everything in order, without the limits. Then add the condition for printing.",
+    "If the value of a node is already below the lower limit, what do you know about everything on its left?"
+  ],
+  "quiz": [
+    {
+      "question": "In a binary search tree with the root 40, where can the value 45 be?",
+      "options": ["Anywhere on the right side of the root", "Only as the right child of the root", "On either side, that depends on the order"],
+      "answer": 0,
+      "why": "The rule says only that everything larger is on the right. How deep it sits depends on when it came and what was there already."
+    },
+    {
+      "question": "The values 1 to 1000 are added in ascending order to a simple tree. How many steps can a search need?",
+      "options": ["About 10", "1000", "500, because half is left out"],
+      "answer": 1,
+      "why": "Every new value is the largest so far and goes to the far right. The tree is a chain of 1000 nodes, and there is no half to leave out."
+    },
+    {
+      "question": "A function prints a node first and its two sides afterwards. What do you see for a search tree?",
+      "options": ["The values in ascending order", "The values in descending order", "The root first, then the whole left side, then the right"],
+      "answer": 2,
+      "why": "Only printing between the two calls gives the sorted order. With the print in front, every node comes before everything below it."
+    }
+  ]
+}

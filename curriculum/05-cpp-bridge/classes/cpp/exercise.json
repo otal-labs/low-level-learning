@@ -1,0 +1,36 @@
+{
+  "title": "A lift that cannot be wrong",
+  "task": "A lift serves the floors -2 to 7 and carries at most 6 people. It starts at floor 0 and is empty. `main` is finished: it reads commands with a number and prints what the lift says and where it is.\n\nWrite the three member functions so that the lift can never be in a wrong state. Each returns `true` when it did what was asked. Otherwise it returns `false` and changes nothing.\n\n- `enter(n)`: `n` people get in. Not possible when they do not all fit, or when `n` is less than 1.\n- `leave(n)`: `n` people get out. Not possible when there are fewer in it, or when `n` is less than 1.\n- `go(f)`: moves to floor `f`. Not possible when there is no such floor, or when the lift is empty, because nobody can press the button.\n\nFor this input\n\n```\ngo 3\nenter 4\ngo 3\nenter 3\nleave 1\n```\n\nthe output is\n\n```\nno: floor 0, 0 people\nok: floor 0, 4 people\nok: floor 3, 4 people\nno: floor 3, 4 people\nok: floor 3, 3 people\n```",
+  "checks": [
+    { "name": "the example", "stdin": "go 3\nenter 4\ngo 3\nenter 3\nleave 1\n", "stdout": "no: floor 0, 0 people\nok: floor 0, 4 people\nok: floor 3, 4 people\nno: floor 3, 4 people\nok: floor 3, 3 people\n" },
+    { "name": "full to the last place", "stdin": "enter 6\nenter 1\nleave 6\nleave 1\n", "stdout": "ok: floor 0, 6 people\nno: floor 0, 6 people\nok: floor 0, 0 people\nno: floor 0, 0 people\n" },
+    { "name": "top and bottom floor", "stdin": "enter 1\ngo 7\ngo 8\ngo -2\ngo -3\n", "stdout": "ok: floor 0, 1 people\nok: floor 7, 1 people\nno: floor 7, 1 people\nok: floor -2, 1 people\nno: floor -2, 1 people\n" },
+    { "name": "nonsense numbers", "stdin": "enter 0\nenter -2\nenter 2\nleave -4\nleave 0\n", "stdout": "no: floor 0, 0 people\nno: floor 0, 0 people\nok: floor 0, 2 people\nno: floor 0, 2 people\nno: floor 0, 2 people\n" },
+    { "name": "a gigantic group", "stdin": "enter 3\nenter 2147483647\n", "stdout": "ok: floor 0, 3 people\nno: floor 0, 3 people\n" }
+  ],
+  "hints": [
+    "Test everything that could be wrong first and return `false`. Only when nothing is left, change the member.",
+    "How many people still fit? `max_people_ - people_`.",
+    "Compare `people` with the places that are left, not the sum with the maximum. With 2147483647 people, the sum does not fit into an `int`."
+  ],
+  "quiz": [
+    {
+      "question": "What do you gain when `people_` is private?",
+      "options": ["The program runs faster", "Nobody can read how many people are in the lift", "If the number is ever wrong, the mistake must be in the class itself"],
+      "answer": 2,
+      "why": "Only the member functions can change it. Reading is still possible through `people()`, and the speed is the same."
+    },
+    {
+      "question": "A function has the parameter `const Lift& lift` and calls `lift.floor()`. What does `floor` need?",
+      "options": ["The word `const` after its parentheses", "To be private", "To return a reference"],
+      "answer": 0,
+      "why": "Through a `const` reference you may only call functions that promise not to change the object."
+    },
+    {
+      "question": "`class Box { public: explicit Box(int size); };` Why does `Box b;` not compile?",
+      "options": ["`explicit` forbids variables without braces", "There is a constructor that wants a size, so the one without arguments is no longer made for you", "The class has no data"],
+      "answer": 1,
+      "why": "The compiler only provides the empty constructor when you write none. That is good here: a box without a size makes no sense."
+    }
+  ]
+}

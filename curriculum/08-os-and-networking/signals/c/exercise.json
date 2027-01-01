@@ -1,0 +1,36 @@
+{
+  "title": "Stop politely",
+  "task": "A program adds up the weight of parcels as they arrive. It should not simply die when somebody stops it, and it should be possible to ask it how far it is.\n\nThe input consists of words. Each one is a weight, a whole number, or a signal that the program sends to itself at this point. `main` already reads the words and sends the signals with `raise`. In real life they would come from outside.\n\nMake sure that\n\n- after `SIGUSR1`, the program prints `so far: COUNT parcels, TOTAL kg` before it reads the next word, and then goes on. (`SIGUSR1` has no meaning of its own. Programs use it for what they like.)\n- after `SIGINT` or `SIGTERM`, the program reads no further word. It prints `stopped early`.\n- at the end, in any case, it prints `COUNT parcels, TOTAL kg`.\n- `SIGHUP`, which comes when a terminal is closed, is ignored.\n\nThe handlers may only set flags. For the input `10 20 usr1 5 int 100` the output is\n\n```\nso far: 2 parcels, 30 kg\nstopped early\n3 parcels, 35 kg\n```",
+  "checks": [
+    { "name": "the example", "stdin": "10 20 usr1 5 int 100\n", "stdout": "so far: 2 parcels, 30 kg\nstopped early\n3 parcels, 35 kg\n" },
+    { "name": "nobody interrupts", "stdin": "7 8\n9\n", "stdout": "3 parcels, 24 kg\n" },
+    { "name": "asked twice, and stopped by SIGTERM", "stdin": "usr1 1 usr1 2 term 3\n", "stdout": "so far: 0 parcels, 0 kg\nso far: 1 parcels, 1 kg\nstopped early\n2 parcels, 3 kg\n" },
+    { "name": "the terminal is closed", "stdin": "4 hup 6\n", "stdout": "2 parcels, 10 kg\n" },
+    { "name": "nothing", "stdout": "0 parcels, 0 kg\n" }
+  ],
+  "hints": [
+    "Two flags are enough, one for the report and one for the end. Both are volatile sig_atomic_t and stand outside of the functions.",
+    "A small function that connects one signal with one handler saves you from writing the same lines four times. SIG_IGN can be handed to it like a handler.",
+    "Look at the flags in the loop, after the raise. The flag for the report has to be set back to 0 when you have printed it."
+  ],
+  "quiz": [
+    {
+      "question": "Why should a handler not call printf?",
+      "options": ["printf is too slow for a handler", "The signal may have interrupted a printf that has half changed the buffer", "The handler has no access to stdout"],
+      "answer": 1,
+      "why": "The program is stopped at an arbitrary point. Functions with a state of their own are not made to be entered a second time there."
+    },
+    {
+      "question": "read returns -1 and errno is EINTR. What does the program do?",
+      "options": ["Look at its flags, and usually call read again", "Report an error and end", "Close the descriptor and open it again"],
+      "answer": 0,
+      "why": "The call was only interrupted by a signal. Nothing is broken, and no data was lost."
+    },
+    {
+      "question": "Why should you try kill 1234 before kill -9 1234?",
+      "options": ["kill -9 also ends the parent", "kill is faster", "The process can catch SIGTERM and save its work, but not SIGKILL"],
+      "answer": 2,
+      "why": "Signal 9 ends it at once, in the middle of whatever it was writing."
+    }
+  ]
+}

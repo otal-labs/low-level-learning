@@ -1,0 +1,659 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+/* The states of Radix, by the names the components use. */
+@custom-variant data-open (&:where([data-state="open"]));
+@custom-variant data-closed (&:where([data-state="closed"]));
+@custom-variant data-checked (&:where([data-state="checked"]));
+@custom-variant data-unchecked (&:where([data-state="unchecked"]));
+@custom-variant data-active (&:where([data-state="active"]));
+@custom-variant data-disabled (&:where([data-disabled]:not([data-disabled="false"])));
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
+
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-selected: var(--selected);
+  --color-press: var(--press);
+  --color-menu: var(--menu);
+  --color-field: var(--field);
+  --color-primary-hover: var(--primary-hover);
+  --color-c-hover: var(--c-hover);
+  --color-cpp-hover: var(--cpp-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sunken: var(--sunken);
+  --color-frame: var(--frame);
+  --color-well: var(--well);
+  --color-cell: var(--cell);
+  --color-line: var(--line);
+  --color-point: var(--point);
+  --color-pointer: var(--pointer);
+  --color-pointer-text: var(--pointer-text);
+  --color-off: var(--off);
+  --color-raised: var(--raised);
+  --color-c: var(--c);
+  --color-cpp: var(--cpp);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --radius-sm: calc(6px * var(--corner));
+  --radius-md: calc(8px * var(--corner));
+  --radius-lg: calc(10px * var(--corner));
+  --radius-xl: calc(14px * var(--corner));
+  --radius-2xl: calc(20px * var(--corner));
+  --radius-3xl: calc(26px * var(--corner));
+}
+
+/* The first theme of the day, and that of the night, as src/theme makes them. It sets the same names for the others. */
+:root {
+  color-scheme: light;
+  --background: #f3f0ea;
+  --foreground: #34302a;
+  --card: #f7f5f1;
+  --popover: #f7f5f0;
+  --menu: #f9f8f5;
+  --primary: #1d6168;
+  --primary-foreground: #f3f0ea;
+  --primary-hover: #195359;
+  --secondary: #34302a1c;
+  --secondary-hover: #34302a30;
+  --muted: #e0ddd8;
+  --muted-foreground: #5d5953;
+  --muted-selected: #54504a;
+  --accent: #34302a14;
+  --selected: #34302a2a;
+  --press: #34302a1e;
+  --press-filled: #00000027;
+  --destructive: #ac241d;
+  --border: #dad7d1;
+  --input: #c1beb8;
+  --field: #817d79;
+  --ring: #84817b;
+  --sunken: #e9e6e0;
+  --frame: #e2dfd9;
+  --well: #b3afa9;
+  --well-selected: #989590;
+  --chip: #e1ded8;
+  --cell: #d2d6d1;
+  --line: #647978;
+  --point: #2a4646;
+  --pointer: #2a4646;
+  --pointer-text: #f3f0ea;
+  --off: #83807a;
+  --raised: #f8f7f3;
+  --c: #2365a8;
+  --c-hover: #1f5994;
+  --cpp: #a44c03;
+  --cpp-hover: #904303;
+  --good: #0c693c;
+  --good-selected: #0a5b34;
+  --destructive-selected: #982019;
+  --warn: #815000;
+  --code-text: #34302a;
+  --code-keyword: #8f2c86;
+  --code-type: #0a6570;
+  --code-function: #2354a6;
+  --code-string: #3c6420;
+  --code-escape: #a33d00;
+  --code-number: #b0264b;
+  --code-constant: #6a45b5;
+  --code-directive: #7d5200;
+  --code-operator: #5b564d;
+  --code-comment: #6b6659;
+  --corner: 1;
+  --pill: 999px;
+  --block-from: 13%;
+  --block-to: 3%;
+  --block-line: 20%;
+  --block-edge: 1px;
+  --block-quiet: #5d5953;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #242220;
+  --foreground: #dcd7cd;
+  --card: #2d2b29;
+  --popover: #312f2c;
+  --menu: #3e3b38;
+  --primary: #86c9c4;
+  --primary-foreground: #242220;
+  --primary-hover: #a8d8d5;
+  --secondary: #dcd7cd15;
+  --secondary-hover: #dcd7cd24;
+  --muted: #383633;
+  --muted-foreground: #bbb6ae;
+  --muted-selected: #cdc8bf;
+  --accent: #dcd7cd15;
+  --selected: #dcd7cd29;
+  --press: #dcd7cd17;
+  --press-filled: #ffffff66;
+  --destructive: #ff8a80;
+  --border: #403d3a;
+  --input: #54514d;
+  --field: #817e7a;
+  --ring: #8f8b84;
+  --sunken: #2d2b29;
+  --frame: #1b1a18;
+  --well: #5f5c57;
+  --well-selected: #767470;
+  --chip: #3c3a36;
+  --cell: #3a3e3b;
+  --line: #889d97;
+  --point: #b5d1c9;
+  --pointer: #415451;
+  --pointer-text: #dcd7cd;
+  --off: #7c7973;
+  --raised: #504d4a;
+  --c: #6ab0f6;
+  --c-hover: #8bc1f8;
+  --cpp: #f6a14f;
+  --cpp-hover: #f8b97d;
+  --good: #4cc68b;
+  --good-selected: #87d9b1;
+  --destructive-selected: #ffb7b1;
+  --warn: #e0ac4c;
+  --code-text: #dcd7cd;
+  --code-keyword: #d79fe3;
+  --code-type: #6fc9c6;
+  --code-function: #8fbaf5;
+  --code-string: #adce82;
+  --code-escape: #f5b15f;
+  --code-number: #f79fb4;
+  --code-constant: #b4a9f7;
+  --code-directive: #dfba6a;
+  --code-operator: #bdb7ab;
+  --code-comment: #a19b8f;
+  --corner: 1;
+  --pill: 999px;
+  --block-from: 13%;
+  --block-to: 3%;
+  --block-line: 20%;
+  --block-edge: 1px;
+  --block-quiet: #bbb6ae;
+}
+
+/* A column in the middle, on whole pixels: half of an odd width would blur every thin line in it. */
+@utility middle-* {
+  width: 100%;
+  max-width: calc(--value(integer) * 1px);
+  margin-left: max(0px, round(down, (100% - --value(integer) * 1px) / 2, 1px));
+}
+
+/* The block of the next lesson on Home, in the colour of its language. Themes fill it in their own way. */
+@utility lesson-block {
+  border: var(--block-edge) solid color-mix(in srgb, var(--tone) var(--block-line), transparent);
+  background-image: linear-gradient(to bottom right, color-mix(in srgb, var(--tone) var(--block-from), transparent), color-mix(in srgb, var(--tone) var(--block-to), transparent) 65%);
+  --muted-foreground: var(--block-quiet);
+  & .text-c {
+    color: color-mix(in srgb, var(--c) 55%, var(--foreground));
+  }
+}
+
+/* A filled button has letters in the colour of the ground, and its steps go away from them. */
+@utility filled {
+  --press: var(--press-filled);
+}
+
+/* What is selected, which the pointer does not take back. Quiet text in it is a step stronger. */
+@utility chosen {
+  background-color: var(--selected) !important;
+  --muted-foreground: var(--muted-selected);
+  --well: var(--well-selected);
+  --good: var(--good-selected);
+  --destructive: var(--destructive-selected);
+}
+
+/* Whatever a dialog lies over is out of focus: the page, and a dialog below it. WebKitGTK does not blur what is behind an element. */
+body:has([data-slot="dialog-content"][data-state="open"], [data-slot="alert-dialog-content"][data-state="open"]) #root > div:first-child,
+[data-slot="dialog-content"]:has(~ [data-slot="dialog-content"][data-state="open"], ~ [data-slot="alert-dialog-content"][data-state="open"]) {
+  filter: blur(5px);
+}
+
+/* WebKit paints the scrollbar of a dialog over the one that is open above it. */
+[data-slot="dialog-content"]:has(~ [data-slot="dialog-content"]) * {
+  scrollbar-width: none;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-sm text-foreground;
+    font-feature-settings: "cv11", "ss03";
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    overscroll-behavior: none;
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Whatever is pressed gets darker by day and lighter by night, on top of the ground it has. */
+  button:active:not(:disabled) {
+    background-image: linear-gradient(var(--press) 0 0);
+  }
+  button:not(:disabled),
+  [role="switch"],
+  summary {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--foreground) 16%, transparent);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--foreground) 22%, transparent) transparent;
+  }
+  /* WebKitGTK draws scroll bars over everything, also over a dialog. */
+  body:has(> [role="dialog"], > [role="alertdialog"], > * > [role="dialog"], > * > [role="alertdialog"]) #root * {
+    scrollbar-width: none;
+  }
+}
+
+/* Text from Markdown: lessons, tasks and answers. */
+@layer components {
+  .prose {
+    font-size: 15px;
+    line-height: 1.72;
+    overflow-wrap: break-word;
+    user-select: text;
+    cursor: auto;
+  }
+  .prose > * + * {
+    margin-top: 0.95em;
+  }
+  .prose h1 {
+    font-size: 28px;
+    line-height: 1.2;
+    letter-spacing: -0.022em;
+    font-weight: 640;
+  }
+  .prose h2 {
+    margin-top: 2.1em;
+    font-size: 19px;
+    line-height: 1.3;
+    letter-spacing: -0.012em;
+    font-weight: 620;
+  }
+  .prose h3 {
+    margin-top: 1.6em;
+    font-size: 15.5px;
+    font-weight: 620;
+  }
+  .prose > :first-child {
+    margin-top: 0;
+  }
+  /* The title stands above the text, in its two forms. */
+  .lesson-text .prose > h1 {
+    display: none;
+  }
+  .lesson-text .prose > h1 + * {
+    margin-top: 0;
+  }
+  /* After a program the heading begins a new text, and still needs the room. */
+  :not(:first-child).prose > :is(h2, h3):first-child {
+    padding-top: 22px;
+  }
+  .prose strong {
+    font-weight: 620;
+  }
+  .prose a {
+    text-decoration: underline;
+    text-decoration-color: var(--ring);
+    text-underline-offset: 3px;
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: 1.35em;
+  }
+  .prose ul {
+    list-style: disc;
+  }
+  .prose ol {
+    padding-left: 1.55em;
+    list-style: decimal;
+  }
+  .prose li::marker {
+    color: var(--muted-foreground);
+  }
+  .prose li + li {
+    margin-top: 0.4em;
+  }
+  .line code,
+  .prose :not(pre) > code {
+    /* In one piece: it goes to the next line as a whole. */
+    white-space: nowrap;
+    padding: 0.12em 0.26em;
+    border-radius: calc(5px * var(--corner));
+    background: var(--chip, var(--muted));
+    font-family: var(--font-mono);
+    font-size: 0.87em;
+    font-variant-ligatures: none;
+  }
+  /* The words that were looked for. */
+  .found mark {
+    background: none;
+    color: var(--foreground);
+    font-weight: 560;
+  }
+  /* A drawing of memory is full of names. They need no paper of their own there. */
+  .memory .line code {
+    padding: 0;
+    margin: 0;
+    background: none;
+    font-size: 1em;
+  }
+  .line code.long,
+  .prose :not(pre) > code.long {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  [data-theme="light"] .bg-sunken {
+    --chip: var(--card);
+  }
+  .prose blockquote {
+    padding-left: 1em;
+    border-left: 2px solid var(--input);
+    color: var(--muted-foreground);
+  }
+  .prose table {
+    width: 100%;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .prose th {
+    padding-bottom: 0.4em;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+  }
+  .prose td {
+    padding: 0.6em 0;
+    border-top: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .prose :is(th, td):not(:last-child) {
+    padding-right: 1.5em;
+  }
+  .remember .prose ul {
+    padding: 0;
+    list-style: none;
+  }
+  .remember .prose li {
+    margin: 0;
+    padding: 0.55em 0;
+  }
+  .remember .prose li + li {
+    border-top: 1px solid var(--border);
+  }
+  .prose pre {
+    overflow-x: auto;
+    padding: 14px 16px;
+    border-radius: var(--radius-xl);
+    background: var(--sunken);
+  }
+  .prose pre,
+  .code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.62;
+    font-variant-ligatures: none;
+    tab-size: 4;
+  }
+  .code {
+    user-select: text;
+    cursor: text;
+  }
+}
+
+/* A piece of text that arrives. */
+.arrive {
+  animation: arrive 180ms ease-out both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+/* The moment a lesson is passed, seen once for each: its half fills, the tick is drawn, and the words come. */
+.fill {
+  transform-origin: bottom;
+  animation: fill 480ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+.draw {
+  stroke-dasharray: 1;
+  animation: draw 260ms cubic-bezier(0.25, 1, 0.5, 1) 320ms both;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.earned {
+  animation: earned 320ms cubic-bezier(0.19, 1, 0.22, 1) var(--after, 0ms) both;
+}
+@keyframes earned {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.waiting > i {
+  animation: waiting 1.1s ease-in-out infinite;
+}
+@keyframes waiting {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.xterm {
+  padding: 10px 6px 10px 20px;
+}
+.xterm .xterm-viewport {
+  background: transparent !important;
+  overflow-y: auto !important; /* Windows draws the arrows of an empty scrollbar */
+}
+
+/* One thin scrollbar everywhere, the editor and the terminal with it. */
+.monaco-scrollable-element > .scrollbar > .slider {
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--foreground) 24%, transparent) !important;
+}
+
+.monaco-editor .bracket-match {
+  border-radius: 3px;
+}
+
+/* The chat needs no tab where nothing else is. */
+.dock[data-alone] [data-tabset-header] {
+  display: none;
+}
+
+/* A tab that is dragged must not mark the text it passes. */
+body:has([data-drag-preview]) * {
+  user-select: none !important;
+}
+/* And what the last one said is over when the next begins. */
+body:has([data-drag-preview]) [data-moved] {
+  display: none;
+}
+
+/* What a pop-up offers is a small pill, as everywhere else. */
+[data-sonner-toast] [data-button] {
+  height: 28px !important;
+  padding: 0 12px !important;
+  border-radius: var(--pill) !important;
+  background: var(--secondary) !important;
+  color: var(--foreground) !important;
+  font-size: 13px !important;
+}
+
+/* A theme is changed by pressing what one sees. */
+.picking [data-pick] {
+  cursor: pointer;
+}
+.picking [data-pick]:not([data-pick="ground"]):is(:hover, [data-picked]) {
+  outline: 1.5px solid color-mix(in srgb, currentColor 60%, transparent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Nothing lies over a place where a panel can be dropped. */
+body:has([data-drag-preview]) [data-sonner-toaster] {
+  display: none;
+}
+/* Only the pane in use has the line above its tab. */
+.dock [data-tabset]:not([data-active]) [data-tab] {
+  border-color: transparent;
+}
+
+/* A list that goes on fades instead of being cut. Its own padding is there for the end. */
+.fade-end {
+  /* It ends a little above what follows, so that no half line is left. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade, 64px)), transparent calc(100% - 10px));
+}
+
+/* What scrolls fades above and below while it goes on there. Without anything to scroll there is no fade. */
+@property --above {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --below {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+/* By day the ground of a result is close to the frame. Its strip is a step darker, so that the tab is seen. */
+[data-theme="light"] [data-tabset-header]:has([data-low][aria-selected="true"]) {
+  background: color-mix(in srgb, var(--frame), var(--foreground) 6%);
+}
+
+.fade-y {
+  /* Nothing is left of a row in the last few pixels, where only its tips would be seen. */
+  mask-image: linear-gradient(to bottom, transparent calc(var(--above) * 0.3), #000 var(--above), #000 calc(100% - var(--below)), transparent calc(100% - var(--below) * 0.3));
+  animation: fade-above linear both, fade-below linear both;
+  animation-timeline: scroll(self), scroll(self);
+  animation-range: 0px 48px, calc(100% - 48px) 100%;
+}
+@keyframes fade-above {
+  to {
+    --above: 40px;
+  }
+}
+@keyframes fade-below {
+  from {
+    --below: var(--fade-end, 40px);
+  }
+}
+
+.code-foot[data-more]::after {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 0;
+  height: 30px;
+  background: linear-gradient(to top, var(--background) 6px, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+/* Code and drawings that go on sideways fade into their own ground there. keys.ts says at which end there is more. */
+.fade-x {
+  --start: 0px;
+  --stop: 0px;
+  mask-image: linear-gradient(to right, transparent, #000 var(--start), #000 calc(100% - var(--stop)), transparent);
+}
+/* A bar below says how far it goes on, once the pointer is there. WebKitGTK shows its own only while it is used. */
+[role="group"].fade-x:is([data-before], [data-after]):is(:hover, :focus-visible) {
+  background: linear-gradient(color-mix(in srgb, var(--foreground) 32%, transparent) 0 0) var(--along) 100% / var(--part) 4px no-repeat;
+}
+.fade-x[data-before] {
+  --start: 44px;
+}
+.fade-x[data-after] {
+  --stop: 44px;
+}
+/* Memory that was given back or never belonged to the program. */
+.hatched {
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--destructive) 34%, transparent) 5px 6.5px);
+}
+
+/* The editor's marks for whole lines, which its own theme has no colour for. */
+.line-error {
+  background: color-mix(in srgb, var(--destructive) 15%, transparent);
+}
+/* The numbers begin where the text of a lesson begins, and the mark of a line at the edge. */
+.monaco-editor .line-numbers {
+  transform: translateX(3px);
+}
+.monaco-editor:not(.focused) .line-numbers.active-line-number {
+  color: var(--muted-foreground) !important;
+}
+.monaco-editor .line-numbers.line-error-number {
+  color: var(--destructive) !important;
+}
+/* It offers fixes, and there are none: the learner finds them. */
+.monaco-hover .status-bar {
+  display: none;
+}

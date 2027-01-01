@@ -1,0 +1,37 @@
+{
+  "title": "One ladder for two people",
+  "task": "Alice and Bob share tools, but each tool exists only once. A tool has a name and counts how often it was used. At any time each person has one tool or none.\n\nKeep each person's tool in a `std::unique_ptr<Tool>`. Read commands until the input ends:\n\n- `buy NAME`: Alice gets a new tool, used 0 times. If she has one already, the old one is thrown away.\n- `pass`: Alice hands her tool to Bob. What Bob had before is thrown away. If Alice has none, nothing happens.\n- `use`: everyone who has a tool uses it once.\n- `show`: print one line about both.\n\nFor this input\n\n```\nbuy ladder\nuse\npass\nshow\nbuy saw\nuse\nshow\n```\n\nthe output is\n\n```\nAlice: nothing, Bob: ladder (1)\nAlice: saw (1), Bob: ladder (2)\n```",
+  "checks": [
+    { "name": "the example", "stdin": "buy ladder\nuse\npass\nshow\nbuy saw\nuse\nshow\n", "stdout": "Alice: nothing, Bob: ladder (1)\nAlice: saw (1), Bob: ladder (2)\n" },
+    { "name": "nobody has anything", "stdin": "use\nshow\n", "stdout": "Alice: nothing, Bob: nothing\n" },
+    { "name": "passing nothing changes nothing", "stdin": "buy drill\npass\nuse\npass\nshow\n", "stdout": "Alice: nothing, Bob: drill (1)\n" },
+    { "name": "a new tool starts at zero", "stdin": "buy drill\nuse\nuse\nbuy drill\nshow\n", "stdout": "Alice: drill (0), Bob: nothing\n" },
+    { "name": "Bob's old tool goes away", "stdin": "buy axe\npass\nbuy rope\npass\nshow\n", "stdout": "Alice: nothing, Bob: rope (0)\n" }
+  ],
+  "hints": [
+    "A `unique_ptr` that owns nothing is false in an `if`. You need that for `use`, for `pass` and for `show`.",
+    "Assigning a new tool to a `unique_ptr` deletes the old one by itself.",
+    "`pass` is one line inside an `if`: `bob = std::move(alice);`. What would happen without the `if` when Alice has nothing?",
+    "Write a function that turns a borrowed `const Tool*` into text. `show` calls it twice, with `get()`."
+  ],
+  "quiz": [
+    {
+      "question": "A function has the parameter `std::unique_ptr<Order> order`. What does that tell the caller?",
+      "options": ["The function looks at the order and gives it back", "The function takes the order over, and the caller will not have it afterwards", "The function gets a copy of the order"],
+      "answer": 1,
+      "why": "A `unique_ptr` cannot be copied, so the caller has to move it in. For looking, a `const Order*` would do."
+    },
+    {
+      "question": "`auto b = std::move(a);` where `a` is a `unique_ptr`. What happens to the thing on the heap?",
+      "options": ["It stays where it is, and only its owner changes", "It is copied to a new place", "It is deleted and made again"],
+      "answer": 0,
+      "why": "`b` gets the address and `a` becomes empty. The thing itself is not touched, so pointers that borrow it stay valid."
+    },
+    {
+      "question": "Which line is a mistake, if `tool` is a `std::unique_ptr<Tool>`?",
+      "options": ["`Tool* t = tool.get();`", "`++tool->uses;`", "`delete tool.get();`"],
+      "answer": 2,
+      "why": "The owner deletes the tool when it ends. Deleting it by hand means that it is deleted twice."
+    }
+  ]
+}

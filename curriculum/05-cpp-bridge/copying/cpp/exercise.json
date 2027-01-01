@@ -1,0 +1,37 @@
+{
+  "title": "Save and undo",
+  "task": "A small keyboard has one row of keys, and you choose the letter of each. The class `Row` owns the letters in memory from `new char[size]`. Keep it that way for this exercise: no `std::vector` and no `std::string` as a member.\n\nWrite its copy constructor and its copy assignment. Then use them in `main` for the commands. The first number of the input is how many keys there are, and every key begins as `.`. The commands are\n\n- `set I LETTER`: key `I`, counted from 0, gets a letter. Nothing happens when there is no such key.\n- `save`: remember the row as it is now.\n- `undo`: go back to the row that was saved last. Without any `save`, that is the row from the beginning.\n- `resize N`: a new row with `N` keys, all `.`. What was saved stays.\n- `show`: print the row.\n\nFor this input\n\n```\n4\nset 0 q\nsave\nset 1 w\nshow\nundo\nshow\n```\n\nthe output is\n\n```\nqw..\nq...\n```",
+  "checks": [
+    { "name": "the example", "stdin": "4\nset 0 q\nsave\nset 1 w\nshow\nundo\nshow\n", "stdout": "qw..\nq...\n" },
+    { "name": "undo without a save", "stdin": "2\nset 0 x\nundo\nshow\n", "stdout": "..\n" },
+    { "name": "changing after a save does not change what was saved", "stdin": "3\nset 2 a\nsave\nset 2 b\nundo\nshow\nset 2 c\nundo\nshow\n", "stdout": "..a\n..a\n" },
+    { "name": "back to a row of another size", "stdin": "5\nset 4 z\nsave\nresize 2\nset 1 m\nshow\nundo\nshow\n", "stdout": ".m\n....z\n" },
+    { "name": "no such key", "stdin": "1\nset 1 a\nset 0 b\nsave\nundo\nundo\nshow\n", "stdout": "b\n" }
+  ],
+  "hints": [
+    "`Row saved = now;` needs the copy constructor. `saved = now;` needs the copy assignment. Remove the two lines with `= delete` first.",
+    "The copy constructor sets `size_` from the other row, gets that many letters with `new char[...]`, and copies them in a loop or with `std::copy`.",
+    "In the assignment the two sizes can differ. So get a new array of the *other* size, copy, free the old one, and take over the size as well.",
+    "For `resize`, assign a new row: `now = Row(size);`. The right side is a temporary, and your assignment copies from it."
+  ],
+  "quiz": [
+    {
+      "question": "`Strip b = a;` Which function runs?",
+      "options": ["The copy constructor", "The copy assignment, because there is an `=`", "The constructor, and then the copy assignment"],
+      "answer": 0,
+      "why": "`b` is new, so it has to be constructed. The assignment is only for objects that exist already."
+    },
+    {
+      "question": "A class has a destructor that calls `delete[]`, and nothing else was written. What does the compiler do when an object is copied?",
+      "options": ["It reports that the copy constructor is missing", "It copies the array as well", "It copies the pointer, and later the array is freed twice"],
+      "answer": 2,
+      "why": "The compiler copies member by member and says nothing. That is why destructor, copy constructor and copy assignment belong together."
+    },
+    {
+      "question": "A struct has a `std::string`, a `std::vector<int>` and a `double`. Which of the three functions do you write?",
+      "options": ["All three, because it owns memory", "None", "Only the destructor"],
+      "answer": 1,
+      "why": "The string and the vector copy and free themselves. Copying member by member is then exactly right."
+    }
+  ]
+}

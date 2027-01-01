@@ -1,0 +1,36 @@
+{
+  "title": "Anything that can be shipped",
+  "task": "A depot handles letters and crates. The input has a line for each: `letter NAME`, or `crate NUMBER KILOS`. A letter always weighs 0.02 kg.\n\nWrite a concept `Shipment` for types that can tell their weight and their label, and give both structs what the concept asks for. Then write **one** function template `report` that accepts a vector of any `Shipment`. It prints the label of the heaviest one, the first of them if several are equally heavy, and the total weight. For an empty vector it prints `nothing`.\n\nThe program first reports the letters, then the crates. Add the three `static_assert`s, so that the compiler checks your concept.\n\nFor this input\n\n```\ncrate 7 12.5\nletter dana\ncrate 9 30\nletter bob\n```\n\nthe output is\n\n```\nheaviest: letter to dana, total 0.04 kg\nheaviest: crate 9, total 42.5 kg\n```",
+  "checks": [
+    { "name": "the example", "stdin": "crate 7 12.5\nletter dana\ncrate 9 30\nletter bob\n", "stdout": "heaviest: letter to dana, total 0.04 kg\nheaviest: crate 9, total 42.5 kg\n" },
+    { "name": "no letters", "stdin": "crate 1 5\n", "stdout": "nothing\nheaviest: crate 1, total 5 kg\n" },
+    { "name": "nothing at all", "stdout": "nothing\nnothing\n" },
+    { "name": "two crates equally heavy", "stdin": "crate 4 8\ncrate 3 8\ncrate 2 1\n", "stdout": "nothing\nheaviest: crate 4, total 17 kg\n" }
+  ],
+  "hints": [
+    "Begin with the structs: `double weight() const` and `std::string label() const` in both. Without `const` after the parentheses, the concept will say no.",
+    "The concept has the form `requires(const T& item) { { item.weight() } -> ...; { item.label() } -> ...; }`.",
+    "`template <Shipment T> void report(const std::vector<T>& items)` works for both vectors. The body may only call `weight()` and `label()`.",
+    "Remember the heaviest as a pointer to an element, or as an index. Go to another one only if it is really heavier."
+  ],
+  "quiz": [
+    {
+      "question": "What does the compiler do with the expressions inside `requires(...) { ... }`?",
+      "options": ["It runs them once for each type", "It only checks whether they would compile", "It turns them into tests that run when the program starts"],
+      "answer": 1,
+      "why": "A concept is answered while compiling. Nothing in the braces is ever carried out."
+    },
+    {
+      "question": "`Ticket` has a function `int cents() const` and does not mention `Priced` anywhere. Does it satisfy the concept?",
+      "options": ["Yes, because it has what the concept asks for", "No, it has to announce that it is `Priced`", "Only if it is in the same file"],
+      "answer": 0,
+      "why": "A concept looks at what can be done with the type. There is no list to sign up for."
+    },
+    {
+      "question": "A template only compares its values with `==`. Which condition fits best?",
+      "options": ["`std::totally_ordered`, to be on the safe side", "None, because errors will show up anyway", "`std::equality_comparable`"],
+      "answer": 2,
+      "why": "Ask for what you use and no more. Demanding an order would shut out types that would work."
+    }
+  ]
+}

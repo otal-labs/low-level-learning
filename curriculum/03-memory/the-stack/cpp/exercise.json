@@ -1,0 +1,35 @@
+{
+  "title": "Money after each day",
+  "task": "A jar holds some money. Every day something is put in or taken out. You want to know what was in the jar after each day.\n\nThe function `running_totals` in the starter returns a span over its own local vector, so the totals are gone before `main` can print them. It also does not add anything up yet.\n\nRepair both. `running_totals` gets the changes and gives back a list of the same length, where each number is the sum of all changes up to that day.\n\n`main` reads a count `n`, which can be 0, and then `n` whole numbers. It prints the totals in one line with one space between them, and in a second line the highest total. For `4` and then `10 -3 5 -20` it prints:\n\n```\n10 7 12 -8\nhighest: 12\n```\n\nWhen `n` is 0, the first line is empty and the second is `highest: none`.",
+  "checks": [
+    { "name": "the example", "stdin": "4\n10 -3 5 -20\n", "stdout": "10 7 12 -8\nhighest: 12\n" },
+    { "name": "one day", "stdin": "1\n6\n", "stdout": "6\nhighest: 6\n" },
+    { "name": "no days", "stdin": "0\n", "stdout": "\nhighest: none\n" },
+    { "name": "always below zero", "stdin": "3\n-5 1 -9\n", "stdout": "-5 -4 -13\nhighest: -4\n" }
+  ],
+  "hints": [
+    "The parameter can stay a span, because the caller's vector is alive during the call. What about the thing you return?",
+    "Keep a running sum outside the loop. Each day, add the change to it and push the result to the back of the vector.",
+    "For the highest total, start with the first total and not with 0. The jar can be below zero every day."
+  ],
+  "quiz": [
+    {
+      "question": "A function returns a pointer to its local variable, and the program printed the right number ten times. What does that prove?",
+      "options": ["The variable was copied to the caller", "The compiler made the variable live longer", "Nothing, the bytes happened to be untouched so far"],
+      "answer": 2,
+      "why": "The lifetime is over as soon as the function returns. The old bytes may still be there for a while, until another call uses that place."
+    },
+    {
+      "question": "`std::vector<int> make() { std::vector<int> v = {1, 2, 3}; return v; }` Is this correct?",
+      "options": ["Yes, the caller gets the vector as a value", "No, `v` is gone when `make` returns", "Only if the vector is short"],
+      "answer": 0,
+      "why": "The value is handed to the caller. Only an address of `v`, or a span over it, would dangle."
+    },
+    {
+      "question": "Where is a `std::span` a good choice?",
+      "options": ["As the return value of a function that makes a new list", "As a parameter of a function that reads a list", "As a member that is kept while the list keeps growing"],
+      "answer": 1,
+      "why": "During a call, the caller's list is alive. In the other two cases the elements can go away or move while the span still has the old address."
+    }
+  ]
+}

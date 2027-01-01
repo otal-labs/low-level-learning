@@ -1,0 +1,38 @@
+{
+  "title": "Do the compiler's work",
+  "task": "Work out the layout of a struct, as the compiler does it, and say how small it could be.\n\nThe input is the sizes of the members, in order, until the input ends. Each is 1, 2, 4 or 8, and its alignment is the same as its size. There is at least one member. Print where each member begins, then the size of the whole struct, and then the size it has when the members are sorted with the largest first:\n\n```\n0 4 8\nsize 12\nsorted 8\n```\n\nThat is the output for `1 4 1`, which is the sensor from the lesson.\n\nThe size must be a multiple of the largest alignment. Write one function that works out the size for a list of members, and use it for both.",
+  "checks": [
+    { "name": "the example", "stdin": "1 4 1\n", "stdout": "0 4 8\nsize 12\nsorted 8\n" },
+    { "name": "one member", "stdin": "8\n", "stdout": "0\nsize 8\nsorted 8\n" },
+    { "name": "no gaps at all", "stdin": "8 4 2 1 1\n", "stdout": "0 8 12 14 15\nsize 16\nsorted 16\n" },
+    { "name": "only bytes", "stdin": "1 1 1\n", "stdout": "0 1 2\nsize 3\nsorted 3\n" },
+    { "name": "the careless spark", "stdin": "1 8 1 4 1\n", "stdout": "0 8 16 20 24\nsize 32\nsorted 16\n" },
+    { "name": "many borders", "stdin": "1 2 1 4 1 8 1\n", "stdout": "0 2 4 8 12 16 24\nsize 32\nsorted 24\n" }
+  ],
+  "hints": [
+    "Keep one number: the first byte that is still free. It starts at 0.",
+    "Write `round_up(offset, alignment)`: the smallest multiple of `alignment` that is not below `offset`. The remainder `offset % alignment` tells you whether you are there already.",
+    "Let `layout` return all offsets in a vector, with the size of the struct as the last one. Then `main` can print them, and call it again for the sorted members.",
+    "`std::sort` from `<algorithm>` sorts with the smallest first. You can give it a function that says when `a` comes before `b`: `a > b`."
+  ],
+  "quiz": [
+    {
+      "question": "`struct Item { int a; char b; };` has size 8. Why not 5?",
+      "options": ["In a vector, the next one's `a` must be at a multiple of 4 again", "A `char` takes four bytes in a struct", "new only hands out multiples of 8"],
+      "answer": 0,
+      "why": "The three bytes at the end are padding for the element that follows. `b` itself takes one byte."
+    },
+    {
+      "question": "You have ten thousand of `struct { char a; double b; char c; }`. What saves the most memory?",
+      "options": ["Making `a` and `c` an `int`", "Allocating each one with new", "Putting `b` first"],
+      "answer": 2,
+      "why": "It has 24 bytes: 7 of padding after `a` and 7 after `c`. With `b` first, the two chars lie together and the size is 16."
+    },
+    {
+      "question": "Somebody adds a member to a struct, and the program no longer compiles at `static_assert(sizeof(Spark) == 16);`. What is that good for?",
+      "options": ["It shows that the new member has the wrong type", "They learn at once that the struct has grown, and can decide whether that is fine", "It keeps the struct from using too much of the stack"],
+      "answer": 1,
+      "why": "Nothing is wrong yet. The assertion makes a silent change visible, at the moment when it is made."
+    }
+  ]
+}

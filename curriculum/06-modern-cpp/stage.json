@@ -1,0 +1,17 @@
+{
+  "title": "Modern C++",
+  "summary": "Moves, smart pointers, templates and the standard library.",
+  "lessons": [
+    "moving",
+    "smart-pointers",
+    "lambdas",
+    "templates",
+    "concepts",
+    "algorithms",
+    "ranges",
+    "optional-and-variant",
+    "exceptions",
+    "compile-time"
+  ],
+  "highlighted": false
+}

@@ -1,0 +1,35 @@
+{
+  "title": "The luggage room",
+  "task": "This program for a luggage room is finished, and it is wrong. Three mistakes are hidden in it. Find them, ideally with gdb, and repair them. You only need to change a few lines.\n\nThis is what it should do. The room has space for 8 bags. Each line of the input is one command:\n\n- `put TAG WEIGHT` stores a bag and prints `TAG is in`. A tag keeps at most 5 characters: `LISBON` is stored as `LISBO`. If the room is full, it prints `full`.\n- `get TAG` prints `TAG weighs WEIGHT` and removes the bag. The others stay in their order. If there is no such bag, it prints `no such bag`.\n- `list` prints every bag with its weight, and then the total.\n\nFor the input\n\n```\nput AB1 12\nput LISBON 7\nget AB1\nlist\nget AB1\n```\n\nthe output is\n\n```\nAB1 is in\nLISBO is in\nAB1 weighs 12\nLISBO 7\ntotal 7\nno such bag\n```\n\nTo use gdb, copy the program into a file, write the input into a second one, `input.txt`, and start it in gdb with `run < input.txt`.",
+  "checks": [
+    { "name": "the example", "stdin": "put AB1 12\nput LISBON 7\nget AB1\nlist\nget AB1\n", "stdout": "AB1 is in\nLISBO is in\nAB1 weighs 12\nLISBO 7\ntotal 7\nno such bag\n" },
+    { "name": "a long tag keeps its weight", "stdin": "put AMSTERDAM 30\nlist\n", "stdout": "AMSTE is in\nAMSTE 30\ntotal 30\n" },
+    { "name": "a full room, then one place free", "stdin": "put A 1\nput B 2\nput C 3\nput D 4\nput E 5\nput F 6\nput G 7\nput H 8\nput I 9\nget C\nput I 9\nlist\n", "stdout": "A is in\nB is in\nC is in\nD is in\nE is in\nF is in\nG is in\nH is in\nfull\nC weighs 3\nI is in\nA 1\nB 2\nD 4\nE 5\nF 6\nG 7\nH 8\nI 9\ntotal 42\n" },
+    { "name": "an empty room", "stdin": "get X\nlist\n", "stdout": "no such bag\ntotal 0\n" }
+  ],
+  "hints": [
+    "Take them one at a time. Begin with the crash: run it in gdb with only \"get X\" as the input, and look at the backtrace.",
+    "For the wrong weight, break in put_bag and print *b after every line. Which line changes something it should not touch?",
+    "For the bag that does not go away, step into remove_at and print room.count before and after. Then finish, and print it once more in main. Whose count did you change?"
+  ],
+  "quiz": [
+    {
+      "question": "gdb shows \"20  total += price;\" and waits. You print total. Which value do you see?",
+      "options": ["The one after line 20", "The one before line 20", "It depends on whether you used next or step"],
+      "answer": 1,
+      "why": "The line on the screen is the one that comes next. It has not run yet."
+    },
+    {
+      "question": "A counter is right when the program starts and wrong at the end, and forty functions could have changed it. What do you use?",
+      "options": ["A breakpoint in each of the forty functions", "backtrace at the end of the program", "watch on the counter"],
+      "answer": 2,
+      "why": "A watchpoint stops at the write itself, whoever does it. The backtrace then says who that was."
+    },
+    {
+      "question": "The backtrace of a crash begins with strlen, then your function print_name, then main. What do you do?",
+      "options": ["Go to the frame of print_name and look at what was given to strlen", "Look for the bug in strlen", "Set a breakpoint in main and start again"],
+      "answer": 0,
+      "why": "Library functions crash because of what they were given. The first frame that is yours has the variables that tell you."
+    }
+  ]
+}

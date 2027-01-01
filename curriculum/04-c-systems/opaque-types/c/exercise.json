@@ -1,0 +1,37 @@
+{
+  "title": "Counting words",
+  "task": "Write the module `tally`, which counts how often each word was seen. `main.c` and `tally.h` are finished. You write `tally.c`: the struct itself and all five functions. The comments in `tally.h` say what each one does.\n\nThere is no limit for the number of different words, so the memory has to grow. A tally keeps its own copies of the words. How you store them is your decision, and nobody outside will know. A simple array that you search from the beginning is good enough.\n\n`main` counts every word of its input. Then it prints how many different words there are, the most frequent word, and how often the word `the` was seen. For the input `the cat and the dog and the bird` it prints:\n\n```\n5 different\nmost: the 3\nthe: 3\n```\n\nIf several words are equally frequent, the one that was seen first wins.",
+  "checks": [
+    { "name": "the example", "stdin": "the cat and the dog and the bird\n", "stdout": "5 different\nmost: the 3\nthe: 3\n" },
+    { "name": "no words", "stdin": "", "stdout": "0 different\nthe: 0\n" },
+    { "name": "the first of the most frequent", "stdin": "b a a b c\n", "stdout": "3 different\nmost: b 2\nthe: 0\n" },
+    { "name": "many different words", "stdin": "w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 w20 w21 w22 w23 w24 w25 w26 w27 w28 w29 w30 w31 w32 w33 w34 w35 w36 w37 w38 w39 w40 w41 w42 w43 w44 w45 w46 w47 w48 w49 w50 w51 w52 w53 w54 w55 w56 w57 w58 w59 w60 w61 w62 w63 w64 w65 w66 w67 w68 w69 w70 w71 w72 w73 w74 w75 w76 w77 w78 w79 w80 w81 w82 w83 w84 w85 w86 w87 w88 w89 w90 w91 w92 w93 w94 w95 w96 w97 w98 w99 w100 w101 w102 w103 w104 w105 w106 w107 w108 w109 w110 w111 w112 w113 w114 w115 w116 w117 w118 w119 w120 w121 w122 w123 w124 w125 w126 w127 w128 w129 w129 the\n", "stdout": "131 different\nmost: w129 2\nthe: 1\n" },
+    { "name": "upper and lower case are different", "stdin": "The the The\n", "stdout": "2 different\nmost: The 2\nthe: 1\n" }
+  ],
+  "hints": [
+    "Two structs help: one for an entry, with a word and its count, and `struct tally` with the growing array of entries.",
+    "`tally_add` and `tally_count` both have to look for a word. A `static` function that returns its index, or -1, serves both.",
+    "Copy the word with strdup. The array that main reads into is used again for the next word.",
+    "`tally_destroy` frees every word, then the array, then the tally. Let it accept `NULL`."
+  ],
+  "quiz": [
+    {
+      "question": "Another file includes a header with only `typedef struct timer timer;` in it. What can it do?",
+      "options": ["Keep a `timer *` and hand it to functions", "Declare a variable `timer t;`", "Read `t->total`, as long as it does not change it"],
+      "answer": 0,
+      "why": "The size and the members are unknown there. A pointer is all it can have, and that is enough to call the functions."
+    },
+    {
+      "question": "You add a member to a struct that is defined in `timer.c` only. What has to be compiled again?",
+      "options": ["Every file that includes `timer.h`", "Nothing at all", "`timer.c`"],
+      "answer": 2,
+      "why": "No other file knows the size or the members, so nothing in them changes. After that, the program is linked again."
+    },
+    {
+      "question": "Why does the module offer `timer_destroy`, when `free(t)` would do for this timer?",
+      "options": ["`free` only works in the file that called `malloc`", "The timer may own more some day, and callers should not have to know", "`timer_destroy` is faster"],
+      "answer": 1,
+      "why": "If callers use free, the module can never own a second piece of memory without a leak in every program that uses it."
+    }
+  ]
+}

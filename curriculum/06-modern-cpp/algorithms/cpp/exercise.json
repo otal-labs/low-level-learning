@@ -1,0 +1,37 @@
+{
+  "title": "Reserved lockers",
+  "task": "A swimming pool has numbered lockers. The input begins with the numbers of the reserved ones, in any order, and some of them twice. A `0` ends this list. After it come numbers that guests ask about, until the input ends. All numbers are above 0.\n\nFor each question, print one line:\n\n- `N is reserved, number P of C` if locker `N` is reserved. `P` is its position among the reserved lockers when they are sorted, counted from 1, and `C` is how many different lockers are reserved.\n- `N is free, next reserved M` if it is not reserved. `M` is the next higher reserved locker.\n- `N is free` if there is no higher reserved locker.\n\nThere can be very many questions, so do not go through the whole list for each of them. You need no loop except for the two that read.\n\nFor this input\n\n```\n30 12 30 7\n0\n12 13 31\n```\n\nthe output is\n\n```\n12 is reserved, number 2 of 3\n13 is free, next reserved 30\n31 is free\n```",
+  "checks": [
+    { "name": "the example", "stdin": "30 12 30 7\n0\n12 13 31\n", "stdout": "12 is reserved, number 2 of 3\n13 is free, next reserved 30\n31 is free\n" },
+    { "name": "the first and the last", "stdin": "5 9 2\n0\n2 9 1\n", "stdout": "2 is reserved, number 1 of 3\n9 is reserved, number 3 of 3\n1 is free, next reserved 2\n" },
+    { "name": "nothing is reserved", "stdin": "0\n4\n", "stdout": "4 is free\n" },
+    { "name": "the same one many times", "stdin": "8 8 8 8\n0\n8 7 9\n", "stdout": "8 is reserved, number 1 of 1\n7 is free, next reserved 8\n9 is free\n" },
+    { "name": "no questions", "stdin": "3 1\n0\n", "stdout": "" }
+  ],
+  "hints": [
+    "Sort first. Then `std::unique` moves the different ones to the front and returns where they end. What still has to be cut off?",
+    "`std::lower_bound` gives the first reserved locker that is not less than the number. There are three cases: that very number, a higher one, or `end()`.",
+    "Test for `end()` first. Only when there is something at the place may you look at `*place`.",
+    "The position is `place - numbers.begin()`, plus 1 because people count from 1."
+  ],
+  "quiz": [
+    {
+      "question": "After `std::remove(v.begin(), v.end(), 0);`, what has happened to a vector with two zeros?",
+      "options": ["It is two elements shorter", "It has the same size, and the elements that stay are at the front", "Nothing, because `v` was not passed as a reference"],
+      "answer": 1,
+      "why": "The algorithm has only iterators and cannot change the size. `erase` has to cut off the rest."
+    },
+    {
+      "question": "`auto it = std::find(v.begin(), v.end(), 5);` and there is no 5. What is `*it`?",
+      "options": ["0", "The last element", "Undefined, because `it` is `end()` and nothing stands there"],
+      "answer": 2,
+      "why": "`end()` is the place behind the last element. Compare `it` with `v.end()` first."
+    },
+    {
+      "question": "You call `lower_bound` on a vector that is not sorted. What happens?",
+      "options": ["You get some place that probably makes no sense", "It sorts the vector first", "The compiler reports an error"],
+      "answer": 0,
+      "why": "The search throws half of the elements away at each step and relies on the order. Nobody checks whether there is one."
+    }
+  ]
+}

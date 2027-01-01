@@ -1,0 +1,37 @@
+{
+  "title": "Two name badges",
+  "task": "There are two badges, `a` and `b`. Each owns its name, or has none. Read commands until the input ends:\n\n- `set WORD` gives badge `a` this name. The word has at most 30 letters.\n- `copy` gives badge `b` the name that `a` has right now, or none if `a` has none. Later changes of `a` do not touch `b`.\n- `clear` takes the name away from `a`.\n- `show` prints one line with both names, and `-` for a badge without one.\n\nFor this input\n\n```\nset Mira\ncopy\nset Jonas\nshow\nclear\nshow\n```\n\nthe output is\n\n```\na=Jonas b=Mira\na=- b=Mira\n```\n\nKeep each name in memory from the heap that has exactly the right size. The program may not leak, whatever the order of the commands is.",
+  "checks": [
+    { "name": "the example", "stdin": "set Mira\ncopy\nset Jonas\nshow\nclear\nshow\n", "stdout": "a=Jonas b=Mira\na=- b=Mira\n" },
+    { "name": "nothing was set", "stdin": "show\ncopy\nshow\n", "stdout": "a=- b=-\na=- b=-\n" },
+    { "name": "copy twice", "stdin": "set Ida\ncopy\ncopy\nset Leo\ncopy\nshow\n", "stdout": "a=Leo b=Leo\n" },
+    { "name": "copying no name takes the old one away", "stdin": "set Ida\ncopy\nclear\ncopy\nshow\n", "stdout": "a=- b=-\n" },
+    { "name": "clear twice", "stdin": "set Ida\nclear\nclear\nset Zoe\nshow\n", "stdout": "a=Zoe b=-\n" }
+  ],
+  "hints": [
+    "Write one function that gives a badge a new name and frees the old one. set and copy can both use it.",
+    "`copy` needs a copy of the text. If `b.name = a.name`, both badges believe that they own the same piece.",
+    "`strdup` must not get `NULL`. Decide what copy does when `a` has no name before you call it.",
+    "When the input has ended, both badges may still own a name."
+  ],
+  "quiz": [
+    {
+      "question": "A header says: `const char *config_path(struct config *c);` What do you do with the result when you are done?",
+      "options": ["Nothing, it is borrowed", "free it", "Set it to `NULL` and free `c`"],
+      "answer": 0,
+      "why": "`const` says that it is not yours to change, and so not yours to free. It belongs to the config, and lives as long as that does or until it is changed."
+    },
+    {
+      "question": "`struct badge y = x;` where the member `name` came from `malloc`. How many texts are there?",
+      "options": ["Two, each badge has its own", "One, and two pointers to it", "None until somebody writes to it"],
+      "answer": 1,
+      "why": "Assigning a struct copies its members. The member is an address, so both addresses are the same."
+    },
+    {
+      "question": "Why does `badge_rename` call `strdup` before it frees the old name?",
+      "options": ["`free` is slower than `strdup`", "The new name could get the same address otherwise", "The new name could be the old one, and if there is no memory the badge keeps what it had"],
+      "answer": 2,
+      "why": "Freeing first would destroy the text that is about to be copied, if it is the same. And a failure would leave the badge with nothing."
+    }
+  ]
+}

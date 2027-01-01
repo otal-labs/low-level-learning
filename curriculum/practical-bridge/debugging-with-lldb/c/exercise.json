@@ -1,0 +1,36 @@
+{
+  "title": "The repair queue",
+  "task": "A workshop keeps its repairs in a linked list. The program is finished, and three mistakes are hidden in it. Find them with the sanitizer's reports and a debugger, and repair them. Each needs only a line or two.\n\nThis is what it should do. Each line of the input is one command:\n\n- `add NAME URGENCY` puts a repair into the queue. A higher urgency stands further in front. With the same urgency, the older one stays in front.\n- `cancel NAME` removes every repair with this name. If there is none, nothing happens.\n- `list` prints all repairs from the first to the last, each with its urgency, or `empty`.\n\nFor the input\n\n```\nadd lamp 2\nadd kettle 1\nadd radio 2\nadd drill 5\nlist\ncancel lamp\nlist\n```\n\nthe output is\n\n```\ndrill 5\nlamp 2\nradio 2\nkettle 1\ndrill 5\nradio 2\nkettle 1\n```\n\nA name has at most 15 characters, without spaces. For lldb, copy the program into a file, write the input into `input.txt`, and start it with `process launch -i input.txt`.",
+  "checks": [
+    { "name": "the example", "stdin": "add lamp 2\nadd kettle 1\nadd radio 2\nadd drill 5\nlist\ncancel lamp\nlist\n", "stdout": "drill 5\nlamp 2\nradio 2\nkettle 1\ndrill 5\nradio 2\nkettle 1\n" },
+    { "name": "the same urgency keeps its order", "stdin": "add a 3\nadd b 3\nadd c 3\nlist\n", "stdout": "a 3\nb 3\nc 3\n" },
+    { "name": "two in a row are cancelled", "stdin": "add saw 4\nadd iron 3\nadd iron 2\nadd iron 1\nadd clock 0\ncancel iron\nlist\n", "stdout": "saw 4\nclock 0\n" },
+    { "name": "the first ones are cancelled", "stdin": "add fan 9\nadd fan 8\nadd heater 1\ncancel fan\nlist\ncancel heater\nlist\n", "stdout": "heater 1\nempty\n" },
+    { "name": "nothing to cancel", "stdin": "cancel ghost\nlist\nadd mixer -1\ncancel ghost\nlist\n", "stdout": "empty\nmixer -1\n" }
+  ],
+  "hints": [
+    "Which test is the smallest that fails? add a 3, add b 3 and list already shows one of the mistakes. Break in add_repair and look at which repair the loop stops.",
+    "For cancel, let the program run with the sanitizer. The report names two lines: where memory was used, and where it had been freed. Then look at the order of these two lines in the loop.",
+    "Now two in a row. In drop_finished of the lesson, a removed job became \"before\". Watch the variable that plays this part here."
+  ],
+  "quiz": [
+    {
+      "question": "AddressSanitizer reports a use after free in line 30. Why start a debugger as well?",
+      "options": ["To find out which line it was", "To see the values at that moment, such as which element it was", "To make sure that the report is right"],
+      "answer": 1,
+      "why": "The report has the place and the history of the memory. It does not know your variables. The debugger shows them, with the program stopped at the bug."
+    },
+    {
+      "question": "A program gives a wrong total. All sanitizers are silent. What do you do?",
+      "options": ["Use the debugger alone: nothing forbidden happened, so no sanitizer will help", "Give the sanitizers more memory", "Conclude that the input is wrong"],
+      "answer": 0,
+      "why": "Sanitizers find what the language forbids. Adding the wrong numbers is allowed. You have to compare with what you expect."
+    },
+    {
+      "question": "lldb stops inside of libasan. How do you get to your own variables?",
+      "options": ["step until you are back", "Start again with a breakpoint in main", "bt, then frame select with the first frame that is yours"],
+      "answer": 2,
+      "why": "The program is stopped below your function, which is still there with all its variables. You only have to change the frame."
+    }
+  ]
+}

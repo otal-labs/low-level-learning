@@ -1,0 +1,37 @@
+{
+  "title": "A Makefile that knows its headers",
+  "build": "make",
+  "task": "This is a small program for a weather station. All the C files are finished. You only write the `Makefile`. The one that is there works, but it compiles everything whenever anything changes, and it leaves something out.\n\nWhich file includes what:\n\n| File | Its own headers |\n| --- | --- |\n| `main.c` | `wind.h`, `report.h`, `rebuild.h` |\n| `wind.c` | `wind.h` |\n| `report.c` | `report.h` |\n| `rebuild.c` | `rebuild.h` |\n\nWrite the Makefile so that\n\n- `make` builds a program called `app`, and each `.c` file is compiled into its own `.o` file;\n- the C files are compiled with `-Wall -Wextra` and with `-DVERSION=2`. `-DNAME=VALUE` is a `#define` in the command, and the program prints it;\n- after a change in a header, exactly the files that include it are compiled again. How you do that is up to you.\n\nWithout an argument, the program prints its version and a wind speed:\n\n```\nversion 2\nwind 5.0 m/s\n```\n\nThe checks also start it as `app rebuild wind.h`. It then runs `make -n -W wind.h` and prints the C files that would be compiled, in alphabetical order. For `wind.h` that must be\n\n```\nmain.c\nwind.c\n```",
+  "checks": [
+    { "name": "the program", "stdout": "version 2\nwind 5.0 m/s\n" },
+    { "name": "wind.h concerns two files", "args": ["rebuild", "wind.h"], "stdout": "main.c\nwind.c\n" },
+    { "name": "report.h concerns two others", "args": ["rebuild", "report.h"], "stdout": "main.c\nreport.c\n" },
+    { "name": "rebuild.h too", "args": ["rebuild", "rebuild.h"], "stdout": "main.c\nrebuild.c\n" },
+    { "name": "one C file is compiled alone", "args": ["rebuild", "wind.c"], "stdout": "wind.c\n" }
+  ],
+  "hints": [
+    "Start from the big Makefile of the lesson. What changes is the list of object files, and one more flag. A line that starts a recipe needs a tab.",
+    "wind.c uses a function from <math.h>. Something has to stand at the end of the link command, and only there.",
+    "If \"app rebuild wind.h\" prints only wind.c, or nothing: did you give -MMD to the compiler, and does -include name the .d files and not the .o files?"
+  ],
+  "quiz": [
+    {
+      "question": "You change a number in config.h, run make, and it says 'app' is up to date. Why?",
+      "options": ["make noticed that the change makes no difference", "No rule lists config.h as a prerequisite", "Header files are only read by the linker"],
+      "answer": 1,
+      "why": "make knows only the dependencies it is told, and compares only times. For a header that no rule names, it never looks."
+    },
+    {
+      "question": "A Makefile has rules for app, main.o and list.o. You change only list.c. Which recipes run?",
+      "options": ["The one for list.o, then the one for app", "Only the one for list.o", "All three, from top to bottom"],
+      "answer": 0,
+      "why": "list.o is older than list.c, so it is made again. Then it is newer than app, so app is linked again. main.o is still fresh."
+    },
+    {
+      "question": "In the rule \"%.o: %.c\", what does $< stand for when make builds door.o?",
+      "options": ["door.o", "All prerequisites, also the headers", "door.c"],
+      "answer": 2,
+      "why": "$< is the first prerequisite. The target is $@, and all prerequisites are $^."
+    }
+  ]
+}

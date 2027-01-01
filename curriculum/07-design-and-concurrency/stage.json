@@ -1,0 +1,16 @@
+{
+  "title": "Design and concurrency",
+  "summary": "Code that stays readable, and code that runs in parallel.",
+  "lessons": [
+    "small-interfaces",
+    "polymorphism",
+    "composition",
+    "testing-a-design",
+    "threads",
+    "mutexes",
+    "condition-variables",
+    "atomics",
+    "thread-pool"
+  ],
+  "highlighted": false
+}

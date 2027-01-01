@@ -1,0 +1,37 @@
+{
+  "title": "The noise next door",
+  "task": "A microphone in a flat writes down how loud it is. The first line of the input has a limit in decibel and a number `COUNT`. After that, each line has the second at which something was measured, and the decibel.\n\nWhen the microphone is switched on, it delivers zeros for a while. **Skip the zeros at the beginning.** Of the others, take those that are louder than the limit, and print the time of the first `COUNT` of them as minutes and seconds, like `1:05`. Build this as one pipeline of views.\n\nAfter that, print the loudest measurement of all, the first one if there are several: `loudest`, its decibel, `at`, its time. Use `std::ranges::max_element` with a projection. If there were no measurements, print nothing.\n\nFor this input\n\n```\n60 2\n1 0\n2 0\n30 75\n65 40\n66 81\n130 90\n```\n\nthe output is\n\n```\n0:30\n1:06\nloudest 90 at 2:10\n```",
+  "checks": [
+    { "name": "the example", "stdin": "60 2\n1 0\n2 0\n30 75\n65 40\n66 81\n130 90\n", "stdout": "0:30\n1:06\nloudest 90 at 2:10\n" },
+    { "name": "a negative limit shows that zeros are only skipped at the beginning", "stdin": "-1 5\n1 0\n2 3\n3 0\n", "stdout": "0:02\n0:03\nloudest 3 at 0:02\n" },
+    { "name": "fewer than asked for", "stdin": "50 10\n5 51\n6 50\n", "stdout": "0:05\nloudest 51 at 0:05\n" },
+    { "name": "nothing measured", "stdin": "50 3\n", "stdout": "" },
+    { "name": "two equally loud, and none to print", "stdin": "10 0\n61 80\n62 80\n", "stdout": "loudest 80 at 1:01\n" }
+  ],
+  "hints": [
+    "Start with three small lambdas: is it zero, is it louder than the limit, and what is its time as text. The second needs a capture.",
+    "Which view skips only at the beginning, and does not test any more after the first real sound?",
+    "The order is: skip, filter, transform, take. If you take first and filter then, you get fewer than you wanted.",
+    "`std::ranges::max_element(sounds, {}, &Sound::decibel)` returns an iterator. Test for an empty vector before you use it."
+  ],
+  "quiz": [
+    {
+      "question": "`auto view = numbers | std::views::transform(slow);` How often has `slow` been called after this line?",
+      "options": ["Never", "Once for each number", "Once, for the first number"],
+      "answer": 0,
+      "why": "Views are lazy. The function runs when somebody walks through the view."
+    },
+    {
+      "question": "You have 100 numbers and want the first five that are above 50. Which order is right?",
+      "options": ["First `take(5)`, then `filter`", "It makes no difference", "First `filter`, then `take(5)`"],
+      "answer": 2,
+      "why": "`take(5)` first would look at the first five numbers only, and maybe none of them is above 50."
+    },
+    {
+      "question": "A function returns `v | std::views::reverse`, where `v` is its local vector. What happens?",
+      "options": ["The view keeps the vector alive", "The view looks at a vector that no longer exists", "The function returns a reversed copy"],
+      "answer": 1,
+      "why": "The view does not own the vector, which ends with the function. Return a vector instead."
+    }
+  ]
+}

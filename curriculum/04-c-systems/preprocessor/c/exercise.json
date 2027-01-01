@@ -1,0 +1,36 @@
+{
+  "title": "Your own check",
+  "task": "Write a macro `CHECK(condition)` that tests a condition, prints how it went, and counts.\n\nWhen the condition is true, it prints `ok: ` and the text of the condition. Otherwise it prints `failed: ` and the text. Two global variables count how many checks there were and how many failed.\n\n`main` in the starter reads two whole numbers `a` and `b` and makes these checks. Leave its lines as they are:\n\n```c\nCHECK(a < b);\nCHECK(a + b > 10);\nif (a != 0)\n    CHECK(b % a == 0);\nelse\n    printf(\"skipped\\n\");\n```\n\nAt the end it prints how many failed. For `3 9` the output is:\n\n```\nok: a < b\nok: a + b > 10\nok: b % a == 0\n0 of 3 failed\n```",
+  "checks": [
+    { "name": "the example", "stdin": "3 9\n", "stdout": "ok: a < b\nok: a + b > 10\nok: b % a == 0\n0 of 3 failed\n" },
+    { "name": "some fail", "stdin": "4 2\n", "stdout": "failed: a < b\nfailed: a + b > 10\nfailed: b % a == 0\n3 of 3 failed\n" },
+    { "name": "the other branch", "stdin": "0 11\n", "stdout": "ok: a < b\nok: a + b > 10\nskipped\n0 of 2 failed\n" },
+    { "name": "one of each", "stdin": "2 7\n", "stdout": "ok: a < b\nfailed: a + b > 10\nfailed: b % a == 0\n2 of 3 failed\n" }
+  ],
+  "hints": [
+    "`#condition` is a string with the text of the condition.",
+    "One of the conditions contains a `%`. What does `printf` do when that text is its first argument? Print it with `%s`.",
+    "Your macro stands in an if without braces, with an else behind it. The lesson shows the shape that survives this.",
+    "Inside the `do { ... } while (0)`: count one check, then an `if` with `(condition)`, and an `else` that counts one failure."
+  ],
+  "quiz": [
+    {
+      "question": "`#define AREA(w, h) w * h`. What is `AREA(2 + 1, 4)`?",
+      "options": ["12", "6", "It does not compile"],
+      "answer": 1,
+      "why": "The text becomes `2 + 1 * 4`, and the multiplication comes first. With `((w) * (h))` it would be 12."
+    },
+    {
+      "question": "Why can `assert` not be an ordinary function?",
+      "options": ["Functions cannot stop the program", "Functions are too slow for checks", "A function gets the value of the condition, but not its text or the line it stands in"],
+      "answer": 2,
+      "why": "Only the preprocessor sees the text of the program. When a function runs, all that is left of `a < b` is 0 or 1."
+    },
+    {
+      "question": "What does a header guard protect against?",
+      "options": ["The header being pasted twice into one file", "Two people changing the header", "The header being used by two different `.c` files"],
+      "answer": 0,
+      "why": "Each `.c` file is compiled on its own and needs the header once. The guard skips the text when the same file meets it again."
+    }
+  ]
+}

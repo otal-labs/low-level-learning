@@ -1,0 +1,36 @@
+{
+  "title": "Always in order",
+  "task": "Read whole numbers until the input ends, and keep them in a list that is sorted at every moment, the smallest first. Build the list yourself with a `std::unique_ptr<int[]>`, a size and a capacity. Do not use a vector.\n\nThe list starts without any memory. When it is full, its capacity doubles. The first capacity is 4.\n\nWrite `insert(IntList* list, int value)`. It puts the value at its place and moves the larger ones one place to the back.\n\nWhen the input ends, print the size, the capacity and the numbers:\n\n```\nsize 5, capacity 8\n1 3 3 7 12\n```\n\nThat is the output for `7 3 12 1 3`. Without any input, print `size 0, capacity 0` and an empty line.",
+  "checks": [
+    { "name": "the example", "stdin": "7 3 12 1 3\n", "stdout": "size 5, capacity 8\n1 3 3 7 12\n" },
+    { "name": "no numbers", "stdin": "", "stdout": "size 0, capacity 0\n\n" },
+    { "name": "exactly full", "stdin": "4 3 2 1\n", "stdout": "size 4, capacity 4\n1 2 3 4\n" },
+    { "name": "already in order", "stdin": "-3 -1 0 8 9\n", "stdout": "size 5, capacity 8\n-3 -1 0 8 9\n" },
+    { "name": "two times grown", "stdin": "9 8 7 6 5 4 3 2 1\n", "stdout": "size 9, capacity 16\n1 2 3 4 5 6 7 8 9\n" }
+  ],
+  "hints": [
+    "First make sure that there is room for one more. That part is the same as in push.",
+    "Think of insertion sort: begin at the end and move each number that is larger than value one place to the back.",
+    "When the loop stops, the free place is where `value` belongs. If `i` counts down from `size`, the loop runs while `i > 0` and `data[i - 1] > value`."
+  ],
+  "quiz": [
+    {
+      "question": "A vector has size 8 and capacity 8. What does the next `push_back` do?",
+      "memory": {"areas": [{"cells": [{"label": "data", "to": "heap"}, {"label": "size", "value": "8"}, {"label": "capacity", "value": "8"}]}, {"name": "heap", "array": ["3", "1", "4", "1", "5", "9", "2", "6"]}]}, "options": ["It copies or moves eight elements to a larger row and then adds one", "It stores one element and nothing else", "It fails because the vector is full"],
+      "answer": 0,
+      "why": "There is no room, so a larger row is made. The pushes after that only store, until this one is full too."
+    },
+    {
+      "question": "`v.reserve(100)` was called on an empty vector. What is `v.size()`?",
+      "options": ["100", "0", "Unknown, until something is stored"],
+      "answer": 1,
+      "why": "`reserve` only makes room. There are still no elements, and `v[0]` would be a mistake. `resize(100)` would make 100 of them."
+    },
+    {
+      "question": "A list grows by 1000 places each time, instead of doubling. What does that mean for ten million elements?",
+      "options": ["It is as good as doubling, since 1000 is a lot", "It fails, because the size must be a power of two", "It still copies ten thousand times, with more elements each time, so the work grows with the square"],
+      "answer": 2,
+      "why": "A fixed amount only makes the square smaller by a constant. The growth has to be a share of the size for the average to stay small."
+    }
+  ]
+}

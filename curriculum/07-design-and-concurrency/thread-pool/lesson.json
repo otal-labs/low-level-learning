@@ -1,0 +1,1 @@
+{ "title": "A thread pool", "summary": "A few threads that stay, and a queue of work for them.", "minutes": 60 }

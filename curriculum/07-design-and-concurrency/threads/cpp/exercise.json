@@ -1,0 +1,39 @@
+{
+  "title": "Four threads look at the wind",
+  "task": "A weather station has measured the speed of the wind. The input begins with a limit. Then come the values until the input ends. They can also be negative when the instrument is broken.\n\nPrint how many values are above the limit, and the highest value. If there are no values, print `nothing measured` instead of the highest.\n\nDivide the values among **four threads**. Each looks at its own part, a `std::span`, and writes its result into its own element of a vector. After all have ended, `main` puts the four results together. There can be fewer values than threads, and the number of values need not be divisible by four. No value may be left out or counted twice.\n\nFor this input\n\n```\n50\n12 60 48 75 51 50\n```\n\nthe output is\n\n```\nover 50: 3\nhighest: 75\n```",
+  "sanitizer": "thread",
+  "checks": [
+    { "name": "the example", "stdin": "50\n12 60 48 75 51 50\n", "stdout": "over 50: 3\nhighest: 75\n" },
+    { "name": "fewer values than threads", "stdin": "10\n11 3\n", "stdout": "over 10: 1\nhighest: 11\n" },
+    { "name": "nothing measured", "stdin": "5\n", "stdout": "over 5: 0\nnothing measured\n" },
+    { "name": "only negative values", "stdin": "-10\n-7 -3 -20 -11 -10\n", "stdout": "over -10: 2\nhighest: -3\n" },
+    { "name": "the last value counts", "stdin": "0\n0 0 0 0 0 0 0 0 99\n", "stdout": "over 0: 1\nhighest: 99\n" },
+    { "name": "the first value is the highest", "stdin": "100\n300 1 2 3 4 5 200\n", "stdout": "over 100: 2\nhighest: 300\n" }
+  ],
+  "hints": [
+    "Write `measure` first and try it with all the values. Then cut them.",
+    "Part `i` can go from `size * i / 4` to `size * (i + 1) / 4`. Work out by hand what comes out for 6 values, and for 2.",
+    "Make the vector of results first and the vector of threads after it, in an inner block. At the end of the block, all threads have been joined.",
+    "Which variables does the lambda capture by copy? `i`, the limit and the span. Only the vector of results is a reference."
+  ],
+  "quiz": [
+    {
+      "question": "What does the closing brace of a block do when a `std::jthread` was made in it?",
+      "options": ["It stops the thread at once", "It waits until the thread has ended", "It lets the thread go on by itself"],
+      "answer": 1,
+      "why": "The destructor joins. Nothing stops a thread from outside, it has to come to its end."
+    },
+    {
+      "question": "Eight threads write to eight different elements of the same `std::vector<int>`. Is that a data race?",
+      "options": ["No, because each writes to other memory", "Yes, because it is the same vector", "Only if the vector is large"],
+      "answer": 0,
+      "why": "A race needs the same memory. It would be one as soon as somebody calls `push_back`, which changes the size and may move everything."
+    },
+    {
+      "question": "In a loop, threads are made with `[&] { work(i); }`. What is wrong?",
+      "options": ["Lambdas cannot be used in a loop", "`work` has to be `static`", "All threads refer to the same `i`, which changes and ends while they read it"],
+      "answer": 2,
+      "why": "Capture `i` by copy. Then each thread has the value from the moment it was made."
+    }
+  ]
+}

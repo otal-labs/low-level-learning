@@ -1,0 +1,36 @@
+{
+  "title": "When does the train arrive?",
+  "task": "A train leaves at a time of day and travels for a number of minutes. Read three whole numbers: the hour, the minute, and the length of the trip in minutes. Print when it leaves and when it arrives.\n\nFor the input `22 50 95` the program prints:\n\n```\nLeaves 22:50\nArrives 00:25\n```\n\nAfter 23:59 comes 00:00, and a trip may last longer than a day. Hours and minutes always have two digits.\n\n`main` is finished. Leave it as it is and write the two functions it calls. A time of day is much simpler to calculate with when it is one number, the minutes since midnight. `to_minutes` makes that number, and `print_time` turns it back into hours and minutes. The pattern `%02d` prints a number with at least two digits: 5 becomes `05`.",
+  "checks": [
+    { "name": "the example", "stdin": "22 50 95\n", "stdout": "Leaves 22:50\nArrives 00:25\n" },
+    { "name": "arrives the same morning", "stdin": "8 5 118\n", "stdout": "Leaves 08:05\nArrives 10:03\n" },
+    { "name": "arrives exactly at midnight", "stdin": "23 0 60\n", "stdout": "Leaves 23:00\nArrives 00:00\n" },
+    { "name": "a trip of no minutes", "stdin": "0 0 0\n", "stdout": "Leaves 00:00\nArrives 00:00\n" },
+    { "name": "more than two days", "stdin": "12 30 2940\n", "stdout": "Leaves 12:30\nArrives 13:30\n" }
+  ],
+  "hints": [
+    "How many minutes have passed since midnight at 2:10? Which calculation did you do in your head?",
+    "`print_time` does the opposite. In the arithmetic lesson, `/` and `%` by 60 took a number of minutes apart.",
+    "A day has 1440 minutes. Which operator turns 1440 into 0, 1441 into 1, and leaves smaller numbers alone?"
+  ],
+  "quiz": [
+    {
+      "question": "A function changes its parameter `n`, and the caller handed over its variable `count`. What happens to `count`?",
+      "options": ["It changes too", "It changes only if it is also called `n`", "Nothing"],
+      "answer": 2,
+      "why": "The value was copied at the call. The parameter is a box of its own, and the names play no part in it."
+    },
+    {
+      "question": "`int twice(int n)` prints `n * 2` and has no `return`. A program uses `int x = twice(4);`. What is wrong?",
+      "options": ["`x` never gets the 8, because printing is not returning", "Nothing, `x` is 8", "`twice` may not print anything"],
+      "answer": 0,
+      "why": "The 8 appears on the screen, and the program itself never receives it. The compiler warns that the function ends without giving a value."
+    },
+    {
+      "question": "Why does a function have to be declared before the line that calls it?",
+      "options": ["Because functions run in the order they are written", "Because the compiler reads from top to bottom and has to know what the function takes and gives", "Because `main` always has to be the last function"],
+      "answer": 1,
+      "why": "A declaration at the top is enough, and the definition may come later. Functions run when they are called, wherever they stand."
+    }
+  ]
+}

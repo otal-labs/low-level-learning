@@ -1,0 +1,37 @@
+{
+  "title": "Hang pictures without copying them",
+  "task": "A gallery hangs up pictures. Each line of the input has a width of at least 1 and a character, and the picture consists of that many of them. The class `Picture` owns its characters in memory from `new`. It can be copied, and it counts every copy in the global variable `copies`.\n\nYour program has to get by with **no copy at all**:\n\n1. Give `Picture` a move constructor and a move assignment.\n2. Let the wall take over each new picture.\n3. When all are hanging, exchange the widest picture with the first one. If several are the widest, take the first of these. `std::swap` can do it, and uses your two functions.\n\nThen the program prints the pictures and the number of copies. Do not change how copies are counted.\n\nFor this input\n\n```\n3 a\n5 b\n2 c\n```\n\nthe output is\n\n```\n[bbbbb]\n[aaa]\n[cc]\n0 copies\n```",
+  "checks": [
+    { "name": "the example", "stdin": "3 a\n5 b\n2 c\n", "stdout": "[bbbbb]\n[aaa]\n[cc]\n0 copies\n" },
+    { "name": "the widest is first already", "stdin": "4 x\n4 y\n1 z\n", "stdout": "[xxxx]\n[yyyy]\n[z]\n0 copies\n" },
+    { "name": "many pictures, so that the vector has to grow", "stdin": "1 a\n1 b\n1 c\n1 d\n1 e\n9 f\n1 g\n", "stdout": "[fffffffff]\n[b]\n[c]\n[d]\n[e]\n[a]\n[g]\n0 copies\n" },
+    { "name": "an empty wall", "stdout": "0 copies\n" },
+    { "name": "one picture", "stdin": "2 q\n", "stdout": "[qq]\n0 copies\n" }
+  ],
+  "hints": [
+    "In the move constructor, take the other's width and pointer in the initialiser list. What must the other's pointer be afterwards, so that its destructor does no harm?",
+    "The move assignment can swap both members with the other one, and return `*this`.",
+    "Still copies? Look at `push_back`. `next` has a name, so you have to give it up explicitly.",
+    "Copies only when there are more pictures? The vector copies its elements when it grows, unless your move constructor is marked `noexcept`. Mark both moves."
+  ],
+  "quiz": [
+    {
+      "question": "What does `std::move(name)` do on its own, in a line without anything else?",
+      "options": ["Nothing", "It empties `name`", "It moves `name` to the heap"],
+      "answer": 0,
+      "why": "It is only a cast that gives permission. A move happens when a constructor or an assignment takes the value."
+    },
+    {
+      "question": "A move constructor takes over the pointer and does not change the other object. What happens?",
+      "options": ["The other one keeps working, and both share the memory safely", "Nothing bad, because the other one was a temporary", "Both destructors free the same memory"],
+      "answer": 2,
+      "why": "A temporary has a destructor too, and it runs. Setting the other's pointer to `nullptr` makes that harmless."
+    },
+    {
+      "question": "A class has a `std::string` and a `std::unique_ptr` as members, and you wrote none of the five functions. What can you do with its objects?",
+      "options": ["Copy and move them", "Move them, but not copy them", "Neither"],
+      "answer": 1,
+      "why": "The compiler works member by member. The `unique_ptr` can be moved and not copied, so the same is true for the whole."
+    }
+  ]
+}

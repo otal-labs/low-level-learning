@@ -1,0 +1,37 @@
+{
+  "title": "Looking for a flat",
+  "task": "The first line of the input has the highest rent somebody can pay and the smallest number of rooms they need. Each line after that is a flat: street, rent, rooms.\n\nRemove all flats that are too expensive or too small. Print the others: more rooms first, with equal rooms the cheaper one first, and with equal rent in the order of the street names. The last line says how many fit, and how many of them cost at most half of the highest rent, rounded down.\n\nUse a lambda for each of the three jobs: `std::erase_if(flats, f)` removes the elements for which `f` says yes, `std::sort` sorts, and `std::count_if` counts.\n\nFor this input\n\n```\n1000 2\nMill 900 3\nHarbour 1200 4\nCastle 500 2\nGarden 850 3\nTower 300 1\n```\n\nthe output is\n\n```\nGarden 850 3\nMill 900 3\nCastle 500 2\n3 fit, 1 at half the price or less\n```",
+  "checks": [
+    { "name": "the example", "stdin": "1000 2\nMill 900 3\nHarbour 1200 4\nCastle 500 2\nGarden 850 3\nTower 300 1\n", "stdout": "Garden 850 3\nMill 900 3\nCastle 500 2\n3 fit, 1 at half the price or less\n" },
+    { "name": "exactly at the limits", "stdin": "700 2\nA 700 2\nB 701 2\nC 350 2\nD 351 2\n", "stdout": "C 350 2\nD 351 2\nA 700 2\n3 fit, 1 at half the price or less\n" },
+    { "name": "everything equal but the street", "stdin": "900 1\nWest 400 2\nEast 400 2\n", "stdout": "East 400 2\nWest 400 2\n2 fit, 2 at half the price or less\n" },
+    { "name": "nothing fits", "stdin": "100 1\nPalace 5000 12\n", "stdout": "0 fit, 0 at half the price or less\n" },
+    { "name": "no flats", "stdin": "800 2\n", "stdout": "0 fit, 0 at half the price or less\n" }
+  ],
+  "hints": [
+    "The lambda for `std::erase_if` needs both limits. Which of them have to stand in the brackets?",
+    "\"Too expensive or too small\" says exactly what the lambda returns. Think about `>` or `>=`.",
+    "In the sorting lambda, compare the rooms first. If they are different, that decides. If not, go on to the rent, and then to the street.",
+    "`std::count_if(flats.begin(), flats.end(), [max_rent](const Flat& flat) { ... })` returns the number for the last line."
+  ],
+  "quiz": [
+    {
+      "question": "`int n = 1; auto f = [n] { return n; }; n = 9;` What does `f()` return?",
+      "options": ["1", "9", "It does not compile, because `n` was changed"],
+      "answer": 0,
+      "why": "`[n]` copies the value when the lambda is made. Later changes to `n` do not reach the copy."
+    },
+    {
+      "question": "A function returns a lambda that uses a local variable of the function. How do you capture it?",
+      "options": ["By reference, to avoid the copy", "By copy, because the variable ends when the function returns", "Not at all, a lambda sees all variables around it"],
+      "answer": 1,
+      "why": "A reference would refer to a variable that no longer exists by the time the lambda is called."
+    },
+    {
+      "question": "When do you need `std::function` rather than `auto`?",
+      "options": ["Always, `auto` cannot hold a lambda", "When the lambda captures something", "When one variable or one container has to hold different lambdas"],
+      "answer": 2,
+      "why": "Every lambda has its own type. `std::function` gives them a common one, and pays for it with an indirect call."
+    }
+  ]
+}

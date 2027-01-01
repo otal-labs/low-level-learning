@@ -1,0 +1,37 @@
+{
+  "title": "A parking meter in three files",
+  "task": "`main.cpp` and `meter.hpp` are finished. Read them first: the header says what the class promises. Write the bodies in `meter.cpp`. You do not need to change the other two files.\n\nThe meter knows three coins: 20 cents buy 10 minutes, 50 cents buy 30 minutes, and 100 cents buy 60 minutes. It never shows more than 120 minutes. A coin that would go over that, or one it does not know, is returned, and nothing changes. When time goes by, the minutes run down, but never below 0. The numbers after `wait` are never negative.\n\nPut the table of coins and the maximum into a namespace without a name in `meter.cpp`. They are nobody else's business.\n\nFor this input\n\n```\ncoin 50\nwait 10\ncoin 5\n```\n\nthe output is\n\n```\nok\n30 min\n20 min\ncoin returned\n20 min\n```",
+  "checks": [
+    { "name": "the example", "stdin": "coin 50\nwait 10\ncoin 5\n", "stdout": "ok\n30 min\n20 min\ncoin returned\n20 min\n" },
+    { "name": "exactly the maximum", "stdin": "coin 100\ncoin 100\ncoin 20\n", "stdout": "ok\n60 min\nok\n120 min\ncoin returned\n120 min\n" },
+    { "name": "room for a small coin only", "stdin": "coin 100\ncoin 50\nwait 5\ncoin 50\ncoin 20\n", "stdout": "ok\n60 min\nok\n90 min\n85 min\nok\n115 min\ncoin returned\n115 min\n" },
+    { "name": "the time runs out", "stdin": "coin 20\nwait 25\ncoin 20\n", "stdout": "ok\n10 min\n0 min\nok\n10 min\n" },
+    { "name": "waiting with nothing in it", "stdin": "wait 60\n", "stdout": "0 min\n" }
+  ],
+  "hints": [
+    "In `meter.cpp`, `minutes_` can be used directly, because `Meter::` in front of the function makes it a member.",
+    "A helper `int minutes_for(int cents)` with a `switch` can return 0 for coins the meter does not know.",
+    "Work out the new time first and compare it with 120. Change `minutes_` only if it fits.",
+    "For `wait`: take away the smaller of `minutes` and `minutes_`. `std::min` needs `<algorithm>`."
+  ],
+  "quiz": [
+    {
+      "question": "You wrote `bool insert(int cents) { ... }` in `meter.cpp`, without `Meter::`. What happens?",
+      "options": ["It works, because the header names the function", "The compiler takes it for a new free function and does not know `minutes_`", "The linker joins it with the class"],
+      "answer": 1,
+      "why": "Only `Meter::insert` is the member. A free function has no object, so there is no `minutes_` in it."
+    },
+    {
+      "question": "Why does this course not write `using namespace std;`?",
+      "options": ["It makes the program slower", "It is not allowed in C++20", "It puts thousands of names next to yours, and some of them will collide"],
+      "answer": 2,
+      "why": "It costs nothing at run time and is legal. The trouble comes from names like `count`, `size` or `distance`, which exist in both places."
+    },
+    {
+      "question": "The linker says `undefined reference to city::Garage::enter`. Where is the mistake most likely?",
+      "options": ["The body is missing or its `.cpp` file was not part of the build", "`garage.hpp` was not included in `main.cpp`", "`enter` is private"],
+      "answer": 0,
+      "why": "The compiler was satisfied with the announcement, so the header was there and the function may be called. Only the body was not found."
+    }
+  ]
+}

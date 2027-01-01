@@ -1,0 +1,38 @@
+{
+  "title": "A playlist",
+  "task": "A playlist changes all the time: songs are added, squeezed in and thrown out. The program reads commands until the input ends. A title is one word with at most 19 letters, and no title is there twice.\n\n- `add X` puts the song X at the end.\n- `after A X` puts X right behind the song A. If there is no A, print `no A`.\n- `remove X` takes X out. If there is no X, print `no X`.\n\nAt the end the program prints all titles in their order, with ` > ` between them, or `(empty)`. There are at most 100 songs over the whole time.\n\nFor the input\n\n```\nadd Rain\nadd Sun\nafter Rain Wind\nremove Fog\nadd Snow\nremove Rain\n```\n\nthe program prints:\n\n```\nno Fog\nWind > Sun > Snow\n```\n\n`main` reads the commands already, and `find` and `new_node` are finished. Write the other four functions. Draw the notes on paper before you change them.",
+  "checks": [
+    { "name": "the example", "stdin": "add Rain\nadd Sun\nafter Rain Wind\nremove Fog\nadd Snow\nremove Rain\n", "stdout": "no Fog\nWind > Sun > Snow\n" },
+    { "name": "behind the last one", "stdin": "add A\nafter A B\nafter B C\nadd D\n", "stdout": "A > B > C > D\n" },
+    { "name": "remove the last and add again", "stdin": "add A\nadd B\nremove B\nadd C\n", "stdout": "A > C\n" },
+    { "name": "remove the middle", "stdin": "add A\nadd B\nadd C\nremove B\n", "stdout": "A > C\n" },
+    { "name": "remove everything and begin again", "stdin": "add A\nremove A\nremove A\nadd B\n", "stdout": "no A\nB\n" },
+    { "name": "no song to go behind", "stdin": "after X Y\n", "stdout": "no X\n(empty)\n" }
+  ],
+  "hints": [
+    "Write `print` first, so that you can see what the other functions do. Then `add_last`.",
+    "To add at the end you need the last node. How do you recognise it while you walk? And who changes if there is no node at all?",
+    "In `insert_after`, the new node needs the old note of the one before it. Take care to read that note before you write over it.",
+    "`remove_song` needs the walk from the lesson that remembers where it came from. Afterwards there are three cases: not found, found as the first, found further on."
+  ],
+  "quiz": [
+    {
+      "question": "You hold the node A and want to put N behind it. In which order do you write the notes?",
+      "memory": {"areas": [{"name": "A", "cells": [{"value": "next 1", "to": "B"}]}, {"name": "N", "below": true, "cells": [{"value": "next ?"}]}, {"name": "B", "cells": [{"value": "next -1"}]}]}, "options": ["A gets N, then N gets the next of A", "First N gets the next of A, then A gets N", "It does not matter"],
+      "answer": 1,
+      "why": "After A has been changed, its old note is lost. N would then get itself as its next one, and a walk through the list would never end."
+    },
+    {
+      "question": "How long does it take to get to the 1000th value of a linked list?",
+      "options": ["One step, because the index is known", "About 10 steps, by halving", "1000 steps, one note after the other"],
+      "answer": 2,
+      "why": "Only the node before it knows where it is. Without a direct way to the middle, binary search does not work on a list either."
+    },
+    {
+      "question": "What has to change when the first node of a list is removed?",
+      "options": ["The variable that says which node is the first", "The note of the last node", "The note in the removed node"],
+      "answer": 0,
+      "why": "No node comes before the first one, so there is no note to change. The list itself has to begin somewhere else."
+    }
+  ]
+}

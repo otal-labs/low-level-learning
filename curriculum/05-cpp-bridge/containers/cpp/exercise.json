@@ -1,0 +1,37 @@
+{
+  "title": "Quiz night",
+  "task": "At a quiz night, a line with the team's name and its points is written down for every answer. A wrong answer can cost points, so the number may be negative. Teams come back many times, and nobody knows beforehand which teams there are.\n\nRead lines until the input ends. Then print one line for each team, in the order of the alphabet: its name, the sum of its points, and its best single answer. In the last line, print `winner:` and the team with the highest sum. If several teams share the highest sum, print all of them, in the order of the alphabet. If there were no answers at all, print `winner: nobody`.\n\nFor this input\n\n```\nowls 3\nfoxes 5\nowls 4\nfoxes -1\n```\n\nthe output is\n\n```\nfoxes 4, best answer 5\nowls 7, best answer 4\nwinner: owls\n```",
+  "checks": [
+    { "name": "the example", "stdin": "owls 3\nfoxes 5\nowls 4\nfoxes -1\n", "stdout": "foxes 4, best answer 5\nowls 7, best answer 4\nwinner: owls\n" },
+    { "name": "two winners", "stdin": "zebras 2\nants 5\nzebras 3\nbees 1\n", "stdout": "ants 5, best answer 5\nbees 1, best answer 1\nzebras 5, best answer 3\nwinner: ants zebras\n" },
+    { "name": "only negative points", "stdin": "crabs -4\neels -2\ncrabs -1\n", "stdout": "crabs -5, best answer -1\neels -2, best answer -2\nwinner: eels\n" },
+    { "name": "no answers", "stdout": "winner: nobody\n" },
+    { "name": "one team", "stdin": "moles 0\n", "stdout": "moles 0, best answer 0\nwinner: moles\n" }
+  ],
+  "hints": [
+    "What do you need to know for each team? Both the sum and the best answer can be worked out later if you keep all answers: a map from the name to a `std::vector<int>`.",
+    "`answers[team].push_back(points);` works for a new team as well, because `[]` makes an empty vector for it first.",
+    "Do not start the best answer at 0. A team can have only negative ones. Start with its first answer.",
+    "Keep a vector of winners while you go through the map. A higher sum empties it and starts again. An equal sum adds a name."
+  ],
+  "quiz": [
+    {
+      "question": "`std::map<std::string, int> ages;` is empty. What does `if (ages[\"bob\"] == 0)` do?",
+      "options": ["It stops the program, because `bob` is not there", "It is true, and afterwards the map has an entry for `bob`", "It is false, and the map stays empty"],
+      "answer": 1,
+      "why": "`[]` makes a missing entry with the value 0 and returns it. Use `contains` or `find` when you only want to ask."
+    },
+    {
+      "question": "A program counts words in an `unordered_map` and prints them in a loop. On another computer the order is different. What is the reason?",
+      "options": ["The order in a hash table is not fixed, so the program must not rely on it", "The other computer has a bug in its library", "The words were read in another order"],
+      "answer": 0,
+      "why": "The order comes from hash values and the number of buckets. Both may differ. A `map`, or sorting before printing, gives a fixed order."
+    },
+    {
+      "question": "You keep 20 settings, read them once at the start and go through all of them in order. What do you take?",
+      "options": ["An `unordered_map`, because it is the fastest", "A `list`, because it can grow", "A `vector` of a small struct"],
+      "answer": 2,
+      "why": "Going through all elements in order is what a vector does best, and with 20 elements even a search is quick."
+    }
+  ]
+}

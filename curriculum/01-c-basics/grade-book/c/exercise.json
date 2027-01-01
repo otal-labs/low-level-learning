@@ -1,0 +1,38 @@
+{
+  "title": "The grade book",
+  "task": "A teacher types one line for each student: a name of one word with at most 19 letters, and three marks from 0 to 100. There are at most 30 students. Print a report.\n\nFor the input\n\n```\nRavi 90 85 95\nOlga 40 55 43\nTom 70 110 60\nSue 72 68 73\n```\n\nthe program prints:\n\n```\nSkipped Tom\nRavi          90.0 A\nOlga          46.0 F\nSue           71.0 B\nClass average: 69.0\nBest: Ravi\nPassed: 2 of 3\n```\n\n- If a mark is below 0 or above 100, print `Skipped` and the name while you read, and forget the student.\n- The table has the name on the left in 12 characters, the average on the right in 6 characters with one digit after the point, a space, and the grade.\n- The grade is `A` from an average of 85, `B` from 70, `C` from 50, and `F` below that.\n- The class average is the average of the students' averages.\n- The best is the student with the highest average, the first one if there are several.\n- Everybody passes who does not have an `F`.\n\nIf no student is left, print `No students` instead of the table and the three lines.",
+  "checks": [
+    { "name": "the example", "stdin": "Ravi 90 85 95\nOlga 40 55 43\nTom 70 110 60\nSue 72 68 73\n", "stdout": "Skipped Tom\nRavi          90.0 A\nOlga          46.0 F\nSue           71.0 B\nClass average: 69.0\nBest: Ravi\nPassed: 2 of 3\n" },
+    { "name": "averages exactly on the borders", "stdin": "Ada 85 85 85\nBen 70 60 80\nCid 50 50 50\nDee 49 50 50\n", "stdout": "Ada           85.0 A\nBen           70.0 B\nCid           50.0 C\nDee           49.7 F\nClass average: 63.7\nBest: Ada\nPassed: 3 of 4\n" },
+    { "name": "two equally good", "stdin": "Ivo 60 60 60\nMax 0 100 80\nEve 50 60 70\n", "stdout": "Ivo           60.0 C\nMax           60.0 C\nEve           60.0 C\nClass average: 60.0\nBest: Ivo\nPassed: 3 of 3\n" },
+    { "name": "a full class, the best at the end", "stdin": "Ada 40 45 50\nBen 41 46 51\nCid 42 47 52\nDee 43 48 53\nEve 44 49 54\nFay 45 50 55\nGus 46 51 56\nHal 47 52 57\nIda 48 53 58\nJon 49 54 59\nKai 50 55 60\nLea 51 56 61\nMax 52 57 62\nNia 53 58 63\nOli 54 59 64\nPam 55 60 65\nQuin 56 61 66\nRob 57 62 67\nSam 58 63 68\nTia 59 64 69\nUma 60 65 70\nVal 61 66 71\nWes 62 67 72\nXia 63 68 73\nYan 64 69 74\nZoe 65 70 75\nAmy 66 71 76\nBob 67 72 77\nCat 68 73 78\nBartholomew 100 100 100\n", "stdout": "Ada           45.0 F\nBen           46.0 F\nCid           47.0 F\nDee           48.0 F\nEve           49.0 F\nFay           50.0 C\nGus           51.0 C\nHal           52.0 C\nIda           53.0 C\nJon           54.0 C\nKai           55.0 C\nLea           56.0 C\nMax           57.0 C\nNia           58.0 C\nOli           59.0 C\nPam           60.0 C\nQuin          61.0 C\nRob           62.0 C\nSam           63.0 C\nTia           64.0 C\nUma           65.0 C\nVal           66.0 C\nWes           67.0 C\nXia           68.0 C\nYan           69.0 C\nZoe           70.0 B\nAmy           71.0 B\nBob           72.0 B\nCat           73.0 B\nBartholomew  100.0 A\nClass average: 60.4\nBest: Bartholomew\nPassed: 25 of 30\n" },
+    { "name": "everybody skipped", "stdin": "Tom -1 50 50\nKim 50 50 101\n", "stdout": "Skipped Tom\nSkipped Kim\nNo students\n" },
+    { "name": "an empty class", "stdin": "", "stdout": "No students\n" }
+  ],
+  "hints": [
+    "The struct needs a name and an array of three marks. Read it like a runner from the lesson, only with whole numbers.",
+    "Skipping is simple if you count late: read into `students[count]`, and only when the marks are fine, do `count++`. A bad student is then overwritten by the next one.",
+    "Write a function that gives the average of one student and another that turns an average into a grade. Then the table, the class average, the best and the number of passes can all use them.",
+    "The three lines at the end need three variables that live before the loop: a sum, a number of passes, and the index of the best."
+  ],
+  "quiz": [
+    {
+      "question": "You have a plan with five functions. What do you do first?",
+      "options": ["Write all five, then compile", "Write the most difficult one completely", "Write all five as stubs, so that the program runs, then fill in one at a time"],
+      "answer": 2,
+      "why": "With a program that always runs, a new mistake can only be in what you just wrote. After 100 untested lines it can be anywhere."
+    },
+    {
+      "question": "Your report ends with `Class average: nan`. Where do you look?",
+      "options": ["At the case of no students", "At the width in the pattern", "At a mark above 100"],
+      "answer": 0,
+      "why": "nan comes from a calculation without an answer, here zero divided by zero. The sum and the count were both 0."
+    },
+    {
+      "question": "Why does the grade get a function of its own?",
+      "options": ["Because a function runs faster", "Because the borders then stand in one place, and the table and the number of passes use the same rule", "Because `main` may only have ten lines"],
+      "answer": 1,
+      "why": "If the border for a pass moves from 50 to 45, you change one line. With the rule in two places you would forget one."
+    }
+  ]
+}

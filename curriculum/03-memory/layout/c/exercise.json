@@ -1,0 +1,38 @@
+{
+  "title": "Do the compiler's work",
+  "task": "Work out the layout of a struct, as the compiler does it.\n\nThe input is the sizes of the members, in order, until the input ends. Each is 1, 2, 4 or 8, and its alignment is the same as its size. Print where each member begins, then the size of the whole struct and how many bytes of it are padding:\n\n```\n0 4 8\nsize 12, padding 6\n```\n\nThat is the output for `1 4 1`, which is the sensor from the lesson.\n\nThe size must be a multiple of the largest alignment. There is at least one member and there are at most 100.",
+  "checks": [
+    { "name": "the example", "stdin": "1 4 1\n", "stdout": "0 4 8\nsize 12, padding 6\n" },
+    { "name": "one member", "stdin": "8\n", "stdout": "0\nsize 8, padding 0\n" },
+    { "name": "no gaps at all", "stdin": "8 4 2 1 1\n", "stdout": "0 8 12 14 15\nsize 16, padding 0\n" },
+    { "name": "only bytes", "stdin": "1 1 1\n", "stdout": "0 1 2\nsize 3, padding 0\n" },
+    { "name": "the careless one", "stdin": "1 8 1 4 1\n", "stdout": "0 8 16 20 24\nsize 32, padding 17\n" },
+    { "name": "a gap only at the end", "stdin": "4 2\n", "stdout": "0 4\nsize 8, padding 2\n" }
+  ],
+  "hints": [
+    "Keep one number: the first byte that is still free. It starts at 0.",
+    "Write `round_up(offset, alignment)`: the smallest multiple of `alignment` that is not below `offset`. The remainder `offset % alignment` tells you whether you are there already.",
+    "For each member: round up, print, then add its size. Remember the largest alignment and the sum of the sizes on the way.",
+    "At the end, round up once more, with the largest alignment. The padding is the size minus the sum of the members."
+  ],
+  "quiz": [
+    {
+      "question": "`struct { int a; char b; }` has size 8. Why not 5?",
+      "options": ["In an array, the next one's `a` must be at a multiple of 4 again", "A `char` takes four bytes in a struct", "`malloc` only hands out multiples of 8"],
+      "answer": 0,
+      "why": "The three bytes at the end are padding for the element that follows. `b` itself takes one byte."
+    },
+    {
+      "question": "Two structs were filled with equal values. memcmp says that they differ. What happened?",
+      "options": ["memcmp only works for text", "The structs are at different addresses", "It also compared the padding, and that can hold anything"],
+      "answer": 2,
+      "why": "Nothing sets the gaps to a certain value. Compare the members one by one."
+    },
+    {
+      "question": "You have ten thousand of `struct { char a; double b; char c; }`. What saves the most memory?",
+      "options": ["Making `a` and `c` an `int`", "Putting `b` first", "Allocating each one with `malloc`"],
+      "answer": 1,
+      "why": "It has 24 bytes: 7 of padding after `a` and 7 after `c`. With `b` first, the two chars lie together and the size is 16."
+    }
+  ]
+}

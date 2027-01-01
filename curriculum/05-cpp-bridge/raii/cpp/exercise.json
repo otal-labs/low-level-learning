@@ -1,0 +1,37 @@
+{
+  "title": "Boxes in boxes",
+  "task": "Someone is moving house and dictates what is in which box. The commands are\n\n- `open NAME`: a new box begins, inside the one that is open now,\n- `item NAME`: a thing is in the current box,\n- `close`: the current box is full.\n\nPrint it as an outline. A box prints `NAME {` when it begins and `}` when it ends, and everything inside stands two spaces further to the right. If the input ends while boxes are open, they are all closed. After everything, print `done`.\n\nFor this input\n\n```\nopen kitchen\nitem pan\nopen cups\nitem blue\nclose\nitem kettle\n```\n\nthe output is\n\n```\nkitchen {\n  pan\n  cups {\n    blue\n  }\n  kettle\n}\ndone\n```\n\nLet the class `Box` do it: its constructor begins the box, and its destructor ends it. The program must not contain a second place that prints `}`.",
+  "checks": [
+    { "name": "the example", "stdin": "open kitchen\nitem pan\nopen cups\nitem blue\nclose\nitem kettle\n", "stdout": "kitchen {\n  pan\n  cups {\n    blue\n  }\n  kettle\n}\ndone\n" },
+    { "name": "two boxes side by side", "stdin": "open hall\nclose\nopen bath\nitem towel\nclose\n", "stdout": "hall {\n}\nbath {\n  towel\n}\ndone\n" },
+    { "name": "many still open at the end", "stdin": "open a\nopen b\nopen c\nitem pin\n", "stdout": "a {\n  b {\n    c {\n      pin\n    }\n  }\n}\ndone\n" },
+    { "name": "things without a box", "stdin": "item lamp\n", "stdout": "lamp\ndone\n" },
+    { "name": "nothing at all", "stdout": "done\n" }
+  ],
+  "hints": [
+    "What does the constructor change that the destructor has to put back?",
+    "The box begins at the old depth and its contents are one deeper. At the end, go back first and print then.",
+    "In `read_box`, a local variable `Box` followed by a call to `read_box` is all you need. When the inner call returns, the block ends, and the box with it.",
+    "The constructor needs `print_line`, so that function has to stand above the class."
+  ],
+  "quiz": [
+    {
+      "question": "`Guest a(\"Ana\"); Guest b(\"Ben\");` stand in the same block. Who ends first?",
+      "options": ["Ana, because she came first", "Ben, because the last one made ends first", "Both at the same moment, so the order is not fixed"],
+      "answer": 1,
+      "why": "The order is fixed: the reverse of making. So `b` could safely use `a` all its life."
+    },
+    {
+      "question": "A function has five `return`s and one local `File` object. How often do you write the code that closes the file?",
+      "options": ["Once, in the destructor of `File`", "Five times, before each `return`", "Six times, because of exceptions"],
+      "answer": 0,
+      "why": "The compiler puts the call to the destructor on every way out. That includes the ones somebody adds later."
+    },
+    {
+      "question": "Somebody writes `Quiet{volume};` at the top of a function, and the music plays on. Why?",
+      "options": ["The parameter should have been a pointer", "Destructors do not run in functions", "The object has no name, so it ends at the semicolon and puts the volume back at once"],
+      "answer": 2,
+      "why": "Without a name it is a temporary. `Quiet quiet(volume);` lives until the closing brace."
+    }
+  ]
+}

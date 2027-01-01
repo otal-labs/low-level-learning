@@ -1,0 +1,38 @@
+{
+  "title": "Are the brackets right?",
+  "task": "An editor underlines a bracket that has no partner. Read one line with at most 190 characters and check the brackets `()`, `[]` and `{}` in it. All other characters do not matter.\n\n- If every bracket has its partner, print `balanced`.\n- If a closing bracket does not fit, print `wrong at` and its position, and stop. The first character of the line has position 1.\n- If the line ends and brackets are still open, print how many: `2 still open`.\n\nFor the input `sum(a[i], b[j)` the program prints:\n\n```\nwrong at 14\n```\n\nThe `)` at position 14 came while the `[` of `b[` was still open. A line without any brackets is balanced.",
+  "checks": [
+    { "name": "the example", "stdin": "sum(a[i], b[j)\n", "stdout": "wrong at 14\n" },
+    { "name": "all three kinds", "stdin": "{ f(x[2]); g(); }\n", "stdout": "balanced\n" },
+    { "name": "crossed", "stdin": "([)]\n", "stdout": "wrong at 3\n" },
+    { "name": "closed without being opened", "stdin": "a)\n", "stdout": "wrong at 2\n" },
+    { "name": "never closed", "stdin": "{ if (a[0]) { b(\n", "stdout": "3 still open\n" },
+    { "name": "an empty line", "stdin": "\n", "stdout": "balanced\n" }
+  ],
+  "hints": [
+    "Write `push` and `pop` first. They are in the lesson, only with `char` instead of `int`.",
+    "What should happen for a closing bracket when the stack is empty? Ask for that before you pop, or the `assert` will stop you.",
+    "Which opening bracket fits a closing one? Put the answer into a small function of its own. Then the loop stays short.",
+    "After the loop there are two cases left: nothing is open, or count tells you how many are."
+  ],
+  "quiz": [
+    {
+      "question": "The numbers 1, 2, 3 go into a stack, then one is taken out, then 4 goes in, and then all are taken out. In which order do they leave?",
+      "options": ["3, 4, 2, 1", "1, 2, 3, 4", "4, 3, 2, 1"],
+      "answer": 0,
+      "why": "First the 3 leaves, because it is on top. Then 4 lies on 2 and 1, and they come out from the top."
+    },
+    {
+      "question": "A ring buffer has 8 boxes, first is 6 and count is 4. Into which box goes the next value?",
+      "options": ["Box 10", "Box 2", "Box 4"],
+      "answer": 1,
+      "why": "`(6 + 4) % 8` is 2. The four values are in the boxes 6, 7, 0 and 1, and the next free one is 2."
+    },
+    {
+      "question": "Why does `push` take `struct stack *s` and not `struct stack s`?",
+      "options": ["Because arrays cannot be in a struct that is passed on", "Because it is quicker to type", "Because a copy would be changed, and the caller's stack would stay as it was"],
+      "answer": 2,
+      "why": "A struct is copied at the call. With the place of the stack, the function works on the original. It is the same reason as the `&` in `scanf`."
+    }
+  ]
+}

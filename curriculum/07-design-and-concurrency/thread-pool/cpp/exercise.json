@@ -1,0 +1,38 @@
+{
+  "title": "Build the pool",
+  "task": "Write the class `Pool` in `pool.hpp` and `pool.cpp`. The public part is finished, and its comments say what it promises. You add the private members and the bodies.\n\n- The constructor starts so many threads.\n- `submit` puts a job into the queue and wakes a worker. A job may call `submit` itself.\n- The destructor lets the workers finish **everything** that was submitted, also what other jobs submit in the meantime, and then stops them.\n\n`main.cpp` is finished. It reads lines of text, submits one job for each that counts the small vowels `a e i o u`, and for each text of more than 10 characters its job submits another one. Then it prints the results in the order of the input.\n\nFor this input\n\n```\nhello world\nabc\n```\n\nthe output is\n\n```\n3 hello world\n1 abc\n2 texts, 1 of them long\n```",
+  "sanitizer": "thread",
+  "checks": [
+    { "name": "the example", "stdin": "hello world\nabc\n", "stdout": "3 hello world\n1 abc\n2 texts, 1 of them long\n" },
+    { "name": "no jobs at all", "stdout": "0 texts, 0 of them long\n" },
+    { "name": "an empty line is a job too", "stdin": "x y\n\naeiou\n", "stdout": "0 x y\n0 \n5 aeiou\n3 texts, 0 of them long\n" },
+    { "name": "exactly 10 characters are not long", "stdin": "aaaaaaaaaa\naaaaaaaaaaa\n", "stdout": "10 aaaaaaaaaa\n11 aaaaaaaaaaa\n2 texts, 1 of them long\n" },
+    { "name": "many more jobs than threads", "stdin": "one line after the other\ntwo\nthree little words\nfour\nfive ways to go home\nsix\nseven\neight pictures on a wall\nnine\nten\neleven o clock\ntwelve\n", "stdout": "9 one line after the other\n1 two\n5 three little words\n2 four\n7 five ways to go home\n1 six\n2 seven\n8 eight pictures on a wall\n2 nine\n1 ten\n5 eleven o clock\n2 twelve\n12 texts, 5 of them long\n" }
+  ],
+  "hints": [
+    "Which members does a worker use? A mutex, a condition variable, a queue of jobs and a flag. Declare them first, and the vector of threads after them.",
+    "The constructor makes each thread with `threads_.emplace_back([this] { work(); });`. The function `work` is the loop from the lesson, without its mistake.",
+    "Take the job out of the queue with the lock held. Then `lock.unlock();`, run it, and `lock.lock();` before you go round again.",
+    "The program does not end? Does the destructor set the flag *and* wake everybody? Are jobs missing? Then a worker goes home when the flag is set, without looking whether the queue is empty."
+  ],
+  "quiz": [
+    {
+      "question": "A worker runs each job while it still holds the mutex. What do you observe?",
+      "options": ["A data race in the queue", "Right results, but the jobs run one after the other, and a job that calls `submit` hangs", "Some jobs run twice"],
+      "answer": 1,
+      "why": "The lock protects the queue. Whoever holds it during the work keeps all the others from taking or adding jobs."
+    },
+    {
+      "question": "Why does the vector of threads stand behind the mutex and the queue in the class?",
+      "options": ["So that the class becomes smaller", "Because `jthread` has no default value", "Members end in reverse order, so the threads are joined while the mutex still exists"],
+      "answer": 2,
+      "why": "If the mutex ended first, workers that still wait would use an object that is gone."
+    },
+    {
+      "question": "In a pool with two threads, a job submits another job and waits for its result. When does that go wrong?",
+      "options": ["When both workers run such jobs at the same time, and nobody is left for the inner ones", "Always", "Never, because the inner job is submitted first"],
+      "answer": 0,
+      "why": "It works as long as another worker is free, and stands still under load. That is the worst sort of mistake, so do not wait inside a pool."
+    }
+  ]
+}

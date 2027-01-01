@@ -1,0 +1,16 @@
+{
+  "title": "Memory",
+  "summary": "Addresses, the stack, the heap, and who owns what.",
+  "lessons": [
+    "addresses",
+    "pointers-and-arrays",
+    "the-stack",
+    "the-heap",
+    "memory-bugs",
+    "ownership",
+    "growing-array",
+    "layout",
+    "arena"
+  ],
+  "highlighted": false
+}

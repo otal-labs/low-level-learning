@@ -1,0 +1,38 @@
+{
+  "title": "Tariffs you can plug together",
+  "task": "Car parks invent new tariffs all the time. You write four parts, and all the others come from putting them together. Each part has a name and a number:\n\n- `flat P`: always costs `P` cents.\n- `hourly P`: each hour that has begun costs `P` cents. 60 minutes are one hour, and 61 are two. 0 minutes cost nothing.\n- `capped M` and another tariff: what the other one costs, but at most `M` cents.\n- `free N` and another tariff: the first `N` minutes cost nothing. If somebody stays longer, the other tariff is asked for the minutes after that.\n\nThe input begins with a tariff, and `capped` and `free` may stand around each other as often as somebody likes. After it come numbers of minutes, 0 or more. Print the price for each. If the tariff names a part that does not exist, print `no such tariff` and nothing else.\n\n`flat` and `main` are finished.\n\nFor this input\n\n```\ncapped 900 free 15 hourly 200\n10 15 16 75 76 600\n```\n\nthe output is\n\n```\n10 min: 0\n15 min: 0\n16 min: 200\n75 min: 200\n76 min: 400\n600 min: 900\n```",
+  "checks": [
+    { "name": "the example", "stdin": "capped 900 free 15 hourly 200\n10 15 16 75 76 600\n", "stdout": "10 min: 0\n15 min: 0\n16 min: 200\n75 min: 200\n76 min: 400\n600 min: 900\n" },
+    { "name": "a flat price", "stdin": "flat 500\n0 1 1000\n", "stdout": "0 min: 500\n1 min: 500\n1000 min: 500\n" },
+    { "name": "hours that have begun", "stdin": "hourly 100\n0 1 60 61 120\n", "stdout": "0 min: 0\n1 min: 100\n60 min: 100\n61 min: 200\n120 min: 200\n" },
+    { "name": "the order of the parts matters", "stdin": "free 60 capped 150 hourly 100\n60 61 180 300\n", "stdout": "60 min: 0\n61 min: 100\n180 min: 150\n300 min: 150\n" },
+    { "name": "a part around itself", "stdin": "free 10 free 20 flat 50\n30 31\n", "stdout": "30 min: 0\n31 min: 50\n" },
+    { "name": "an unknown part, deep inside", "stdin": "capped 100 free 5 weekly 100\n10\n", "stdout": "no such tariff\n" }
+  ],
+  "hints": [
+    "`hourly` needs a division that rounds up: `(minutes + 59) / 60`. Try it with 0, 1, 60 and 61.",
+    "`capped` gets the inner tariff as a parameter and returns a lambda that owns it: `[most, inner = std::move(inner)](int minutes) { ... }`.",
+    "For `capped` and `free`, `read_tariff` calls itself to read the inner one. What does it return when the inner one is empty?",
+    "The function for `free` has to be called something else, such as `free_for`, because `free` from the C library exists already."
+  ],
+  "quiz": [
+    {
+      "question": "`class Playlist : public std::vector<Song>` saves writing a few functions. What is the price?",
+      "options": ["It makes the program slower", "Everybody can call every function of `vector`, also those that break the rules of a playlist", "A playlist can then have only one song"],
+      "answer": 1,
+      "why": "Public inheritance offers the whole interface. With a private member, you choose what a playlist can do."
+    },
+    {
+      "question": "`ScreenLock` gets its clock as a `std::function<int()>`. What is that good for?",
+      "options": ["A test can let the time pass as it likes, without waiting", "Reading the clock becomes faster", "The class no longer needs a constructor"],
+      "answer": 0,
+      "why": "The real program hands in the real clock, and a test one that it controls."
+    },
+    {
+      "question": "`Signal twice(Signal inner)` returns a lambda. Why does it capture `inner` by move and not by reference?",
+      "options": ["Lambdas cannot capture references to functions", "So that `inner` is called only once", "`inner` is a parameter and ends when `twice` returns"],
+      "answer": 2,
+      "why": "A reference would lead to something that no longer exists. By moving it in, the lambda owns it."
+    }
+  ]
+}

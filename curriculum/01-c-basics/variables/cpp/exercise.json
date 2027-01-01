@@ -1,0 +1,32 @@
+{
+  "title": "Two cars change places",
+  "task": "Two parking spaces, A and B, each hold one car. The number of the car is kept in a variable. The program prints who stands where. Then the cars change places, and it prints the same line again. At the end it prints the parking fee, which is 3.5, with two digits after the point.\n\nThe output has to be:\n\n```\nA: 417 B: 902\nA: 902 B: 417\nFee: 3.50\n```\n\nDo the swap by moving values between variables. Do not write the numbers 417 and 902 a second time: the swap should still work if somebody parks two other cars in the first two lines.",
+  "checks": [
+    { "name": "swaps the cars and prints the fee", "stdout": "A: 417 B: 902\nA: 902 B: 417\nFee: 3.50\n" }
+  ],
+  "hints": [
+    "Try `space_a = space_b;` first and print both. Which number is now in neither box?",
+    "Two real cars could not swap spaces either without a third place to wait. Make a third variable.",
+    "Save one car in the third variable before you write over its space. That takes three assignments, and the order matters."
+  ],
+  "quiz": [
+    {
+      "question": "`x` holds 5. The program runs `x = x + 2;` and then `x = x + 2;` once more. What is in `x`?",
+      "options": ["9", "7", "Nothing, because `x` cannot be equal to `x + 2`"],
+      "answer": 0,
+      "why": "`=` means becomes. The right side is worked out with the current value: 5 becomes 7, and 7 becomes 9."
+    },
+    {
+      "question": "What is in `n` after `int n = 7.8;`?",
+      "options": ["8", "7.8", "7"],
+      "answer": 2,
+      "why": "An `int` holds whole numbers only, and the part after the point is cut off, not rounded. `int n{7.8};` would have been refused by the compiler."
+    },
+    {
+      "question": "Why write `const` in front of a value that you have no plan to change?",
+      "options": ["The program would not compile without it", "The compiler then stops anybody who changes it by mistake", "It sets the value to zero first"],
+      "answer": 1,
+      "why": "`const` changes nothing in a program that is right. It turns a later mistake into an error that names the line."
+    }
+  ]
+}

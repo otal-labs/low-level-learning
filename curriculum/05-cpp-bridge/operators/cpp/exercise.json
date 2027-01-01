@@ -1,0 +1,38 @@
+{
+  "title": "Lap times",
+  "task": "A runner writes down the time of each lap as minutes and seconds, like `1:05`. The program reads laps until the input ends. Reading is finished already: `std::cin >> lap` works.\n\nGive the class `Lap` what it needs, so that this can be written in `main` with `<`, `==`, `+=` and `<<`, and never with `seconds()`. Print three lines:\n\n- `sorted` and all laps, the fastest first,\n- `total` and their sum,\n- `best` and the fastest lap. If all laps took equally long, `, all the same` follows.\n\nSeconds always have two digits. Without any laps, print only `no laps`.\n\nFor this input\n\n```\n1:12 1:05 1:40\n```\n\nthe output is\n\n```\nsorted 1:05 1:12 1:40\ntotal 3:57\nbest 1:05\n```",
+  "checks": [
+    { "name": "the example", "stdin": "1:12 1:05 1:40\n", "stdout": "sorted 1:05 1:12 1:40\ntotal 3:57\nbest 1:05\n" },
+    { "name": "all the same", "stdin": "0:59 0:59\n", "stdout": "sorted 0:59 0:59\ntotal 1:58\nbest 0:59, all the same\n" },
+    { "name": "no laps", "stdout": "no laps\n" },
+    { "name": "minutes count more than seconds", "stdin": "2:01 1:59 10:00\n", "stdout": "sorted 1:59 2:01 10:00\ntotal 14:00\nbest 1:59\n" },
+    { "name": "the seconds go over a minute", "stdin": "0:45 0:15 0:07\n", "stdout": "sorted 0:07 0:15 0:45\ntotal 1:07\nbest 0:07\n" },
+    { "name": "a single lap is the same as itself", "stdin": "3:00\n", "stdout": "sorted 3:00\ntotal 3:00\nbest 3:00, all the same\n" }
+  ],
+  "hints": [
+    "One line inside the class gives you all comparisons: `auto operator<=>(const Lap&) const = default;`, with `#include <compare>`.",
+    "Once `<` works, `std::sort(laps.begin(), laps.end())` works too. The best lap is then at the front, and the slowest at the back.",
+    "For the output you need the whole minutes and the rest: `/ 60` and `% 60`. `std::setw(2) << std::setfill('0')` from `<iomanip>` gives the rest two digits.",
+    "All laps are the same when the first and the last are equal after sorting. Why is it enough to compare these two?"
+  ],
+  "quiz": [
+    {
+      "question": "Why does `operator<<` return the stream?",
+      "options": ["So that the compiler knows it succeeded", "Because a stream has to be copied back", "So that the next `<<` in the same line has something to print to"],
+      "answer": 2,
+      "why": "`a << b << c` is `(a << b) << c`. The result of the first part is the left side of the second."
+    },
+    {
+      "question": "A `Version` has the members `major`, `minor`, `patch`, in this order, and a defaulted `<=>`. How do 1.10.0 and 1.9.5 compare?",
+      "options": ["1.10.0 is greater, because 10 is greater than 9", "1.9.5 is greater, because 5 is greater than 0", "1.9.5 is greater, because \"9\" comes after \"1\""],
+      "answer": 0,
+      "why": "`major` is equal, so `minor` decides, as a number. `patch` is not looked at any more."
+    },
+    {
+      "question": "Which of these is a good use of an operator?",
+      "options": ["`playlist + song` prints the song", "`price + tax` gives a new price", "`file == name` opens the file"],
+      "answer": 1,
+      "why": "The result is what everybody expects from `+`, and nothing else changes. The other two hide an action behind a sign."
+    }
+  ]
+}

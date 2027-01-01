@@ -1,0 +1,37 @@
+{
+  "title": "Two outputs at once",
+  "task": "The program `tee` copies its input to the screen and into a file at the same time. Write your own, with `read` and `write` only.\n\nThe program is started as `app FILE`. It reads its standard input to the end, and writes every byte to the standard output and to `FILE`. The file is created if it does not exist, and emptied if it does. With `app -a FILE`, the input is added to the end of the file instead.\n\nThen `main` calls `show_file`, which is finished: it prints how many bytes the file has, and its text.\n\n`main` also decides about the size of the buffer: only 16 bytes. So the input comes in many pieces, and your loop must be right.\n\nFor the input `tomatoes and basil` with a line end, and the argument `list.txt`, the output is\n\n```\ntomatoes and basil\nlist.txt has 19 bytes:\ntomatoes and basil\n```\n\n`main` puts the line `old text` into `diary.txt` before it does anything else, so that there is a file to add to. If the file cannot be opened, print `cannot open FILE` and return 1 from `copy`.",
+  "checks": [
+    { "name": "the example", "stdin": "tomatoes and basil\n", "args": ["list.txt"], "stdout": "tomatoes and basil\nlist.txt has 19 bytes:\ntomatoes and basil\n" },
+    { "name": "an existing file is emptied", "stdin": "new\n", "args": ["diary.txt"], "stdout": "new\ndiary.txt has 4 bytes:\nnew\n" },
+    { "name": "adding to the end", "stdin": "and more\n", "args": ["-a", "diary.txt"], "stdout": "and more\ndiary.txt has 18 bytes:\nold text\nand more\n" },
+    { "name": "many pieces", "stdin": "The first line is longer than the buffer of this program.\nThe second\n\nand the last one, which is also rather long.\n", "args": ["long.txt"], "stdout": "The first line is longer than the buffer of this program.\nThe second\n\nand the last one, which is also rather long.\nlong.txt has 115 bytes:\nThe first line is longer than the buffer of this program.\nThe second\n\nand the last one, which is also rather long.\n" },
+    { "name": "no input at all", "args": ["-a", "empty.txt"], "stdout": "empty.txt has 0 bytes:\n" },
+    { "name": "a folder that does not exist", "stdin": "x\n", "args": ["nowhere/list.txt"], "stdout": "cannot open nowhere/list.txt\n" }
+  ],
+  "hints": [
+    "The flags of open decide everything about the file. Two are always needed, and O_TRUNC or O_APPEND depends on append. Do not forget the third argument.",
+    "write_all from the lesson belongs into this program. Call it twice for every piece: once for number 1 and once for the file.",
+    "Write count bytes and not the size of the buffer. The last piece is usually shorter."
+  ],
+  "quiz": [
+    {
+      "question": "read(fd, buffer, 1000) returned 12. What does that mean?",
+      "options": ["An error happened after 12 bytes", "The file has 12 bytes", "12 bytes are in the buffer, and there may be more to come"],
+      "answer": 2,
+      "why": "Fewer bytes than asked are normal. Only a return value of 0 means the end."
+    },
+    {
+      "question": "A program starts, opens one file and gets the descriptor 3. It closes standard input and opens another file. Which number does that get?",
+      "options": ["0", "4", "3"],
+      "answer": 0,
+      "why": "open takes the smallest free number. After closing standard input, that is 0."
+    },
+    {
+      "question": "How does a shell carry out sort > out.txt?",
+      "options": ["It tells sort the name of the file", "It makes descriptor 1 mean the file, and then starts sort", "It reads the output of sort and writes it into the file"],
+      "answer": 1,
+      "why": "sort writes to number 1 as always. The shell has changed what 1 means between fork and exec."
+    }
+  ]
+}

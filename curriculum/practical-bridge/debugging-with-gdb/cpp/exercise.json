@@ -1,0 +1,36 @@
+{
+  "title": "The evening's programme",
+  "task": "This program prints the plan of an evening on a small stage. It is finished, and it is wrong. Three mistakes are hidden in it. Find them, ideally with gdb, and repair them. You only need to change a few lines.\n\nThis is what it should do. The first line of the input is the delay in minutes, a whole number. Each following line is an act: a time, a space and a title.\n\n- A time looks like `19:30`. If a line does not begin with a number, a colon and a number, print `skipped: ` and the whole line.\n- Then print `first: ` and the title of the act with the earliest time. If two have the same time, take the one that was read first.\n- Then print all acts in the order in which they were read, each with its time after the delay.\n\nIf there is no act at all, print `no acts` after the skipped lines. For the input\n\n```\n15\n20:00 Jugglers\n19:30 Choir\nbreak\n21:50 Fire show\n```\n\nthe output is\n\n```\nskipped: break\nfirst: Choir\n20:15 Jugglers\n19:45 Choir\n22:05 Fire show\n```\n\nNo act goes past midnight, not even with the delay. To use gdb, copy the program into a file, write the input into a second one, `input.txt`, and start it in gdb with `run < input.txt`.",
+  "checks": [
+    { "name": "the example", "stdin": "15\n20:00 Jugglers\n19:30 Choir\nbreak\n21:50 Fire show\n", "stdout": "skipped: break\nfirst: Choir\n20:15 Jugglers\n19:45 Choir\n22:05 Fire show\n" },
+    { "name": "no delay, and the first act is the earliest", "stdin": "0\n18:05 Welcome\n18:10 Magic\n", "stdout": "first: Welcome\n18:05 Welcome\n18:10 Magic\n" },
+    { "name": "the same time twice", "stdin": "10\n9:00 Clowns\n8:55 Drums\n8:55 Bells\n", "stdout": "first: Drums\n9:10 Clowns\n9:05 Drums\n9:05 Bells\n" },
+    { "name": "lines that are no acts", "stdin": "5\n--:-- to be decided\n19 Choir\n: nothing\n", "stdout": "skipped: --:-- to be decided\nskipped: 19 Choir\nskipped: : nothing\nno acts\n" }
+  ],
+  "hints": [
+    "Take them one at a time. For the exception, use catch throw, run, and go to the first frame that is yours. Which text could not be read?",
+    "Read what std::stoi does when there is no number: it throws std::invalid_argument. to_minutes already knows how to say \"this is no time\". Where could that happen as well?",
+    "For the act that disappears from the list, watch -l acts[0].minutes shows who writes to it.",
+    "For the delay, break in the loop that adds it, and print &act and &acts[0]. Are you changing the act in the list?"
+  ],
+  "quiz": [
+    {
+      "question": "gdb shows \"20  total += price;\" and waits. You print total. Which value do you see?",
+      "options": ["The one before line 20", "The one after line 20", "It depends on whether you used next or step"],
+      "answer": 0,
+      "why": "The line on the screen is the one that comes next. It has not run yet."
+    },
+    {
+      "question": "A counter is right when the program starts and wrong at the end, and forty functions could have changed it. What do you use?",
+      "options": ["A breakpoint in each of the forty functions", "watch -l on the counter", "backtrace at the end of the program"],
+      "answer": 1,
+      "why": "A watchpoint stops at the write itself, whoever does it. The backtrace then says who that was."
+    },
+    {
+      "question": "int& best = scores[0]; and later best = scores[3];. What has happened?",
+      "options": ["best now refers to scores[3]", "It does not compile, because a reference cannot change", "scores[0] has the value of scores[3], and best still refers to scores[0]"],
+      "answer": 2,
+      "why": "A reference is bound once. Every later assignment goes through it to the thing behind it."
+    }
+  ]
+}

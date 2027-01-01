@@ -1,0 +1,37 @@
+{
+  "title": "From a title to a web address",
+  "task": "A page called `Open Day: 3 March!` gets the address `open-day-3-march`. Write the program that makes the address. Read one line, up to 150 characters long, and print it changed like this:\n\n- Letters become small letters. Digits stay as they are.\n- Everything between them, whether spaces or signs, becomes one single `-`, however much of it there is.\n- There is no `-` at the beginning or at the end.\n- If nothing is left, print `(empty)`.\n\nFor the input `Open Day: 3 March!` the program prints:\n\n```\nopen-day-3-march\n```\n\nThe input has only plain English letters, digits, spaces and signs.",
+  "checks": [
+    { "name": "the example", "stdin": "Open Day: 3 March!\n", "stdout": "open-day-3-march\n" },
+    { "name": "one word", "stdin": "Contact\n", "stdout": "contact\n" },
+    { "name": "signs at the beginning and the end", "stdin": "  ...and then? \n", "stdout": "and-then\n" },
+    { "name": "many signs in a row", "stdin": "Black & White --- 1950\n", "stdout": "black-white-1950\n" },
+    { "name": "only signs", "stdin": "?!\n", "stdout": "(empty)\n" },
+    { "name": "an empty line", "stdin": "\n", "stdout": "(empty)\n" }
+  ],
+  "hints": [
+    "Begin with half of it: copy only the letters and digits, as small letters. The example then gives openday3march.",
+    "When you meet a sign, you do not know yet whether a - is needed. It depends on whether another letter comes. So do not write it yet, only remember that there was a gap.",
+    "Write the - when you are about to add a letter, there was a gap before it, and the address is not empty. Then forget the gap."
+  ],
+  "quiz": [
+    {
+      "question": "How many boxes does an array need for the word \"seven\"?",
+      "options": ["Six", "Five", "Seven"],
+      "answer": 0,
+      "why": "Five letters and the terminating zero. Without room for the zero, everything that walks along the string runs past its end."
+    },
+    {
+      "question": "`if (strcmp(a, b)) { printf(\"match\\n\"); }` When does it print `match`?",
+      "options": ["When both hold the same text", "Always", "When they hold different texts"],
+      "answer": 2,
+      "why": "`strcmp` gives 0 for equal, and 0 counts as false. Any other number counts as true. Write `strcmp(a, b) == 0`."
+    },
+    {
+      "question": "Somebody types `ok` and presses Enter. `fgets` reads it into an array of 20. What is `strlen` of the array?",
+      "options": ["2", "3", "20"],
+      "answer": 1,
+      "why": "`fgets` keeps the end of the line: `o`, `k` and `\\n`. That is why a comparison with `\"ok\"` fails until you have cut it off."
+    }
+  ]
+}

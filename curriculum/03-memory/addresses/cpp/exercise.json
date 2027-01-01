@@ -1,0 +1,36 @@
+{
+  "title": "Parking time",
+  "task": "A parking meter counts seconds. Drivers want hours and minutes, and some of them also want the seconds that are left over.\n\nWrite the function `split_time`. It gets a number of seconds and three addresses, and stores the hours, minutes and seconds there. The last address may be `nullptr`. That means the caller does not want the seconds, so they are not stored anywhere.\n\n`main` reads one whole number. It calls `split_time` twice, first with all three addresses and then with `nullptr` as the last, and prints one line after each call:\n\n```\nlong: 1 h 2 min 5 s\nshort: 1 h 2 min\n```\n\nThat is the output for 3725. The number is never negative.",
+  "checks": [
+    { "name": "the example", "stdin": "3725\n", "stdout": "long: 1 h 2 min 5 s\nshort: 1 h 2 min\n" },
+    { "name": "less than a minute", "stdin": "59\n", "stdout": "long: 0 h 0 min 59 s\nshort: 0 h 0 min\n" },
+    { "name": "exactly one hour", "stdin": "3600\n", "stdout": "long: 1 h 0 min 0 s\nshort: 1 h 0 min\n" },
+    { "name": "nothing at all", "stdin": "0\n", "stdout": "long: 0 h 0 min 0 s\nshort: 0 h 0 min\n" },
+    { "name": "more than a day", "stdin": "100000\n", "stdout": "long: 27 h 46 min 40 s\nshort: 27 h 46 min\n" }
+  ],
+  "hints": [
+    "Inside `split_time`, `hours` is an address. What do you write to reach the `int` that lives there?",
+    "An hour is 3600 seconds. Division gives the whole hours, and `%` gives what is left over for the minutes.",
+    "The seconds need an `if` around them. A pointer can stand alone as the condition: it is false when it is `nullptr`."
+  ],
+  "quiz": [
+    {
+      "question": "`int a = 1; int b = 2; int* p = &a; p = &b; *p = 9;` What are `a` and `b` now?",
+      "memory": {"areas": [{"cells": [{"label": "p", "to": "a"}]}, {"cells": [{"label": "a", "value": "1"}, {"label": "b", "value": "2"}]}], "text": "After `p = &a`, before the rest has run."}, "options": ["`a` is 9, `b` is 2", "`a` is 1, `b` is 9", "both are 9"],
+      "answer": 1,
+      "why": "`p = &b` only changes where `p` points, so `a` is left alone. After that, `*p` is `b`."
+    },
+    {
+      "question": "find returns a pointer and not a copy of the item. What does the caller gain?",
+      "options": ["The item is found faster", "The item can no longer be changed by accident", "It can change the real item, and it can be told that there is none"],
+      "answer": 2,
+      "why": "The address leads to the item on the shelf itself, and `nullptr` can say that nothing was found. A copy could do neither."
+    },
+    {
+      "question": "A function is declared as `void reset(int* n)`. Inside it says `n = nullptr;`. What happens to the caller's variable?",
+      "options": ["Nothing", "It becomes 0", "The program stops with a null pointer report"],
+      "answer": 0,
+      "why": "`n` is the function's own copy of the address. Only that copy becomes null. `*n = 0` would change the caller's variable."
+    }
+  ]
+}

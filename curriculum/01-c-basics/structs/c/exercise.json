@@ -1,0 +1,36 @@
+{
+  "title": "What is on the shelf?",
+  "task": "A workshop counts its shelf. Each line of the input is one kind of item: a name of one word with at most 19 letters, how many pieces there are, and what one piece costs. There are at most 50 lines.\n\nPrint one line for each item, in the same order: the name, what all its pieces cost together with two digits after the point, and how well the shelf is filled. That is `empty` for no pieces, `low` for fewer than 10, and `fine` for 10 or more. At the end, print the item whose pieces cost most together. If two are equal, take the first.\n\nFor the input\n\n```\nbolts 120 0.05\nhinges 4 2.50\nglue 0 7.90\n```\n\nthe program prints:\n\n```\nbolts 6.00 fine\nhinges 10.00 low\nglue 0.00 empty\nMost valuable: hinges\n```\n\nIf there are no items, print `No items` and nothing else.\n\nThe struct and the enum are there already. Fill in the functions, then replace the last lines of `main`.",
+  "checks": [
+    { "name": "the example", "stdin": "bolts 120 0.05\nhinges 4 2.50\nglue 0 7.90\n", "stdout": "bolts 6.00 fine\nhinges 10.00 low\nglue 0.00 empty\nMost valuable: hinges\n" },
+    { "name": "the border between low and fine", "stdin": "nails 9 0.10\nscrews 10 0.10\n", "stdout": "nails 0.90 low\nscrews 1.00 fine\nMost valuable: screws\n" },
+    { "name": "two equally valuable", "stdin": "tape 2 3.00\nbrush 3 2.00\n", "stdout": "tape 6.00 low\nbrush 6.00 low\nMost valuable: tape\n" },
+    { "name": "everything sold out", "stdin": "rope 0 4.00\n", "stdout": "rope 0.00 empty\nMost valuable: rope\n" },
+    { "name": "an empty shelf", "stdin": "", "stdout": "No items\n" }
+  ],
+  "hints": [
+    "Do the functions first. Each of them needs only one item, and none of them has to know about the others on the shelf.",
+    "Read the items with the same kind of loop as in the last program of the lesson.",
+    "For the last line, remember the index of the best item so far. The function that calculates what an item is worth can be called for both of the items you compare."
+  ],
+  "quiz": [
+    {
+      "question": "A function takes a `struct bike` and changes its price. What does the caller's bike cost afterwards?",
+      "options": ["The new price", "The old price", "It depends on the size of the struct"],
+      "answer": 1,
+      "why": "The whole struct was copied at the call, like an `int`. If the caller wants the change, the function has to return the struct."
+    },
+    {
+      "question": "`struct bike b = {.frame = 52};` What is in `b.per_day`?",
+      "options": ["Rubbish", "The program does not compile", "0"],
+      "answer": 2,
+      "why": "As soon as you fill in some members, the others become zero. Only a declaration with no `=` at all leaves rubbish."
+    },
+    {
+      "question": "What does `printf(\"%d\", IN_REPAIR)` print, when the enum lists `FREE`, `RENTED`, `IN_REPAIR`?",
+      "options": ["2", "3", "`IN_REPAIR`"],
+      "answer": 0,
+      "why": "The names stand for ints, counted from 0. The name itself exists only in your source code."
+    }
+  ]
+}

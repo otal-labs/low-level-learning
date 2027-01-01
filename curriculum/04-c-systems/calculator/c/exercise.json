@@ -1,0 +1,39 @@
+{
+  "title": "The calculator",
+  "task": "Read lines until the input ends. Each line is an expression. Print its value, or what is wrong with it.\n\nAn expression has whole numbers, `+ - * /`, parentheses, and a minus sign in front of a factor, as in the grammar of the lesson. Spaces may stand anywhere between them, but not inside a number. `/` divides whole numbers, as C does.\n\n- When something does not fit the grammar, print `error at N`. `N` is the place of the first character that does not fit, counted from 1. When the line ends too early, it is the place after its last character.\n- When something is divided by zero, print `division by zero`.\n- If a line has several errors, report the one that is found first when reading from left to right.\n\nFor this input\n\n```\n2 + 3 * 4\n-(10 - 4) / 2\n(1 + 2\n7 / (3 - 3)\n2 3\n```\n\nthe output is\n\n```\n14\n-3\nerror at 7\ndivision by zero\nerror at 3\n```\n\nA line has at most 200 characters. All numbers and results fit in a `long`.",
+  "checks": [
+    { "name": "the example", "stdin": "2 + 3 * 4\n-(10 - 4) / 2\n(1 + 2\n7 / (3 - 3)\n2 3\n", "stdout": "14\n-3\nerror at 7\ndivision by zero\nerror at 3\n" },
+    { "name": "from the left", "stdin": "9 - 3 - 2\n100 / 5 / 2\n2 * 7 / 4 * 2\n", "stdout": "4\n10\n6\n" },
+    { "name": "minus signs", "stdin": "-5\n--5\n2 * -3\n4 - -4\n-2 - 3\n", "stdout": "-5\n5\n-6\n8\n-5\n" },
+    { "name": "parentheses in parentheses", "stdin": "((((8))))\n2 * (3 + (4 - 1) * 2)\n(2 + 3) * (4 - 6)\n", "stdout": "8\n18\n-10\n" },
+    { "name": "nothing there", "stdin": "\n()\n5 +\n", "stdout": "error at 1\nerror at 2\nerror at 4\n" },
+    { "name": "things that do not belong", "stdin": "2 + x\n3 $ 4\n1 + 2)\n* 5\n", "stdout": "error at 5\nerror at 3\nerror at 6\nerror at 1\n" },
+    { "name": "the first of two errors", "stdin": "1 / 0 )\n(8 / 0\n5 + + 2 / 0\n", "stdout": "division by zero\ndivision by zero\nerror at 5\n" }
+  ],
+  "hints": [
+    "Follow the five steps at the end of the lesson. The starter is step 1.",
+    "A function `skip_spaces` that is called right before you look at the next character makes the places in the errors right.",
+    "For ( in factor: take it, call expression, skip spaces, and look for ). If it is not there, call fail and do not move forward.",
+    "In calculate: after expression returns, skip the spaces. If there is still something and no error yet, that is an error at this place."
+  ],
+  "quiz": [
+    {
+      "question": "In the grammar, a term is part of an expression. What does that achieve?",
+      "options": ["Expressions can have more than one line", "Products are finished before they are added", "Numbers can have several digits"],
+      "answer": 1,
+      "why": "expression only gets to see the finished value of each term. No table of priorities is needed."
+    },
+    {
+      "question": "For 8 - 3 - 1, one parser says 4 and another says 6. What does the second one do?",
+      "options": ["It works out 3 - 1 first", "It ignores the second minus sign", "It reads 31 as one number"],
+      "answer": 0,
+      "why": "8 - (3 - 1) is 6. This happens when the rule calls itself for everything on the right, instead of looping over the terms from the left."
+    },
+    {
+      "question": "The input is 2 + 3 ) and the program prints 5. What is missing?",
+      "options": ["The rule for parentheses", "A check in term", "A check that nothing is left over at the end"],
+      "answer": 2,
+      "why": "2 + 3 is a complete expression, so expression returns without an error. Only its caller can know that the line should be over."
+    }
+  ]
+}

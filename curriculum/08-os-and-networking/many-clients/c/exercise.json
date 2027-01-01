@@ -1,0 +1,37 @@
+{
+  "title": "A room for many",
+  "task": "Write the middle of a chat server. Every line that a guest writes goes to all other guests.\n\n`main` plays the guests. It understands these commands:\n\n- `join`: a new guest connects. The first is number 1, the second number 2, and so on. There are never more than 10.\n- `send N TEXT`: guest N sends TEXT. A `|` in it stands for a line end. So `send 1 good mor` and `send 1 ning|` are one line in two pieces, and `send 2 yes|no|` are two lines at once.\n- `leave N`: guest N hangs up.\n\nAfter every command, `main` calls your server, and then prints what each guest has received, with the number of the guest in front.\n\nYou write `room.c`:\n\n- `room_add` takes a new connection into the room. Its guest gets the next number.\n- `room_serve` looks which guests are ready, without waiting, and deals with them. It returns when nobody is ready any more. When a guest has sent a complete line, all others who are still there receive `N: LINE`. When a guest has left, the others receive `N left`, and the connection is closed. Both end with a line end. Text without a line end stays where it is until the rest comes. If the guest leaves before that, it is forgotten.\n- `room_close` closes all connections that are still open.\n\nA line has at most 200 characters. For the input\n\n```\njoin\njoin\njoin\nsend 1 good mor\nsend 2 hello|\nsend 1 ning|\nleave 3\n```\n\nthe output is\n\n```\n[1] 2: hello\n[3] 2: hello\n[2] 1: good morning\n[3] 1: good morning\n[1] 3 left\n[2] 3 left\n```",
+  "checks": [
+    { "name": "the example", "stdin": "join\njoin\njoin\nsend 1 good mor\nsend 2 hello|\nsend 1 ning|\nleave 3\n", "stdout": "[1] 2: hello\n[3] 2: hello\n[2] 1: good morning\n[3] 1: good morning\n[1] 3 left\n[2] 3 left\n" },
+    { "name": "two lines at once, and half of a third", "stdin": "join\njoin\nsend 1 one|two|thr\nsend 1 ee|\n", "stdout": "[2] 1: one\n[2] 1: two\n[2] 1: three\n" },
+    { "name": "numbers are not used again", "stdin": "join\njoin\nleave 1\njoin\nsend 3 anybody here?|\nsend 2 yes|\n", "stdout": "[2] 1 left\n[2] 3: anybody here?\n[3] 2: yes\n" },
+    { "name": "half a line is forgotten", "stdin": "join\njoin\nsend 2 I wanted to s\nleave 2\nsend 1 hm|\njoin\nsend 1 |\n", "stdout": "[1] 2 left\n[3] 1: \n" },
+    { "name": "nobody but one", "stdin": "join\nsend 1 echo|\nleave 1\n", "stdout": "\n" }
+  ],
+  "hints": [
+    "struct room needs an array of guests. A guest has a descriptor, the text so far and its length. The number is the index plus 1, and a descriptor of -1 means that the guest has left.",
+    "poll ignores entries whose fd is -1. So you can build the list for all 10 guests each time, and it fits together with your array.",
+    "room_serve is a loop: fill in the list, call poll with a patience of 0, stop if it returns 0, and otherwise read once from everybody who is ready.",
+    "Go through the bytes that you have read, one by one. A line end means: send the line that you have collected, and begin an empty one. Everything else is added to the line."
+  ],
+  "quiz": [
+    {
+      "question": "A guest has sent half of a line. What does an event loop do?",
+      "options": ["It reads again until the line is complete", "It keeps the half with the guest and goes back to poll", "It answers with an error"],
+      "answer": 1,
+      "why": "Reading again would wait, and with it everybody else. The rest will make the descriptor ready another time."
+    },
+    {
+      "question": "A server uses a whole processor although nobody writes anything. What is a likely reason?",
+      "options": ["poll was called with -1", "Too many guests are connected", "It asks for POLLOUT all the time, and there is always room to write"],
+      "answer": 2,
+      "why": "poll returns at once if any of the wishes is fulfilled. Ask for POLLOUT only while something is left to send."
+    },
+    {
+      "question": "Why does the event loop need no locks for its list of guests?",
+      "options": ["Only one thread touches it, and it does one thing after the other", "poll locks the descriptors", "The guests cannot see each other"],
+      "answer": 0,
+      "why": "Nothing happens at the same time inside of the program. The price is that every piece of work has to be short."
+    }
+  ]
+}

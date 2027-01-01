@@ -1,0 +1,37 @@
+{
+  "title": "The whole order or nothing",
+  "task": "A kitchen keeps count of what is on the shelf. Each line of the input is one job: pairs of an item and a number. A positive number puts items on the shelf, a negative one takes them away. All numbers are between -1000 and 1000.\n\nA job is carried out completely or not at all. If any step would take more than there is at that moment, `carry_out` throws a `std::runtime_error` with the text `not enough ITEM`, and the shelf is exactly as it was before the line. That also means that no new item appears on it.\n\nAfter each line, print `done`, or `nothing changed: ` and the text of the exception. At the end, print each item on the shelf with its count, in the order of the alphabet. An item with the count 0 stays on the list if a job that worked mentioned it.\n\nFor this input\n\n```\nflour 5 eggs 6\nflour -2 eggs -8\nflour -2 eggs -2 cake 1\n```\n\nthe output is\n\n```\ndone\nnothing changed: not enough eggs\ndone\ncake 1\neggs 4\nflour 3\n```",
+  "checks": [
+    { "name": "the example", "stdin": "flour 5 eggs 6\nflour -2 eggs -8\nflour -2 eggs -2 cake 1\n", "stdout": "done\nnothing changed: not enough eggs\ndone\ncake 1\neggs 4\nflour 3\n" },
+    { "name": "an unknown item leaves no trace", "stdin": "salt -1\n", "stdout": "nothing changed: not enough salt\n" },
+    { "name": "first in, then out in the same job", "stdin": "milk 3 milk -3\nmilk 1 milk -2 milk 5\n", "stdout": "done\nnothing changed: not enough milk\nmilk 0\n" },
+    { "name": "the first problem of a line counts", "stdin": "a 1 b 1\na -1 a -1 b -5\n", "stdout": "done\nnothing changed: not enough a\na 1\nb 1\n" },
+    { "name": "nothing to do", "stdout": "" }
+  ],
+  "hints": [
+    "Where does the exception have to be thrown, and where caught? The loop in `main` should go on with the next line.",
+    "If the third step fails, the first two have been carried out already. What if they had been carried out on a copy?",
+    "Work on `Shelf next = shelf;`. Only when all steps have worked, exchange the two with `std::swap`, which does not throw here.",
+    "Test before you change: if `count + step.change` is below 0, throw `std::runtime_error(\"not enough \" + step.item)`."
+  ],
+  "quiz": [
+    {
+      "question": "In a `try` block, the second of three calls throws. A `catch` that fits prints a message. What runs next?",
+      "options": ["The third call", "The second call again", "What stands after the `catch` block"],
+      "answer": 2,
+      "why": "The `try` block was left for good. If the third call should run too, it needs a `try` of its own."
+    },
+    {
+      "question": "An exception passes through a function that has a local `std::vector` and a raw pointer from `new`. What is cleaned up?",
+      "options": ["The vector", "Both", "Neither, because the function did not reach its end"],
+      "answer": 0,
+      "why": "Local objects end, and the destructor of the vector frees its memory. A raw pointer has no destructor, so what it points at leaks."
+    },
+    {
+      "question": "A function looks up a word in a dictionary. The word is often not there. What should it do then?",
+      "options": ["Throw an exception", "Return an empty `std::optional`", "End the program with `assert`"],
+      "answer": 1,
+      "why": "Not finding a word is an ordinary answer, and the caller has to deal with it right there. Exceptions are for what does not normally happen."
+    }
+  ]
+}

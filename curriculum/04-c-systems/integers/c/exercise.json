@@ -1,0 +1,37 @@
+{
+  "title": "A total that knows its limits",
+  "task": "Read whole numbers, each of which fits in an `int`, until the input ends, and add them up in an `int`. The total starts at 0.\n\nBefore each step, check whether the new total still fits. If it does not, print which number it was and what stood on the counter before it, and stop:\n\n```\nnumber 3 does not fit after 2147483647\n```\n\nThat is the output for `2147483640 7 1`. If everything fits, print the total:\n\n```\ntotal 42\n```\n\nUse no larger type than `int`, and nothing with `builtin` in its name. The checks are the exercise.",
+  "checks": [
+    { "name": "the example", "stdin": "2147483640 7 1\n", "stdout": "number 3 does not fit after 2147483647\n" },
+    { "name": "an ordinary sum", "stdin": "50 -10 2\n", "stdout": "total 42\n" },
+    { "name": "no numbers", "stdin": "", "stdout": "total 0\n" },
+    { "name": "exactly the smallest", "stdin": "-2147483647 -1\n", "stdout": "total -2147483648\n" },
+    { "name": "below the smallest", "stdin": "-2147483648 -1 5\n", "stdout": "number 2 does not fit after -2147483648\n" },
+    { "name": "up to the edge and back", "stdin": "2147483647 -2147483648 2147483647 1\n", "stdout": "total 2147483647\n" }
+  ],
+  "hints": [
+    "Write a function that says whether a + b fits. It must answer without calculating a + b.",
+    "If b is positive, only the upper edge matters. How much room is there above a, and how much does b leave?",
+    "If `b` is negative, `INT_MIN - b` is safe to calculate. If `a` is smaller than that, there is no room."
+  ],
+  "quiz": [
+    {
+      "question": "`size_t n = 0;` What is `n - 1`?",
+      "options": ["-1", "Undefined behaviour, as with an `int`", "The largest value of `size_t`"],
+      "answer": 2,
+      "why": "`size_t` is unsigned, and unsigned numbers go round. That is defined, and nearly never what you wanted."
+    },
+    {
+      "question": "Why is `if (a + b < a)` no good test for an overflow of two positive ints?",
+      "options": ["The compiler may assume that no overflow happens, and drop the test", "It should be `<=` and not `<`", "It is correct, but slow"],
+      "answer": 0,
+      "why": "The sum is undefined at the moment it overflows. A test has to come before the addition."
+    },
+    {
+      "question": "`int32_t a = 100000; int64_t b = a * a;` What is wrong?",
+      "options": ["`int64_t` is too small for the result", "The multiplication is done with 32 bits and overflows before the result is stored", "An `int32_t` cannot be assigned to an `int64_t` without a cast in front of the product"],
+      "answer": 1,
+      "why": "Ten thousand million needs more than 32 bits. Make one side larger first: `(int64_t)a * a`."
+    }
+  ]
+}

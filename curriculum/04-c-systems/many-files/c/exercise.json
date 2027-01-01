@@ -1,0 +1,36 @@
+{
+  "title": "A stock room in two files",
+  "task": "The program has three files. `main.c` reads commands and is finished. `stock.h` says what the stock room can do, and is finished too. You write `stock.c`.\n\nThe stock room has 10 shelves with the numbers 0 to 9, and each has a number of pieces on it, 0 at the beginning. Read the comments in `stock.h`: they say exactly what each function does.\n\nThe shelves themselves are nobody else's business. Keep them in `stock.c` so that no other file can reach them.\n\n`main` understands `put SHELF COUNT`, `take SHELF COUNT` and `total`. For this input\n\n```\nput 3 20\ntake 3 5\ntake 3 16\ntotal\n```\n\nthe output is\n\n```\nshelf 3 has 20\nshelf 3 has 15\nno\n15 pieces\n```",
+  "checks": [
+    { "name": "the example", "stdin": "put 3 20\ntake 3 5\ntake 3 16\ntotal\n", "stdout": "shelf 3 has 20\nshelf 3 has 15\nno\n15 pieces\n" },
+    { "name": "shelves that do not exist", "stdin": "put 10 1\nput -1 1\ntake 10 1\ntotal\n", "stdout": "no\nno\nno\n0 pieces\n" },
+    { "name": "several shelves", "stdin": "put 0 1\nput 9 2\nput 0 5\ntotal\n", "stdout": "shelf 0 has 1\nshelf 9 has 2\nshelf 0 has 6\n8 pieces\n" },
+    { "name": "take everything", "stdin": "put 1 7\ntake 1 7\ntake 1 1\ntotal\n", "stdout": "shelf 1 has 7\nshelf 1 has 0\nno\n0 pieces\n" },
+    { "name": "negative counts are refused", "stdin": "put 2 5\nput 2 -3\ntake 2 -3\ntotal\n", "stdout": "shelf 2 has 5\nno\nno\n5 pieces\n" }
+  ],
+  "hints": [
+    "Begin with one static array in stock.c, outside of every function.",
+    "`stock_put` and `stock_take` both have to know whether the shelf exists. A `static` helper function in `stock.c` can answer that for both.",
+    "Check everything before you change anything. When the answer is -1, the shelf has to be as it was."
+  ],
+  "quiz": [
+    {
+      "question": "The build says: `` undefined reference to `stock_take' ``. What is a likely cause?",
+      "options": ["`stock.h` is included twice", "`stock.c` was not compiled into the program, or the name is spelled differently there", "A semicolon is missing in `main.c`"],
+      "answer": 1,
+      "why": "The compiler accepted the call because it was declared. The linker then found no file that defines it."
+    },
+    {
+      "question": "Two `.c` files include a header that contains `int counter = 0;`. What happens?",
+      "options": ["The linker reports a multiple definition", "Both files share the variable, as intended", "The header guard removes the second one"],
+      "answer": 0,
+      "why": "Each file is compiled alone and gets its own definition. The guard only works within one file. `extern int counter;` belongs in the header."
+    },
+    {
+      "question": "Why should `stock.c` include `stock.h`, although it defines the functions itself?",
+      "options": ["Otherwise the linker does not find `stock.c`", "Functions must be declared in a header before they are defined", "So that the compiler can compare the promises with the definitions"],
+      "answer": 2,
+      "why": "It would build without it. But then nobody would notice when the header and the definition stop fitting together."
+    }
+  ]
+}

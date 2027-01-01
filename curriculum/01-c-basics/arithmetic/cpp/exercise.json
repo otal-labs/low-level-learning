@@ -1,0 +1,36 @@
+{
+  "title": "Tiles in boxes",
+  "task": "A shop packs floor tiles into boxes. Read two whole numbers: how many tiles there are, and how many fit into a box. Print how many boxes are completely full, how many tiles are left over, and how many boxes the tiles would fill as a decimal number with two digits after the point.\n\nFor the input `51 12` the program prints:\n\n```\nFull boxes: 4\nLoose tiles: 3\nIn boxes: 4.25\n```\n\nThe number of tiles is zero or more, and a box holds at least one. Reading and printing are written already. Replace the three zeros.",
+  "checks": [
+    { "name": "the example", "stdin": "51 12\n", "stdout": "Full boxes: 4\nLoose tiles: 3\nIn boxes: 4.25\n" },
+    { "name": "nothing left over", "stdin": "48 16\n", "stdout": "Full boxes: 3\nLoose tiles: 0\nIn boxes: 3.00\n" },
+    { "name": "less than one box", "stdin": "5 20\n", "stdout": "Full boxes: 0\nLoose tiles: 5\nIn boxes: 0.25\n" },
+    { "name": "no tiles", "stdin": "0 12\n", "stdout": "Full boxes: 0\nLoose tiles: 0\nIn boxes: 0.00\n" },
+    { "name": "a very large order", "stdin": "2000000000 3\n", "stdout": "Full boxes: 666666666\nLoose tiles: 2\nIn boxes: 666666666.67\n" }
+  ],
+  "hints": [
+    "Which operator tells you how often one number fits into another? And which one tells you what is left?",
+    "If the last line shows 4.00 instead of 4.25, the division was done with two ints. The type of the variable you store into does not help.",
+    "Turn tiles into a `double` with a cast, and do it before the division."
+  ],
+  "quiz": [
+    {
+      "question": "What is `3 / 4 * 100`?",
+      "options": ["75", "0", "0.75"],
+      "answer": 1,
+      "why": "It goes from left to right. `3 / 4` with two ints is 0, and 0 times 100 is still 0. Write `3 * 100 / 4` and you get 75."
+    },
+    {
+      "question": "`double share = 9 / 2;` What is in `share`?",
+      "options": ["4.5", "5.0", "4.0"],
+      "answer": 2,
+      "why": "The division is done first, between two ints, and gives 4. Only then does the 4 become a `double`."
+    },
+    {
+      "question": "An `int` holds 2147483647 and the program adds 1. What does the language promise?",
+      "options": ["Nothing, it is an error in the program, and the sanitizer stops it", "The result is 0", "The `int` grows, so that the number fits"],
+      "answer": 0,
+      "why": "The box always has 4 bytes. Going past the end is undefined: without the sanitizer you may see a negative number or something else."
+    }
+  ]
+}

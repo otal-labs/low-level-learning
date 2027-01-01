@@ -1,0 +1,37 @@
+{
+  "title": "Who made a mistake?",
+  "task": "Nine people have written the same function. It turns text like `14:05` into minutes since midnight, and this is its description:\n\n> Returns nothing if the text is anything else than two digits, a colon and two digits, or if there is no such time on a clock.\n\nThe clock goes from `00:00` to `23:59`. Some of the nine versions make a mistake, and each of these makes a different one. Write `is_right`, which **tests** a version and says whether it is right. Call the function with texts for which you know the answer. `ParseTime` is the type of such a function: it holds its address, and you call `parse_time(\"14:05\")` as usual. The result can be compared with a number, or with `std::nullopt`.\n\n`main` reads the names of versions and prints what your tests say about each. The versions are in `candidates.cpp`. Do not read them before you are done. Write your cases from the description, as you would for code that does not exist yet.\n\nThe names are `amber`, `birch`, `cedar`, `dune`, `ember`, `fjord`, `grove`, `haze` and `iris`. One that is right has to be called right: if your tests expect something wrong, you will see it there.\n\nFor this input\n\n```\namber birch\n```\n\nthe output is\n\n```\namber: right\nbirch: wrong\n```",
+  "checks": [
+    { "name": "the example", "stdin": "amber birch\n", "stdout": "amber: right\nbirch: wrong\n" },
+    { "name": "a right one, written in another way", "stdin": "dune\n", "stdout": "dune: right\n" },
+    { "name": "mistakes at the edges of the clock", "stdin": "cedar fjord\n", "stdout": "cedar: wrong\nfjord: wrong\n" },
+    { "name": "mistakes in what the text may look like", "stdin": "ember grove\n", "stdout": "ember: wrong\ngrove: wrong\n" },
+    { "name": "mistakes in the answer", "stdin": "haze iris\n", "stdout": "haze: wrong\niris: wrong\n" }
+  ],
+  "hints": [
+    "Where does the behaviour change? Between which two times is the line for the hours, and between which two for the minutes? Test on both sides.",
+    "Take the description apart: *two digits*, *a colon*, *two digits*, *nothing else*. For each of these, think of a text that breaks only this one.",
+    "The very first and the very last minute of the day are good cases. What should come out for `00:00`? It is a real time, not a missing one.",
+    "A small struct with a text and a `std::optional<int>`, an array of these, and one loop: that is easy to extend. If one version still slips through, ask what your minutes all have in common."
+  ],
+  "quiz": [
+    {
+      "question": "A function gives 10 percent off from 100 euros upwards. Which pair of tests is the most useful?",
+      "options": ["99.99 euros and 100 euros", "50 euros and 150 euros", "100 euros and 1000 euros"],
+      "answer": 0,
+      "why": "The behaviour changes between these two. A `>` instead of a `>=` is found there and nowhere else."
+    },
+    {
+      "question": "You change a `<` into a `<=` on purpose, and all tests still pass. What does that mean?",
+      "options": ["The code is robust", "The tests run too fast", "No test looks at this edge, so a real mistake there would go unnoticed"],
+      "answer": 2,
+      "why": "A test that cannot fail proves nothing. Breaking the code is the way to find out whether your tests see anything."
+    },
+    {
+      "question": "To test one calculation, you have to create a file, set the date and read the output. What is the best next step?",
+      "options": ["Write a script that prepares all of that", "Separate the calculation from the file, the clock and the printing", "Leave it out, since it is too hard to test"],
+      "answer": 1,
+      "why": "The effort shows that several decisions are stuck together. A function that gets values and returns a value needs no preparation."
+    }
+  ]
+}

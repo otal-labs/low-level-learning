@@ -1,0 +1,37 @@
+{
+  "title": "The meeting room",
+  "task": "Write the class `Room`, which keeps the bookings of a meeting room for one day. `main.cpp` is finished, and so is the public part of `room.hpp`. Its comments are the task: they say what each function promises. You write the private part and `room.cpp`, and how you store the bookings is your decision.\n\n`main` understands three commands. Times are minutes since midnight.\n\n- `book FROM TO NAME` prints `ok` or `not possible`\n- `who TIME` prints the name, or `nobody`\n- `free TIME` prints the first moment from then on at which the room is free\n\nFor this input\n\n```\nbook 540 600 alice\nbook 600 660 bob\nbook 570 610 carol\nwho 599\nwho 600\nfree 550\n```\n\nthe output is\n\n```\nok\nok\nnot possible\nalice\nbob\n660\n```",
+  "checks": [
+    { "name": "the example", "stdin": "book 540 600 alice\nbook 600 660 bob\nbook 570 610 carol\nwho 599\nwho 600\nfree 550\n", "stdout": "ok\nok\nnot possible\nalice\nbob\n660\n" },
+    { "name": "overlaps of every kind", "stdin": "book 100 200 a\nbook 50 101 b\nbook 199 300 c\nbook 120 130 d\nbook 50 300 e\nbook 100 200 f\nbook 50 100 g\nbook 200 201 h\n", "stdout": "ok\nnot possible\nnot possible\nnot possible\nnot possible\nnot possible\nok\nok\n" },
+    { "name": "times that make no sense", "stdin": "book 10 10 a\nbook 20 10 a\nbook -5 10 a\nbook 1400 1441 a\nwho 5\n", "stdout": "not possible\nnot possible\nnot possible\nnot possible\nnobody\n" },
+    { "name": "booked out of order, and until midnight", "stdin": "book 1300 1440 night\nbook 1200 1300 late\nfree 1250\nfree 100\n", "stdout": "ok\nok\n1440\n100\n" },
+    { "name": "many bookings", "stdin": "book 0 10 a\nbook 10 20 b\nbook 20 30 c\nbook 30 40 d\nbook 40 50 e\nbook 50 60 f\nbook 60 70 g\nbook 70 80 h\nbook 80 90 i\nbook 90 100 j\nwho 95\nfree 0\n", "stdout": "ok\nok\nok\nok\nok\nok\nok\nok\nok\nok\nj\n100\n" }
+  ],
+  "hints": [
+    "Write down first what one booking is: two times and a name. A private `struct` and a `std::vector` of them are good enough.",
+    "Two bookings overlap when each begins before the other ends. That is one line with `&&`, and it covers all cases.",
+    "A private function that returns a pointer to the booking at a certain time, or `nullptr`, helps both `who` and `free_from`.",
+    "For `free_from`: if there is a booking at that time, go on to its end and look again. Another one may begin right there."
+  ],
+  "quiz": [
+    {
+      "question": "Every caller of a class calls `prepare()`, `add(x)` and `finish()`, always in this order. What would you change?",
+      "options": ["Offer one function `add(x)` that does all of it", "Add a comment that explains the order", "Make `prepare` and `finish` return an error if the order is wrong"],
+      "answer": 0,
+      "why": "If everybody has to do the same steps in the same order, the steps are the class's own business. Then nobody can forget one."
+    },
+    {
+      "question": "A class has a private vector and a function `const std::vector<Song>& songs() const`. What can you no longer change easily?",
+      "options": ["The members of `Song`", "The way the songs are stored", "The names of the private members"],
+      "answer": 1,
+      "why": "Callers now depend on getting a vector. A `std::span`, or functions that answer their questions, leave you more freedom."
+    },
+    {
+      "question": "A function is called `load_and_sort_and_print`. What does the name tell you?",
+      "options": ["It is well documented", "It should be `static`", "It does three things, and each of them can change for a different reason"],
+      "answer": 2,
+      "why": "Load, sort and print can be used and tested one by one, and the caller can join them."
+    }
+  ]
+}

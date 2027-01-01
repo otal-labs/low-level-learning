@@ -1,0 +1,38 @@
+{
+  "title": "Marbles between boxes",
+  "task": "There are five boxes, 0 to 4, with 1000 marbles each. Every line of the input is a move: from which box, to which box, and how many marbles. Four threads share the moves among themselves, and each move is made 500 times. A box may go below zero.\n\nEverything is finished except for `Game::make`. It changes two boxes that other threads change as well. Each box has its own mutex. Protect the two boxes so that\n\n- no marble gets lost,\n- moves between other boxes can go on at the same time, so do not use one mutex for everything,\n- the threads can never wait for each other in a circle, although one moves from 1 to 2 while another one moves from 2 to 1.\n\nA move from a box into the same box changes nothing.\n\nFor this input\n\n```\n0 1 2\n1 0 1\n2 3 1\n```\n\nthe output is\n\n```\nbox 0: 500\nbox 1: 1500\nbox 2: 500\nbox 3: 1500\nbox 4: 1000\ntotal: 5000\n```",
+  "sanitizer": "thread",
+  "checks": [
+    { "name": "the example", "stdin": "0 1 2\n1 0 1\n2 3 1\n", "stdout": "box 0: 500\nbox 1: 1500\nbox 2: 500\nbox 3: 1500\nbox 4: 1000\ntotal: 5000\n" },
+    { "name": "back and forth between the same two", "stdin": "1 2 1\n2 1 1\n1 2 1\n2 1 1\n", "stdout": "box 0: 1000\nbox 1: 1000\nbox 2: 1000\nbox 3: 1000\nbox 4: 1000\ntotal: 5000\n" },
+    { "name": "into the same box", "stdin": "3 3 7\n4 4 1\n", "stdout": "box 0: 1000\nbox 1: 1000\nbox 2: 1000\nbox 3: 1000\nbox 4: 1000\ntotal: 5000\n" },
+    { "name": "a circle of five", "stdin": "0 1 1\n1 2 1\n2 3 1\n3 4 1\n4 0 1\n1 0 2\n0 4 2\n", "stdout": "box 0: 1000\nbox 1: 0\nbox 2: 1000\nbox 3: 1000\nbox 4: 2000\ntotal: 5000\n" },
+    { "name": "no moves", "stdout": "box 0: 1000\nbox 1: 1000\nbox 2: 1000\nbox 3: 1000\nbox 4: 1000\ntotal: 5000\n" }
+  ],
+  "hints": [
+    "Both boxes have to be locked while you change them. Would one `lock_guard` after the other be right?",
+    "A move from 1 to 2 and one from 2 to 1 would then take the locks in opposite order. Which type takes two mutexes in one step?",
+    "`std::scoped_lock lock(from.mutex, to.mutex);` Remember the name, or it unlocks at the semicolon.",
+    "The same mutex twice waits for ever. Deal with `move.from == move.to` before you lock anything."
+  ],
+  "quiz": [
+    {
+      "question": "A class has `bool empty()` and `int pop()`, and both lock its mutex. Two threads run `if (!q.empty()) { use(q.pop()); }`. Is that right?",
+      "options": ["Yes, every function locks", "No, the other thread can take the last element between the two calls", "Yes, if the mutex is `mutable`"],
+      "answer": 1,
+      "why": "The answer of `empty` is out of date at once. The class needs one function that takes an element if there is one, and says whether it did."
+    },
+    {
+      "question": "Why a `std::lock_guard` and not `mutex_.lock()` and `mutex_.unlock()`?",
+      "options": ["It is faster", "It prevents deadlocks between two mutexes", "It unlocks on every way out of the block, also at a `return` or an exception"],
+      "answer": 2,
+      "why": "The destructor does it. By hand, one forgotten way out leaves the mutex locked for ever."
+    },
+    {
+      "question": "A function only reads a shared counter. Does it need the lock?",
+      "options": ["Yes, as long as another thread may write it", "No, reading does no harm", "Only if it is not `const`"],
+      "answer": 0,
+      "why": "Reading while somebody else writes is a data race. The lock puts the two in an order."
+    }
+  ]
+}

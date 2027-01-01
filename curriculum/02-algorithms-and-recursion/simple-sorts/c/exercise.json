@@ -1,0 +1,37 @@
+{
+  "title": "The high jump table",
+  "task": "Read the results of a high jump: a name of one word with at most 19 letters, and the height in centimetres. There are at most 50 lines. Print the ranking, the highest first, with the place in front.\n\nWhoever jumped the same height shares the place, and is listed in the order of the input. The next one gets the place that is left: after two second places comes the fourth.\n\nFor the input\n\n```\nNora 165\nInes 172\nAmy 165\nZoe 180\nKai 150\n```\n\nthe program prints:\n\n```\n1. Zoe 180\n2. Ines 172\n3. Nora 165\n3. Amy 165\n5. Kai 150\n```\n\nWrite the sort yourself, as an insertion sort. The line with `(void)` only keeps the compiler quiet about something that is not used yet. Delete it.",
+  "checks": [
+    { "name": "the example", "stdin": "Nora 165\nInes 172\nAmy 165\nZoe 180\nKai 150\n", "stdout": "1. Zoe 180\n2. Ines 172\n3. Nora 165\n3. Amy 165\n5. Kai 150\n" },
+    { "name": "all the same height", "stdin": "Zed 140\nAbe 140\nMo 140\n", "stdout": "1. Zed 140\n1. Abe 140\n1. Mo 140\n" },
+    { "name": "the worst first", "stdin": "A 1\nB 2\nC 3\nD 4\n", "stdout": "1. D 4\n2. C 3\n3. B 2\n4. A 1\n" },
+    { "name": "equal ones that stand apart", "stdin": "Ann 150\nBob 160\nCat 150\nDan 170\nEve 160\nFay 150\n", "stdout": "1. Dan 170\n2. Bob 160\n2. Eve 160\n4. Ann 150\n4. Cat 150\n4. Fay 150\n" },
+    { "name": "one jumper", "stdin": "Solo 199\n", "stdout": "1. Solo 199\n" },
+    { "name": "nobody jumped", "stdin": "", "stdout": "" }
+  ],
+  "hints": [
+    "Take the insertion sort of the lesson and change two things: the card is now a whole struct, and the largest should come first.",
+    "Two who jumped the same must not pass each other. Look at the comparison in the while loop. What should it say when the heights are equal?",
+    "For the places, go through the sorted list. The place only changes when the height is lower than that of the one before. What is the new place then, in terms of the index?"
+  ],
+  "quiz": [
+    {
+      "question": "A list of 5000 entries is sorted, and one new entry is put at the end. Which way brings it in order with the least work?",
+      "options": ["Selection sort", "Insertion sort", "Both need the same"],
+      "answer": 1,
+      "why": "Insertion sort looks at each sorted entry once and then slides the new one into place. Selection sort searches the whole rest 5000 times, whatever the order."
+    },
+    {
+      "question": "A selection sort needs 1 second for 20,000 values. How long does it need for 60,000?",
+      "options": ["About 3 seconds", "About 6 seconds", "About 9 seconds"],
+      "answer": 2,
+      "why": "The work grows with the square: three times the data is nine times the comparisons."
+    },
+    {
+      "question": "What does it mean that a sort is stable?",
+      "options": ["Equal values stay in the order they had before", "It never crashes", "It always takes the same number of steps"],
+      "answer": 0,
+      "why": "It matters when you sort records by one member. A list sorted by name, then sorted stably by city, is in order of names within each city."
+    }
+  ]
+}

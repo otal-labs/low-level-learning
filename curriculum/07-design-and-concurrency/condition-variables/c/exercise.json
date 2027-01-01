@@ -1,0 +1,37 @@
+{
+  "title": "A queue that can be closed",
+  "task": "`main` reads words of at most 31 characters and puts them into a queue. Three workers take them out and count words and letters. Everything is finished except for the three functions of the queue:\n\n- `queue_push` puts a word in. While the queue is full, it waits. It also keeps `most` up to date, the largest `count` there ever was.\n- `queue_pop` takes the oldest word out. While the queue is empty, it waits. When the queue is empty **and** closed, it returns `false`.\n- `queue_close` says that no more words will come. Words that are still inside are worked on. No worker may be left sleeping.\n\nNo thread may run in circles while it waits.\n\nFor this input\n\n```\nthe quick order of things\n```\n\nthe output is\n\n```\n5 words, 21 letters\nnever too full\n```",
+  "sanitizer": "thread",
+  "checks": [
+    { "name": "the example", "stdin": "the quick order of things\n", "stdout": "5 words, 21 letters\nnever too full\n" },
+    { "name": "no words, and the workers still go home", "stdout": "0 words, 0 letters\nnever too full\n" },
+    { "name": "fewer words than workers", "stdin": "one\n", "stdout": "1 words, 3 letters\nnever too full\n" },
+    { "name": "many more words than places", "stdin": "a bb ccc dddd eeeee ffffff ggggggg hhhhhhhh a bb ccc dddd eeeee ffffff ggggggg hhhhhhhh a bb ccc dddd eeeee ffffff ggggggg hhhhhhhh a bb ccc dddd eeeee ffffff ggggggg hhhhhhhh a bb ccc dddd eeeee ffffff ggggggg hhhhhhhh\n", "stdout": "40 words, 180 letters\nnever too full\n" }
+  ],
+  "hints": [
+    "Begin with `push` and `pop` from the lesson. The place for a new word is `(first + count) % SIZE`.",
+    "If your program does not end, a worker is asleep in `queue_pop`. Which second condition has to let it out of its loop?",
+    "After the loop in `queue_pop` there are two cases: there is a word, or the queue is empty and closed. Look at `count` to find out which.",
+    "`queue_close` concerns all workers. `signal` wakes only one of them."
+  ],
+  "quiz": [
+    {
+      "question": "Why is `pthread_cond_wait` called in a `while` and not in an `if`?",
+      "options": ["When it returns, the condition can be false again, or was never true", "It only waits for a short time and has to be repeated", "The compiler demands it"],
+      "answer": 0,
+      "why": "Another thread may have been faster, and a thread may be woken without a reason. So look again after every wakeup."
+    },
+    {
+      "question": "A thread signals, and at this moment nobody is waiting. What happens to the signal?",
+      "options": ["It is kept for the next one who waits", "It is lost", "The thread that signals waits until somebody comes"],
+      "answer": 1,
+      "why": "That is why the condition itself is a variable. Whoever comes later sees `ready` and does not go to sleep at all."
+    },
+    {
+      "question": "What happens to the mutex while a thread sleeps in `pthread_cond_wait`?",
+      "options": ["The thread keeps it", "It is destroyed", "It is free, so that others can change the condition"],
+      "answer": 2,
+      "why": "Giving it back and falling asleep is one step. Before `wait` returns, the thread has it again."
+    }
+  ]
+}

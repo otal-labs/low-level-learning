@@ -1,0 +1,36 @@
+{
+  "title": "Count the misses",
+  "task": "Write a small model of a cache and count how often the processor has to wait.\n\nMemory consists of lines of 64 bytes: the addresses 0 to 63 are line 0, 64 to 127 are line 1, and so on. The cache has 8 places, numbered from 0, and each holds one line. Every line has only one place where it may go: the number of the line modulo 8. If another line is there, it is replaced.\n\nReading an address is a **hit** if its line is in its place, and otherwise a **miss**, after which the line is there. At the start the cache is empty.\n\nEach line of the input is one command:\n\n- `read ADDRESS` reads one address and prints `hit` or `miss`.\n- `walk START COUNT STEP` reads COUNT addresses: START, START + STEP, START + 2 STEP and so on. Print `COUNT reads, N misses`.\n- `flush` empties the cache and prints nothing.\n\nThe cache keeps its lines from one command to the next. For the input\n\n```\nread 100\nread 64\nwalk 0 16 4\nwalk 0 8 64\nwalk 0 8 512\nread 0\nflush\nread 3584\n```\n\nthe output is\n\n```\nmiss\nhit\n16 reads, 1 misses\n8 reads, 6 misses\n8 reads, 7 misses\nmiss\nmiss\n```\n\nEvery address is between 0 and 1000000000, and COUNT is at most 100000. When it works, try `walk 0 256 4` and then 16 walks in steps of 64 after a `flush`: those are the rows and the columns of a field with 16 times 16 ints.",
+  "checks": [
+    { "name": "the example", "stdin": "read 100\nread 64\nwalk 0 16 4\nwalk 0 8 64\nwalk 0 8 512\nread 0\nflush\nread 3584\n", "stdout": "miss\nhit\n16 reads, 1 misses\n8 reads, 6 misses\n8 reads, 7 misses\nmiss\nmiss\n" },
+    { "name": "rows, then columns", "stdin": "walk 0 256 4\nflush\nwalk 0 16 64\nwalk 4 16 64\nwalk 8 16 64\nwalk 12 16 64\n", "stdout": "256 reads, 16 misses\n16 reads, 16 misses\n16 reads, 16 misses\n16 reads, 16 misses\n16 reads, 16 misses\n" },
+    { "name": "a small field fits completely", "stdin": "walk 0 128 4\nwalk 0 128 4\nwalk 508 2 4\n", "stdout": "128 reads, 8 misses\n128 reads, 0 misses\n2 reads, 1 misses\n" },
+    { "name": "large addresses, and nothing to read", "stdin": "read 1000000000\nread 999999999\nwalk 5 0 64\nwalk 999999936 1 1\n", "stdout": "miss\nmiss\n0 reads, 0 misses\n1 reads, 0 misses\n" },
+    { "name": "both ends of a line", "stdin": "read 0\nread 63\nread 64\nread 512\nread 0\n", "stdout": "miss\nhit\nmiss\nmiss\nmiss\n" }
+  ],
+  "hints": [
+    "The whole state of the cache is eight numbers: which line is in each place. A line that cannot exist, -1, means empty.",
+    "Write one function that reads an address, changes the cache and says whether it was a miss. All commands can use it.",
+    "line = address / 64, place = line % 8. It is a hit exactly if the number in that place is the line."
+  ],
+  "quiz": [
+    {
+      "question": "A struct has 64 bytes, and a loop reads one int of each of a million structs. What does the processor fetch from memory?",
+      "options": ["A million ints", "A million whole lines, of which it uses 4 bytes each", "One line, because the ints have the same type"],
+      "answer": 1,
+      "why": "Memory arrives in lines of 64 bytes. An array with only the ints would need a sixteenth of them."
+    },
+    {
+      "question": "Two loops add up the same numbers of a large field, one by rows and one by columns. Why is one much faster?",
+      "options": ["It does fewer additions", "The compiler can leave out half of the reads", "It uses all of a line that it fetched before it goes to the next"],
+      "answer": 2,
+      "why": "The number of steps is the same. The difference is how often a step has to wait for memory."
+    },
+    {
+      "question": "Two threads each count in a variable of their own. The variables are neighbours in a struct, and it is slow. What helps?",
+      "options": ["Put the two variables on different cache lines", "Use int instead of long", "Let both threads write to one variable"],
+      "answer": 0,
+      "why": "A line can be written by only one core at a time. It travels back and forth, although the threads share nothing."
+    }
+  ]
+}

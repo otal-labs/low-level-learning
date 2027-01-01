@@ -1,0 +1,19 @@
+{
+  "title": "C basics",
+  "summary": "From a first program to functions, arrays, text and structs.",
+  "lessons": [
+    "first-program",
+    "variables",
+    "reading-input",
+    "arithmetic",
+    "decisions",
+    "loops",
+    "functions",
+    "arrays",
+    "text",
+    "structs",
+    "finding-bugs",
+    "grade-book"
+  ],
+  "highlighted": false
+}

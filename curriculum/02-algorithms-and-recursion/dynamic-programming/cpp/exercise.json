@@ -1,0 +1,38 @@
+{
+  "title": "Rails for a model railway",
+  "task": "A model railway needs a straight track of an exact length. The shop sells rails in a few lengths, as many of each as you like, and nothing may be cut. What is the smallest number of rails?\n\nThe first number of the input is the length of the track, from 0 to 10000. After it come the lengths of the rails, at least 1 each, the longest first, and at most 20 different ones. Print the smallest number of pieces, or `impossible` if no combination fits exactly.\n\nFor the input `30 25 15 1` the program prints:\n\n```\n2 pieces\n```\n\nTwo rails of 15 do it. Whoever begins with the longest rail needs six. A track of length 0 needs `0 pieces`.\n\nThe starter contains the greedy way. Run it with the example first and see what it answers. Then replace it.",
+  "checks": [
+    { "name": "the example", "stdin": "30 25 15 1\n", "stdout": "2 pieces\n" },
+    { "name": "the longest rail does not fit at all", "stdin": "12 9 6 5\n", "stdout": "2 pieces\n" },
+    { "name": "impossible", "stdin": "7 6 4\n", "stdout": "impossible\n" },
+    { "name": "a track of nothing", "stdin": "0 5 3\n", "stdout": "0 pieces\n" },
+    { "name": "the longest track", "stdin": "10000 101 100 3\n", "stdout": "100 pieces\n" },
+    { "name": "one kind only", "stdin": "21 7\n", "stdout": "3 pieces\n" }
+  ],
+  "hints": [
+    "Finish this sentence before you write code: `best[n]` is ... It talks about a track of length n, and not about a certain rail.",
+    "Suppose the last rail is 15 long and the track is 30. How long is the track without it, and where do you find the best answer for that?",
+    "The table begins with `best[0] = 0`. For every other length start with a number that is too large to be an answer, and let each rail that fits try to improve it.",
+    "The table has a box for 0 and one for the full length. So how many boxes is that?"
+  ],
+  "quiz": [
+    {
+      "question": "Why is the simple recursion for `ways(n)` so slow?",
+      "options": ["It calculates the same smaller answers again and again", "Function calls are always slow", "The numbers get too large"],
+      "answer": 0,
+      "why": "There are only n different questions, and it asks them millions of times. Writing each answer down once is enough."
+    },
+    {
+      "question": "Coins of 1, 5 and 8 pay the amount 10. What do the greedy way and the best way need?",
+      "options": ["Both need 2 coins", "Greedy 2, best 3", "Greedy 3, best 2"],
+      "answer": 2,
+      "why": "Greedy takes 8, 1 and 1. The best is 5 and 5. What looks best at the first step can spoil the rest."
+    },
+    {
+      "question": "In a table for the fewest coins, some amounts cannot be paid. Which mark is a good one for them?",
+      "options": ["0", "A number larger than any possible answer", "-1, and no special check anywhere"],
+      "answer": 1,
+      "why": "The search looks for the smallest. A 0 or a -1 would win against every real answer. A very large number always loses, which is what you want."
+    }
+  ]
+}

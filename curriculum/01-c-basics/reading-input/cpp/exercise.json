@@ -1,0 +1,36 @@
+{
+  "title": "Turn a date around",
+  "task": "Files sort best when the date in their name begins with the year. Write a program that reads a date as three whole numbers, first the day, then the month, then the year, and prints it the other way round with `-` between the numbers.\n\nFor the input `31 12 2026` it prints:\n\n```\n2026-12-31\n```\n\nPrint the numbers as they are, without extra zeros: `5 1 2027` becomes `2027-1-5`. You do not have to check whether the day exists.\n\nIf the three numbers cannot be read, print `Not a date` and nothing else. End the program with `return 0;` in both cases, because the checks want a program that ends well.\n\nPrint no prompt. The checks compare everything your program prints.",
+  "checks": [
+    { "name": "the example", "stdin": "31 12 2026\n", "stdout": "2026-12-31\n" },
+    { "name": "no extra zeros", "stdin": "5 1 2027\n", "stdout": "2027-1-5\n" },
+    { "name": "numbers on lines of their own", "stdin": "14\n7\n1998\n", "stdout": "1998-7-14\n" },
+    { "name": "a word instead of a number", "stdin": "14 July 1998\n", "stdout": "Not a date\n" },
+    { "name": "the year is missing", "stdin": "14 7\n", "stdout": "Not a date\n" }
+  ],
+  "hints": [
+    "One line with `std::cin` can fill three variables, one after the other.",
+    "Put the whole reading into an if with ! in front, as in the lesson. Mind the two pairs of parentheses.",
+    "Inside the braces of the if, print the message and return. Then the code below only runs when the reading worked."
+  ],
+  "quiz": [
+    {
+      "question": "`a` and `b` are ints. `std::cin >> a >> b;` gets the input `8 x`. What is true afterwards?",
+      "options": ["Both are 0, because the line as a whole failed", "`a` is 8, `b` is 0, and `std::cin` is in a failed state", "The program stops with an error"],
+      "answer": 1,
+      "why": "The values are read from left to right. The `8` was fine, the `x` was not. The program goes on, and only finds out if it asks `std::cin`."
+    },
+    {
+      "question": "After a failed read the program runs `std::cin >> c;` and the person types 5. What happens?",
+      "options": ["Nothing is read, because `std::cin` is still in its failed state", "`c` becomes 5", "`c` becomes 5, but only if it is an `int`"],
+      "answer": 0,
+      "why": "A failure stays until somebody clears it. That is why a program that ignores the first failure seems to skip all its other questions."
+    },
+    {
+      "question": "A program reads one `int`, and somebody types `6.5`. What happens?",
+      "options": ["The variable becomes 7", "The read fails", "The variable becomes 6, and .5 is still waiting"],
+      "answer": 2,
+      "why": "`>>` reads as long as it finds digits and stops at the point. That counts as a success. What it did not use stays for the next read."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+#include <pthread.h>
+#include <stdatomic.h>
+#include <stdio.h>
+
+enum { THREADS = 4 };
+
+// What all threads work on.
+typedef struct {
+    atomic_int next;    // the next number that nobody has looked at yet
+    int last;           // only read while the threads run
+    atomic_int primes;
+    atomic_int most;    // the most divisors that any number had so far
+} search;
+
+// How many numbers from 1 to n divide n without a rest.
+int divisors(int n) {
+    int count = 0;
+    for (int d = 1; d <= n; d++) {
+        if (n % d == 0) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// Makes s->most as large as found, if it is smaller. Several threads do this at the same time.
+void raise_most(search *s, int found) {
+    // TODO: two threads can come between these two lines
+    if (found > s->most) {
+        s->most = found;
+    }
+}
+
+void *look(void *arg) {
+    search *s = arg;
+    // TODO: take numbers until there are none left. This looks at a single one.
+    int n = s->next;
+    int found = divisors(n);
+    if (found == 2) {
+        s->primes++;
+    }
+    raise_most(s, found);
+    return NULL;
+}
+
+int main(void) {
+    int first = 0;
+    int last = 0;
+    if (scanf("%d %d", &first, &last) != 2 || first < 1) {
+        return 1;
+    }
+    search s = {.last = last};
+    atomic_init(&s.next, first);
+
+    pthread_t threads[THREADS];
+    int started = 0;
+    while (started < THREADS && pthread_create(&threads[started], NULL, look, &s) == 0) {
+        started++;
+    }
+    for (int i = 0; i < started; i++) {
+        pthread_join(threads[i], NULL);
+    }
+    if (started == 0) {
+        return 1;
+    }
+    printf("primes: %d\n", s.primes);
+    printf("most divisors: %d\n", s.most);
+    return 0;
+}

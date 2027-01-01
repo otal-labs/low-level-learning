@@ -1,0 +1,36 @@
+{
+  "title": "A chart from a water meter",
+  "task": "Somebody wrote down how many litres of rain water they used each day. Read whole numbers until there are no more. For each one print the number, a space, and as many `#` as the number says. At the end print the total and the highest value.\n\nA negative number is a slip of the pen. Skip it: no bar, and it does not count for the total.\n\nFor the input `3 1 -4 5` the program prints:\n\n```\n3 ###\n1 #\n5 #####\nTotal: 9\nHighest: 5\n```\n\nA zero gets a line without any `#`. If there are no numbers at all, the total and the highest value are both 0.",
+  "checks": [
+    { "name": "the example", "stdin": "3 1 -4 5\n", "stdout": "3 ###\n1 #\n5 #####\nTotal: 9\nHighest: 5\n" },
+    { "name": "the highest comes first", "stdin": "12\n2\n7\n", "stdout": "12 ############\n2 ##\n7 #######\nTotal: 21\nHighest: 12\n" },
+    { "name": "a day without water", "stdin": "0 2 0\n", "stdout": "0\n2 ##\n0\nTotal: 2\nHighest: 2\n" },
+    { "name": "only mistakes", "stdin": "-1 -9\n", "stdout": "Total: 0\nHighest: 0\n" },
+    { "name": "no numbers", "stdin": "", "stdout": "Total: 0\nHighest: 0\n" }
+  ],
+  "hints": [
+    "Make the bar work first and forget the last two lines for now. One loop goes through the numbers, and a second one inside it prints one `#` per round.",
+    "Three things are printed per number: the number with a space, the bar, and the end of the line. Only the bar belongs in the inner loop.",
+    "For the highest value, keep the best one so far in a variable that lives before the loop. When does a new number replace it?"
+  ],
+  "quiz": [
+    {
+      "question": "How often does the loop `for (int i = 2; i < 10; i += 3)` run?",
+      "options": ["Four times", "Three times", "Eight times"],
+      "answer": 1,
+      "why": "`i` is 2, 5 and 8. The next would be 11, and `11 < 10` is false. Writing down the values is quicker than thinking about a formula."
+    },
+    {
+      "question": "A loop reads numbers and adds them to a variable `sum`. The line `int sum = 0;` stands inside the braces. What is wrong?",
+      "options": ["Every round starts with a new sum at 0", "Nothing, it only looks untidy", "The first number is not counted"],
+      "answer": 0,
+      "why": "A variable declared inside the braces is made anew in every round and is gone after the loop. The total has to live outside."
+    },
+    {
+      "question": "An inner loop with 5 rounds stands in an outer loop with 6 rounds. How often do the lines inside the inner loop run?",
+      "options": ["11 times", "6 times", "30 times"],
+      "answer": 2,
+      "why": "The inner loop does all its 5 rounds again in each of the 6 outer rounds. 5 times 6 is 30."
+    }
+  ]
+}

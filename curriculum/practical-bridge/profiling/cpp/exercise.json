@@ -1,0 +1,37 @@
+{
+  "title": "Read a profile",
+  "task": "Flame graphs are drawn from a simple text: one line for each different call stack, from the outermost function to the innermost, and how often the profiler saw it.\n\n```\nmain;load;parse 30\nmain;load 5\nmain;draw;parse 10\nmain;walk;walk;walk 15\n```\n\nRead such lines and calculate self and total for every function.\n\n- **self** counts the samples in which the function is the last one of the stack.\n- **total** counts the samples in which it is anywhere in the stack. A function that calls itself, like `walk`, is still counted once per line.\n\nPrint a line for each function, in the order in which the names first appear in the input: the name, self and total. Then print the function with the largest self and its share of all samples in percent, rounded down. If two have the same self, take the one that appeared first. For the input above:\n\n```\nmain 0 60\nload 5 35\nparse 40 40\ndraw 0 10\nwalk 15 15\nhottest: parse 66%\n```\n\nIf the input is empty, print `no samples`. A name has no spaces, and there are fewer than 1000000 samples in all.",
+  "checks": [
+    { "name": "the example", "stdin": "main;load;parse 30\nmain;load 5\nmain;draw;parse 10\nmain;walk;walk;walk 15\n", "stdout": "main 0 60\nload 5 35\nparse 40 40\ndraw 0 10\nwalk 15 15\nhottest: parse 66%\n" },
+    { "name": "one function does everything", "stdin": "main 7\n", "stdout": "main 7 7\nhottest: main 100%\n" },
+    { "name": "recursion through another function", "stdin": "main;visit;open;visit;open 40\nmain;visit 2\n", "stdout": "main 0 42\nvisit 2 42\nopen 40 40\nhottest: open 95%\n" },
+    { "name": "two equally hot", "stdin": "run;b 5\nrun;a 5\nrun;c 1\n", "stdout": "run 0 11\nb 5 5\na 5 5\nc 1 1\nhottest: b 45%\n" },
+    { "name": "no input", "stdout": "no samples\n" }
+  ],
+  "hints": [
+    "std::cin >> stack >> samples reads a line, since the stack has no spaces. Then cut it at each ; with find and substr, and handle one name after the other.",
+    "Keep a vector of structs with a name, self and total. A function that finds a name, or adds it, returns its index.",
+    "For \"once per line\", first collect the indexes of this line in a small vector. Add to the total only if an index is not in it yet.",
+    "The last index of the line gets the self. The sum of all samples is a variable of its own, not the total of main."
+  ],
+  "quiz": [
+    {
+      "question": "You make a function that takes 4% of the time ten times faster. What will the user notice?",
+      "options": ["Nothing, the program is at most 4% faster", "The program is about ten times faster", "The program is about 40% faster"],
+      "answer": 0,
+      "why": "Only the 4% can shrink. That is why you look at the widest box first."
+    },
+    {
+      "question": "A loop of a billion steps takes 0 seconds with -O2. What is the likely reason?",
+      "options": ["The processor does several steps at once", "The clock is not precise enough", "The result was never used, so the compiler removed the loop"],
+      "answer": 2,
+      "why": "A compiler may leave out work without a visible effect. Print the result before you believe the time."
+    },
+    {
+      "question": "A function has 2% self and 90% total. What does that tell you?",
+      "options": ["It is slow, and you should rewrite its loop", "Something that it calls takes the time", "The profiler made a mistake"],
+      "answer": 1,
+      "why": "Its own lines cost almost nothing. Follow the wide box upwards to the functions it calls."
+    }
+  ]
+}

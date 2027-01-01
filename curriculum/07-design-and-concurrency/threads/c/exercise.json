@@ -1,0 +1,39 @@
+{
+  "title": "Four threads look at the wind",
+  "task": "A weather station has measured the speed of the wind. The first line of the input has the number of values and a limit. Then come the values, which can also be negative when the instrument is broken.\n\nPrint how many values are above the limit, and the highest value. If there are no values, print `nothing measured` instead of the highest.\n\nDivide the values among **four threads**. Each looks at its own part and writes its result into its own struct. After all have ended, `main` puts the four results together. There can be fewer values than threads, and the number of values need not be divisible by four. No value may be left out or counted twice.\n\nFor this input\n\n```\n6 50\n12 60 48 75 51 50\n```\n\nthe output is\n\n```\nover 50: 3\nhighest: 75\n```",
+  "sanitizer": "thread",
+  "checks": [
+    { "name": "the example", "stdin": "6 50\n12 60 48 75 51 50\n", "stdout": "over 50: 3\nhighest: 75\n" },
+    { "name": "fewer values than threads", "stdin": "2 10\n11 3\n", "stdout": "over 10: 1\nhighest: 11\n" },
+    { "name": "nothing measured", "stdin": "0 5\n", "stdout": "over 5: 0\nnothing measured\n" },
+    { "name": "only negative values", "stdin": "5 -10\n-7 -3 -20 -11 -10\n", "stdout": "over -10: 2\nhighest: -3\n" },
+    { "name": "the last value counts", "stdin": "9 0\n0 0 0 0 0 0 0 0 99\n", "stdout": "over 0: 1\nhighest: 99\n" },
+    { "name": "the first value is the highest", "stdin": "7 100\n300 1 2 3 4 5 200\n", "stdout": "over 100: 2\nhighest: 300\n" }
+  ],
+  "hints": [
+    "Write `measure` first and try it with the one part that the starter has. Then cut the values.",
+    "Part `i` can go from `count * i / 4` to `count * (i + 1) / 4`. Work out by hand what comes out for 6 values, and for 2.",
+    "You need an array of four `part`s and an array of four `pthread_t`. Start all of them in one loop, and join them in a **second** one. What would happen with the join in the first loop?",
+    "A part without values has no highest one. Skip it when you put the results together, or a 0 will win against negative values."
+  ],
+  "quiz": [
+    {
+      "question": "`pthread_create` has returned. What do you know about the new thread?",
+      "options": ["It has begun to run", "It has finished its work", "Only that it exists: it may be finished, in the middle, or not have begun"],
+      "answer": 2,
+      "why": "The system decides when it runs. Only `pthread_join` tells you that it is over."
+    },
+    {
+      "question": "Two threads each add 1 to the same `int` a thousand times. Why can the result be less than 2000?",
+      "options": ["Both can load the same old value, and then one of the additions is lost", "The `int` overflows", "The second thread starts too late"],
+      "answer": 0,
+      "why": "`x++` is load, add and store. If the other thread stores in between, its work is overwritten."
+    },
+    {
+      "question": "Which of these is **not** a data race?",
+      "options": ["One thread writes a variable while another one reads it", "Two threads read the same table that nobody changes", "Two threads write the same value to the same variable"],
+      "answer": 1,
+      "why": "Without a write there is nothing to go wrong. Writing the same value is still a race, and still undefined."
+    }
+  ]
+}

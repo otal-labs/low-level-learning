@@ -1,0 +1,37 @@
+{
+  "title": "The meeting room",
+  "task": "Write the module `room`, which keeps the bookings of a meeting room for one day. `main.c` and `room.h` are finished. The comments in `room.h` are the task: they say what each function promises. You write `room.c`, and how you store the bookings is your decision. There is no limit for how many there are.\n\n`main` understands three commands. Times are minutes since midnight.\n\n- `book FROM TO NAME` prints `ok` or `not possible`\n- `who TIME` prints the name, or `nobody`\n- `free TIME` prints the first moment from then on at which the room is free\n\nFor this input\n\n```\nbook 540 600 alice\nbook 600 660 bob\nbook 570 610 carol\nwho 599\nwho 600\nfree 550\n```\n\nthe output is\n\n```\nok\nok\nnot possible\nalice\nbob\n660\n```",
+  "checks": [
+    { "name": "the example", "stdin": "book 540 600 alice\nbook 600 660 bob\nbook 570 610 carol\nwho 599\nwho 600\nfree 550\n", "stdout": "ok\nok\nnot possible\nalice\nbob\n660\n" },
+    { "name": "overlaps of every kind", "stdin": "book 100 200 a\nbook 50 101 b\nbook 199 300 c\nbook 120 130 d\nbook 50 300 e\nbook 100 200 f\nbook 50 100 g\nbook 200 201 h\n", "stdout": "ok\nnot possible\nnot possible\nnot possible\nnot possible\nnot possible\nok\nok\n" },
+    { "name": "times that make no sense", "stdin": "book 10 10 a\nbook 20 10 a\nbook -5 10 a\nbook 1400 1441 a\nwho 5\n", "stdout": "not possible\nnot possible\nnot possible\nnot possible\nnobody\n" },
+    { "name": "booked out of order, and until midnight", "stdin": "book 1300 1440 night\nbook 1200 1300 late\nfree 1250\nfree 100\n", "stdout": "ok\nok\n1440\n100\n" },
+    { "name": "many bookings", "stdin": "book 0 10 a\nbook 10 20 b\nbook 20 30 c\nbook 30 40 d\nbook 40 50 e\nbook 50 60 f\nbook 60 70 g\nbook 70 80 h\nbook 80 90 i\nbook 90 100 j\nwho 95\nfree 0\n", "stdout": "ok\nok\nok\nok\nok\nok\nok\nok\nok\nok\nj\n100\n" }
+  ],
+  "hints": [
+    "Write down first what one booking is: two times and a name. The room is then a growing array of these.",
+    "Two bookings overlap when each begins before the other ends. That is one line with `&&`, and it covers all cases.",
+    "A `static` function that returns the booking at a certain time helps both `room_who` and `room_free_from`.",
+    "For `room_free_from`: if there is a booking at that time, go on to its end and look again. Another one may begin right there."
+  ],
+  "quiz": [
+    {
+      "question": "A module offers `list_lock`, `list_add_unlocked` and `list_unlock`, and every caller uses the three together. What would you change?",
+      "options": ["Add a comment that explains the order", "Offer one function `list_add` that does all of it", "Give the three functions shorter names"],
+      "answer": 1,
+      "why": "If everybody has to do the same steps in the same order, the steps are the module's own business. Then nobody can forget one."
+    },
+    {
+      "question": "Which of these belongs into the comment in a header?",
+      "options": ["Which loop is used for searching", "Who wrote the function, and when", "What is returned when nothing was found"],
+      "answer": 2,
+      "why": "The caller has to act on it. How it works inside is a decision you want to be able to change."
+    },
+    {
+      "question": "You want to keep the last 10 calls instead of the last 4, and have to change three files. What does this tell you?",
+      "options": ["The number was not hidden in one place", "The module is too deep", "The files should be joined into one"],
+      "answer": 0,
+      "why": "Other files know a decision that belongs to the module. They should ask it, for example until `history_get` returns NULL."
+    }
+  ]
+}

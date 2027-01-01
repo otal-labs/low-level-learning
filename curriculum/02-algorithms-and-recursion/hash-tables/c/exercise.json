@@ -1,0 +1,37 @@
+{
+  "title": "Words that come back",
+  "task": "A writer wants to know which words they use again and again. Read words until the input ends, each at most 19 letters long, and at most 1000 different ones. Print every word that came more than once, with how often it came, in the order in which the words first appeared. Then print how many different words there were.\n\nFor the input `the sea and the sky and the wind` the program prints:\n\n```\nthe 3\nand 2\n5 different words\n```\n\nWords are the same only if every character is the same: `The` and `the` are two words. Write the hash table yourself. `main` is finished.",
+  "checks": [
+    { "name": "the example", "stdin": "the sea and the sky and the wind\n", "stdout": "the 3\nand 2\n5 different words\n" },
+    { "name": "nothing comes twice", "stdin": "one two three\n", "stdout": "3 different words\n" },
+    { "name": "the same letters in another order", "stdin": "stop pots spot tops stop\nopts tops\n", "stdout": "stop 2\ntops 2\n5 different words\n" },
+    { "name": "capitals count", "stdin": "The the THE The\n", "stdout": "The 2\n3 different words\n" },
+    { "name": "one word many times", "stdin": "na na na na na na na na\n", "stdout": "na 8\n1 different words\n" },
+    { "name": "no words", "stdin": "", "stdout": "0 different words\n" }
+  ],
+  "hints": [
+    "Begin with hash and init. Both are in the lesson, and you should be able to say what each line is for.",
+    "`count_word` has two halves. First walk through the bucket of the word. If you find it, add one and leave the function.",
+    "If the walk ends without a match, take the next free entry. Fill in the word, the count and the note, and make the entry the first of its bucket."
+  ],
+  "quiz": [
+    {
+      "question": "Two different words have the same hash. What does a hash table do?",
+      "options": ["The new word replaces the old one", "Both stay in the same bucket, and the words themselves are compared", "It reports an error"],
+      "answer": 1,
+      "why": "This happens all the time, because there are far more words than buckets. The hash only says where to look. The comparison says whether it is the right one."
+    },
+    {
+      "question": "A table has 16 buckets and 16,000 entries, spread evenly. How much work is it to find one?",
+      "options": ["About 1000 comparisons at most", "One comparison", "About 14 comparisons, by halving"],
+      "answer": 0,
+      "why": "Each bucket has about 1000 entries, and they are searched one after the other. That is why the number of buckets has to grow with the entries."
+    },
+    {
+      "question": "Why is `h` in the hash function `unsigned` and not `int`?",
+      "options": ["Because letters are never negative", "Because it may get too large, and only `unsigned` types are allowed to start again at 0", "Because `%` does not work with `int`"],
+      "answer": 1,
+      "why": "The multiplication overflows for words of six or seven letters. For an `int` that is an error in the program. For an `unsigned` type the result is defined."
+    }
+  ]
+}

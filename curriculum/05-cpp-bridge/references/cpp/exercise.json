@@ -1,0 +1,37 @@
+{
+  "title": "Three water tanks",
+  "task": "A garden has three tanks. Tank `a` holds 50 litres, `b` holds 30 and `c` holds 10. The program reads how full they are, and then orders to pour: from which tank, into which, and how many litres.\n\n`main` is finished. It keeps the tanks in a `std::map`, where `tanks[\"a\"]` is the tank called a. Your job is the function `pour`. It has to pour as much as\n\n- is wanted,\n- is in the first tank,\n- fits into the second,\n\nwhichever is smallest, and return that amount. Pouring a tank into itself pours 0 litres and changes nothing.\n\nFor this input\n\n```\n40 25 0\na b 20\na c 20\n```\n\nthe output is\n\n```\npoured 5\npoured 10\na 25, b 30, c 10\n```",
+  "checks": [
+    { "name": "the example", "stdin": "40 25 0\na b 20\na c 20\n", "stdout": "poured 5\npoured 10\na 25, b 30, c 10\n" },
+    { "name": "everything fits", "stdin": "20 5 1\na b 7\nb c 2\n", "stdout": "poured 7\npoured 2\na 13, b 10, c 3\n" },
+    { "name": "not enough in the tank", "stdin": "3 0 0\na b 10\na b 10\n", "stdout": "poured 3\npoured 0\na 0, b 3, c 0\n" },
+    { "name": "into itself", "stdin": "30 10 5\na a 10\nb b 25\n", "stdout": "poured 0\npoured 0\na 30, b 10, c 5\n" },
+    { "name": "no orders", "stdin": "1 2 3\n", "stdout": "a 1, b 2, c 3\n" }
+  ],
+  "hints": [
+    "Run the starter with the example. The program says that it poured, and the tanks stay as they were. What do the parameters have to be so that the caller's tanks change?",
+    "The space left in a tank is its capacity minus its litres.",
+    "`std::min(x, y)` from `<algorithm>` gives the smaller of two numbers. For three, use it twice.",
+    "Two references are the same thing when their addresses are equal: `&from == &to`. Test that first."
+  ],
+  "quiz": [
+    {
+      "question": "After `int a = 1; int b = 5; int& r = a; r = b; r++;`, what are `a` and `b`?",
+      "options": ["`a` is 1 and `b` is 6", "`a` is 6 and `b` is 5", "`a` is 5 and `b` is 6"],
+      "answer": 1,
+      "why": "`r` stays another name for `a`. `r = b` copies 5 into `a`, and `r++` makes it 6. `b` is never touched."
+    },
+    {
+      "question": "Which parameter fits a function that prints a long list of names?",
+      "options": ["`const std::vector<std::string>& names`", "`std::vector<std::string> names`", "`std::vector<std::string>& names`"],
+      "answer": 0,
+      "why": "It only looks, so `const`, and the list is large, so no copy. Without `const`, the caller has to fear a change, and a constant list could not be passed."
+    },
+    {
+      "question": "Why does `void reset(int& n)` not accept `reset(5)`?",
+      "options": ["5 is too small to have a reference", "A reference needs a pointer first", "5 has no place that could be changed and looked at afterwards"],
+      "answer": 2,
+      "why": "A plain reference is for changing something of the caller's. The number 5 is only a value in passing, so the change would be lost."
+    }
+  ]
+}

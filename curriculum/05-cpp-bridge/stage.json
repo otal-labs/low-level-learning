@@ -1,0 +1,15 @@
+{
+  "title": "C++ bridge",
+  "summary": "What C++ adds to the C you know.",
+  "lessons": [
+    "from-c-to-cpp",
+    "references",
+    "classes",
+    "raii",
+    "copying",
+    "operators",
+    "containers",
+    "namespaces-and-headers"
+  ],
+  "highlighted": false
+}

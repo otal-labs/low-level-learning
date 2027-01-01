@@ -1,0 +1,36 @@
+{
+  "title": "A ticket in somebody else's code",
+  "task": "This program belongs to a club that lends tools to its members. You have never seen it, and that is the point: do not read all of it. Find the places that matter.\n\nThe ticket says:\n\n> **Tools can be lent but never come back.** Please add a command `return TOOL DAY`.\n>\n> - It frees the tool and prints `TOOL is back`.\n> - If the tool comes back late, the same line also says so, in the words that `list` uses: `TOOL is back, 3 days late`. When a tool is late is already decided somewhere.\n> - If the tool is not lent, print `TOOL is not lent`.\n> - If there is no such tool, or an argument is missing, it answers like the other commands do.\n> - `help` shows it between `lend` and `list`.\n\nFor the input\n\n```\nadd drill\nlend drill alice 10\nreturn drill 20\nlist 20\nreturn drill 21\nreturn saw 21\n```\n\nthe output is\n\n```\ndrill is in the club\ndrill is lent to alice\ndrill is back, 3 days late\ndrill: free\ndrill is not lent\nno such tool: saw\n```\n\nThe solution needs about fifteen new lines, all of them in one file. If you write many more, look for what is there already.",
+  "checks": [
+    { "name": "the example", "stdin": "add drill\nlend drill alice 10\nreturn drill 20\nlist 20\nreturn drill 21\nreturn saw 21\n", "stdout": "drill is in the club\ndrill is lent to alice\ndrill is back, 3 days late\ndrill: free\ndrill is not lent\nno such tool: saw\n" },
+    { "name": "on the last day it is not late", "stdin": "add ladder\nlend ladder bob 1\nreturn ladder 8\nlend ladder carol 9\nlist 12\n", "stdout": "ladder is in the club\nladder is lent to bob\nladder is back\nladder is lent to carol\nladder: carol until 16\n" },
+    { "name": "help and missing arguments", "stdin": "help\nreturn drill\n", "stdout": "add TOOL\nlend TOOL PERSON DAY\nreturn TOOL DAY\nlist DAY\nhelp\nusage: return TOOL DAY\n" },
+    { "name": "only the returned one is free", "stdin": "add saw\nadd axe\nlend saw alice 3\nlend axe alice 3\nreturn axe 4\nlist 15\n", "stdout": "saw is in the club\naxe is in the club\nsaw is lent to alice\naxe is lent to alice\naxe is back\nsaw: alice, 5 days late\naxe: free\n" }
+  ],
+  "hints": [
+    "Begin with something you can see. Which file has the text \"is lent to\"? The function around it is nearly the twin of the one you need.",
+    "How does a line of input find its function? Search for \"lend\" with the quotes. The same place feeds help and the usage message.",
+    "\"3 days late\" is printed by list already. See how it finds out the number of days, and use the same function.",
+    "What does lend change in the tool? return has to undo exactly that. Take care of the order: once the tool is free, nobody knows any more whether it was late."
+  ],
+  "quiz": [
+    {
+      "question": "There are 1000 commits between a good and a bad version. How many must git bisect test, roughly?",
+      "options": ["1000", "500", "10"],
+      "answer": 2,
+      "why": "Each test halves what is left: 500, 250, 125, and after ten steps one commit remains."
+    },
+    {
+      "question": "A program prints a wrong total in a report. The project has 2000 files. Where do you begin?",
+      "options": ["With main, reading downwards", "With a search for the text that stands beside the total in the report", "With the largest file"],
+      "answer": 1,
+      "why": "The text on the screen leads you to the code that prints it, and from there you ask where the number comes from."
+    },
+    {
+      "question": "You find a line that looks unnecessary. What do you do first?",
+      "options": ["Look at the commit that added it", "Remove it, and see whether somebody complains", "Rewrite the function around it"],
+      "answer": 0,
+      "why": "git blame gives the commit, and its message often gives the reason. If there is none, a test tells you what the line does."
+    }
+  ]
+}

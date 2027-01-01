@@ -1,0 +1,38 @@
+{
+  "title": "Whoever is free takes the next number",
+  "task": "The input has two numbers, `FIRST` and `LAST`, with `FIRST` at least 1. For all numbers from `FIRST` to `LAST`, find out how many of them are primes (they have exactly two divisors), and the largest number of divisors that any of them has. If `LAST` is smaller than `FIRST`, there are no numbers, and both answers are 0.\n\nLarge numbers take longer than small ones. If you cut the range into four equal parts, one thread is still working when the others have long finished. So this time nobody gets a fixed part. Each thread takes the **next** number that nobody has looked at, until there are none left.\n\nTwo functions are not finished:\n\n- `look`, which every thread runs, has to take numbers from the atomic `next`. Every number has to be looked at exactly once.\n- `raise_most` has to replace `most` only if the new number is larger, without another thread getting in between.\n\nUse no mutex.\n\nFor this input\n\n```\n1 12\n```\n\nthe output is\n\n```\nprimes: 5\nmost divisors: 6\n```",
+  "sanitizer": "thread",
+  "checks": [
+    { "name": "the example", "stdin": "1 12\n", "stdout": "primes: 5\nmost divisors: 6\n" },
+    { "name": "a single number", "stdin": "7 7\n", "stdout": "primes: 1\nmost divisors: 2\n" },
+    { "name": "no numbers", "stdin": "5 4\n", "stdout": "primes: 0\nmost divisors: 0\n" },
+    { "name": "many numbers", "stdin": "1 3000\n", "stdout": "primes: 430\nmost divisors: 48\n" },
+    { "name": "a range without primes", "stdin": "24 28\n", "stdout": "primes: 0\nmost divisors: 8\n" }
+  ],
+  "hints": [
+    "`atomic_fetch_add(&s->next, 1)` gives you a number and moves the counter on, in one step. What would happen if you read `next` first and added 1 afterwards?",
+    "The loop in `look` ends when the number it got is larger than `last`. Four threads will each get one such number, and that does no harm.",
+    "In `raise_most`, remember what you have seen: `int seen = atomic_load(&s->most);`. Then try to exchange it as long as `found` is larger.",
+    "When `atomic_compare_exchange_weak(&s->most, &seen, found)` fails, it has written the current value into `seen`. So the condition of the loop can simply be tested again."
+  ],
+  "quiz": [
+    {
+      "question": "`atomic_int n` is 5. Two threads run `n = n + 1;` once each. What can `n` be afterwards?",
+      "options": ["Always 7", "6 or 7", "Anything, because it is a data race"],
+      "answer": 1,
+      "why": "There is no race, but reading and writing are two steps. If both read 5, both write 6. `atomic_fetch_add` always gives 7."
+    },
+    {
+      "question": "Two counters must always add up to 100, and threads move 1 from one to the other. What do you need?",
+      "options": ["A mutex around both changes", "Two atomic integers", "One atomic integer and one ordinary one"],
+      "answer": 0,
+      "why": "Between two atomic steps, everybody can see a sum that is wrong. A mutex joins the two changes into one."
+    },
+    {
+      "question": "A thread fills a struct and then sets an atomic flag. Another one sees the flag set and reads the struct. Is that right?",
+      "options": ["No, the struct would have to be atomic as well", "Only if both run on the same core", "Yes, what was written before the flag is visible to whoever has seen the flag"],
+      "answer": 2,
+      "why": "That order comes with the atomic flag. It would be a race if the reader did not check the flag first."
+    }
+  ]
+}
