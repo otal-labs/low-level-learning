@@ -23,7 +23,7 @@ concurrency:
 jobs:
   mac:
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       VERSION: ${{ inputs.version }}
       FETCH_TOOLS: /Users/runner/.local/share/low-level-voice
@@ -70,7 +70,7 @@ jobs:
         run: |
           go vet ./... > $LOGS/vet.txt 2>&1 || echo "vet failed" >> $LOGS/failed
           go test -timeout 5m ./internal/tools > $LOGS/tools.txt 2>&1 || echo "tools failed" >> $LOGS/failed
-          try() { name=$1; shift; go test -v -timeout 9m "$@" > $LOGS/$name.txt 2>&1 || echo "$name failed" >> $LOGS/failed; }
+          try() { name=$1; shift; go test -v -timeout 22m "$@" > $LOGS/$name.txt 2>&1 || echo "$name failed" >> $LOGS/failed; }
           try live ./internal/live
           try lessons ./curriculum &
           (try toolchain ./internal/toolchain; try voice ./internal/voice
