@@ -55,7 +55,7 @@ What was chosen where there was a choice, and why.
 
     Now all 139 work. Tried on Windows 10 (19045) in a virtual machine.
 
-    **The price:** the installer has about 75 MB instead of 15, and the app takes about 450 MB. Programs for Cygwin have no sanitizer. A new version of the compiler can break `race.c`, and the lessons about threads say so.
+    **The price:** the installer has about 75 MB instead of 15, and the app takes about 350 MB, 127 of them two files of clang. Of the headers and libraries of Windows only the everyday ones are in it (`scripts/kit.ts`). Programs for Cygwin have no sanitizer. A new version of the compiler can break `race.c`, and the lessons about threads say so.
     **Left out:** GCC, since there is none for Windows with sanitizers, and a small virtual machine inside the app, where compiling would have taken many times as long.
 20. **The voice and the local tutor are not on Windows yet.** There the settings say so. Both need other builds of their programs, and there was no Windows with such a graphics card to try them on.
 21. **On a Mac the compiler is Apple's,** from the command line tools of Xcode. It is what every Mac developer has, and GCC from Homebrew has no sanitizers on a processor of Apple's.

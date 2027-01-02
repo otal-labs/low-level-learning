@@ -2,6 +2,11 @@
 
 Each release shows its section here, and the build takes it from here.
 
+## 0.1.10
+
+- **The app for Windows is about 80 MB smaller** on the disk. Headers and libraries of Windows that hardly anybody uses are left out. `windows.h`, windows and buttons, drawing, sound and the
+  network are still there.
+
 ## 0.1.9
 
 - **On Windows the app needs nothing else any more.** The compiler and the tools are in it. There is nothing to set up, no question for an administrator and no restart, and WSL is not

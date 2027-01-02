@@ -103,12 +103,35 @@ mkdirSync(join(staging, "bin"), { recursive: true });
 // Other processors, other ways to the same program, and what no lesson has a use for stay out.
 const other = /(aarch64|arm64ec|armv7|i686|i386)[-.\w]*$/;
 const programs =
-  /^(clang(\+\+)?|clang-23|gcc|g\+\+|cc|c\+\+|clangd|ld\.lld|llvm-(ar|ranlib|nm|objdump|readelf|readobj|size|strings|strip|objcopy|addr2line|symbolizer)|ar|ranlib|nm|readelf|size|strings|strip|addr2line|lldb|lldb-server|lldb-argdumper|mingw32-make)\.exe$|^(libLLVM-23|libclang-cpp|liblldb|libpython3(\.14)?|libc\+\+|libunwind|libwinpthread-1|libclang_rt\.asan_dynamic-x86_64)\.dll$|^(x86_64-w64-windows-gnu|mingw32-common)\.cfg$/;
+  /^(clang(\+\+)?|clang-23|gcc|g\+\+|cc|c\+\+|clangd|ld\.lld|llvm-(ar|ranlib|nm|objdump|readelf|size|strings|strip|objcopy|addr2line|symbolizer)|ar|ranlib|nm|readelf|size|strings|strip|addr2line|lldb|lldb-server|lldb-argdumper|mingw32-make)\.exe$|^(libLLVM-23|libclang-cpp|liblldb|libpython3(\.14)?|libc\+\+|libunwind|libwinpthread-1|libclang_rt\.asan_dynamic-x86_64)\.dll$|^(x86_64-w64-windows-gnu|mingw32-common)\.cfg$/;
 const copy = (path: string, keep: (path: string) => boolean) => cpSync(join(from, path), join(staging, path), { recursive: true, filter: (file) => keep(file.slice(from.length + 1)) });
 copy("bin", (path) => path === "bin" || programs.test(basename(path)));
-copy("include", (path) => !/\.(idl|acf|rh)$|^include\/(ddk|wrl|sdks|GL|KHR|gdiplus)$|^include\/(mshtmlc?|d3d\w*|d2d\w*|windows\.[\w.]+)\.h$/.test(path));
-copy("lib", (path) => !other.test(path) && !/\/lib\/linux$|(fuzzer|stats|orc_rt|profile_rocm|loop_detect)/.test(path));
-copy("x86_64-w64-mingw32/lib", (path) => !/_apiset|onecore|nanosrv|mincore|windowscore|wsmsvc|uwp/.test(path));
+
+// Of the headers and libraries for Windows itself those stay that C and C++ need, and what a beginner finds in a tutorial: windows and buttons, drawing,
+// sound, files, the console, the network. A header brings along whatever it includes.
+const plain =
+  "assert complex conio crtdbg ctype direct dirent dos errno fcntl fenv float getopt intrin inttypes io iso646 libgen limits locale malloc math mbctype mbstring memory new process pthread sched search semaphore setjmp share signal stdarg stddef stdint stdio stdlib string strings tchar time uchar unistd utime wchar wctype";
+const everyday =
+  "windows windowsx bcrypt commctrl commdlg dbghelp dwmapi icmpapi initguid iphlpapi knownfolders lmcons mmsystem mstcpip objbase psapi richedit setupapi shellapi shlobj shlwapi synchapi timeapi tlhelp32 userenv uxtheme versionhelpers wincrypt winhttp wininet winsock2 winspool ws2tcpip wtsapi32 xinput";
+const libraries =
+  "advapi32 bcrypt c++ c++abi c++experimental comctl32 comdlg32 crypt32 dbghelp dwmapi gdi32 imm32 iphlpapi kernel32 m mingw32 mingwex moldname msimg32 msvcrt mswsock ntdll ole32 oleaut32 psapi pthread rpcrt4 setupapi shell32 shlwapi synchronization ucrt ucrtbase unwind user32 userenv uuid uxtheme version winhttp wininet winmm winpthread winspool ws2_32 wtsapi32 xinput";
+const headers = new Map(readdirSync(join(from, "include")).map((name) => [name.toLowerCase(), name])); // they include each other in any case
+const wanted = new Set<string>();
+function want(name: string) {
+  const file = headers.get(name.toLowerCase());
+  if (!file || wanted.has(file) || !file.endsWith(".h")) return;
+  wanted.add(file);
+  wantIncluded(join(from, "include", file));
+}
+function wantIncluded(file: string) {
+  for (const [, name] of readFileSync(file, "latin1").matchAll(/^\s*#\s*include(?:_next)?\s*[<"]([^>"]+)[>"]/gm)) want(name!);
+}
+for (const name of `${plain} ${everyday}`.split(" ")) want(`${name}.h`);
+for (const folder of ["sys", "psdk_inc"]) for (const file of readdirSync(join(from, "include", folder))) wantIncluded(join(from, "include", folder, file));
+copy("include", (path) => /^include(\/(c\+\+|sys|psdk_inc)(\/|$)|$)/.test(path) || wanted.has(path.slice("include/".length)));
+copy("lib", (path) => !other.test(path) && !/-arm\.a$/.test(path) && !/\/lib\/linux$|(fuzzer|stats|orc_rt|profile_rocm|loop_detect)/.test(path));
+const linked = new Set(libraries.split(" "));
+copy("x86_64-w64-mingw32/lib", (path) => !/\.(l?a)$/.test(path) || linked.has(basename(path).replace(/^lib|(\.dll)?\.l?a$/g, "")));
 copyFileSync(join(staging, "bin/mingw32-make.exe"), join(staging, "bin/make.exe")); // so it is called in the lessons, and in Makefiles
 // A manifest beside a program counts as its own. With it make understands the paths of somebody whose name is not plain English.
 for (const name of ["make", "mingw32-make"]) copyFileSync("windows/utf8.manifest", join(staging, `bin/${name}.exe.manifest`));
@@ -150,6 +173,12 @@ copyFileSync("windows/SOURCES.txt", join(licences, "SOURCES.txt"));
 for (const name of readdirSync(join(unix, "usr/share/doc")))
   for (const file of readdirSync(join(unix, "usr/share/doc", name)))
     if (/^(COPYING|LICEN[CS]E|CYGWIN_LICENSE|AUTHORS)/.test(file)) cpSync(join(unix, "usr/share/doc", name, file), join(licences, name, file));
+
+// A library can ask for another one by itself, and then a program only fails where it is used.
+for (const folder of ["lib", "x86_64-w64-mingw32/lib"])
+  for (const file of readdirSync(join(staging, folder), { recursive: true, encoding: "utf8" }).filter((name) => /\.[ao]$/.test(name)))
+    for (const [, name] of readFileSync(join(staging, folder, file), "latin1").matchAll(/DEFAULTLIB:"?([\w-]+)/gi))
+      if (!linked.has(name!.toLowerCase())) throw new Error(`${file} needs the library ${name}, which is left out`);
 
 writeFileSync(join(staging, "made"), made);
 rmSync(kit, { recursive: true, force: true });
