@@ -4,7 +4,7 @@ export default defineConfig({
   // The app's name, set only here: the window title, the builds and the data folder follow it.
   name: "LowLevelLearning",
   identifier: "dev.onik.lowlevellearning",
-  version: "0.1.10",
+  version: "0.1.11",
   // `mygo dev` runs devCommand and loads devUrl; `mygo build` runs
   // buildCommand and embeds frontendDist into the app.
   devUrl: "http://localhost:5173",
