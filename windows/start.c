@@ -4,6 +4,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <psapi.h>
+#include <tlhelp32.h>
 #include <fcntl.h>
 #include <io.h>
 #include <stdint.h>
@@ -57,11 +58,16 @@ static void gave(const volatile void *at) {
 static Block **found;
 static size_t nfound;
 
-/* Everything that looks like the address of a block is taken for a pointer to it. */
+static void *(*begins)(const void *);
+static char *lowest = (char *)UINTPTR_MAX, *highest;
+
+/* Everything that looks like an address inside of a block is taken for a pointer to it. */
 static void look(void *const *from, void *const *to, int seen) {
     for (; from < to; from++) {
-        if ((uintptr_t)*from < 65536) continue;
-        Block *b = find(*from);
+        char *at = *from;
+        if (at < lowest || at >= highest) continue;
+        Block *b = find(at);
+        if (!b && (at = begins(at))) b = find(at);
         if (b && !b->seen) { b->seen = seen; found[nfound++] = b; }
     }
 }
@@ -121,6 +127,37 @@ static int inside_main(void) {
     return 0;
 }
 
+/* What only another thread holds is not lost. It is stopped while its stack is copied and not for the look, since it may have a lock that the look needs. */
+static void threads(void) {
+    enum { MOST = 8 << 20 };
+    char *copy = VirtualAlloc(NULL, MOST, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    if (!copy) return;
+    HANDLE all = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+    THREADENTRY32 t = {.dwSize = sizeof t};
+    for (BOOL more = all != INVALID_HANDLE_VALUE && Thread32First(all, &t); more; more = Thread32Next(all, &t)) {
+        if (t.th32OwnerProcessID != GetCurrentProcessId() || t.th32ThreadID == GetCurrentThreadId()) continue;
+        HANDLE thread = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT, FALSE, t.th32ThreadID);
+        if (!thread) continue;
+        if (SuspendThread(thread) != (DWORD)-1) {
+            _Alignas(16) CONTEXT now = {.ContextFlags = CONTEXT_FULL};
+            MEMORY_BASIC_INFORMATION at;
+            SIZE_T size = 0;
+            int known = GetThreadContext(thread, &now);
+            char *stack = (char *)(now.Rsp & ~7ull);
+            if (known && VirtualQuery(stack, &at, sizeof at) && at.State == MEM_COMMIT) {
+                size = (char *)at.BaseAddress + at.RegionSize - stack;
+                if (!ReadProcessMemory(GetCurrentProcess(), stack, copy, size < MOST ? size : MOST, &size)) size = 0;
+            }
+            ResumeThread(thread);
+            if (known) look((void **)&now.Rax, (void **)&now.Rip, 1);
+            look((void **)copy, (void **)copy + size / sizeof(void *), 1);
+        }
+        CloseHandle(thread);
+    }
+    if (all != INVALID_HANDLE_VALUE) CloseHandle(all);
+    VirtualFree(copy, 0, MEM_RELEASE);
+}
+
 static void leaks(void) {
     static HMODULE modules[256];
     DWORD size = 0;
@@ -132,6 +169,12 @@ static void leaks(void) {
     fflush(NULL);
     found = VirtualAlloc(NULL, sizeof *found * PLACES / 2, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     if (!found || !K32EnumProcessModules(GetCurrentProcess(), modules, sizeof modules, &size)) return;
+    for (size_t i = 0; i < PLACES; i++) {
+        if (!blocks[i].at || blocks[i].at == GONE) continue;
+        char *from = blocks[i].at, *to = from + blocks[i].size + 1;
+        if (from < lowest) lowest = from;
+        if (to > highest) highest = to;
+    }
     for (size_t i = 0; i < size / sizeof *modules && i < 256; i++)
         if (modules[i] != sanitizer) globals(modules[i]);
     if (inside_main()) {
@@ -139,6 +182,7 @@ static void leaks(void) {
         GetCurrentThreadStackLimits(&low, &high);
         look((void **)__builtin_frame_address(0), (void **)high, 1);
     }
+    threads();
     follow(1);
     for (size_t i = 0; i < PLACES; i++) {
         if (!blocks[i].at || blocks[i].at == GONE || blocks[i].seen == 1) continue;
@@ -397,7 +441,8 @@ __attribute__((constructor(101))) static void start(void) {
     void (*tell)(void (*)(const char *)) = (void *)GetProcAddress(sanitizer, "__asan_set_error_report_callback");
     if (tell && describe) tell(reported);
     blocks = VirtualAlloc(NULL, sizeof *blocks * PLACES, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-    if (!hooks || !allocated || !describe || !blocks) return;
+    begins = (void *)GetProcAddress(sanitizer, "__sanitizer_get_allocated_begin");
+    if (!hooks || !begins || !allocated || !describe || !blocks) return;
     hooks(took, gave);
     atexit(leaks);
 }

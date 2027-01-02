@@ -1,5 +1,6 @@
 // Puts the compiler and the tools for Windows into resources/windows-amd64/kit, where MyGo takes them from for the app for Windows: there the
-// learner's computer has none of its own. Both archives are pinned, and stay in the cache. Part of `bun run build:web`.
+// learner's computer has none of its own. Everything is pinned, and stays in the cache. `bun run kit` does it, on Linux, before the app is built for
+// Windows. The release does so by itself.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -88,7 +89,7 @@ async function unixFetched() {
 }
 
 /** Is what the kit is made of still what it was made of? */
-const sources = ["scripts/kit.ts", "windows/start.c", "windows/race.c", "windows/start-unix.c", "windows/terminal.sh", "windows/SOURCES.txt"];
+const sources = ["scripts/kit.ts", "windows/start.c", "windows/race.c", "windows/start-unix.c", "windows/terminal.sh", "windows/SOURCES.txt", "windows/utf8.manifest"];
 const made = sha256(Buffer.concat(sources.map((file) => readFileSync(file))));
 const mark = join(kit, "made");
 if (existsSync(mark) && readFileSync(mark, "utf8") === made) process.exit(0);
@@ -109,6 +110,8 @@ copy("include", (path) => !/\.(idl|acf|rh)$|^include\/(ddk|wrl|sdks|GL|KHR|gdipl
 copy("lib", (path) => !other.test(path) && !/\/lib\/linux$|(fuzzer|stats|orc_rt|profile_rocm|loop_detect)/.test(path));
 copy("x86_64-w64-mingw32/lib", (path) => !/_apiset|onecore|nanosrv|mincore|windowscore|wsmsvc|uwp/.test(path));
 copyFileSync(join(staging, "bin/mingw32-make.exe"), join(staging, "bin/make.exe")); // so it is called in the lessons, and in Makefiles
+// A manifest beside a program counts as its own. With it make understands the paths of somebody whose name is not plain English.
+for (const name of ["make", "mingw32-make"]) copyFileSync("windows/utf8.manifest", join(staging, `bin/${name}.exe.manifest`));
 copyFileSync(join(builder, "bin/cmake.exe"), join(staging, "bin/cmake.exe"));
 cpSync(join(builder, "share"), join(staging, "share"), { recursive: true, filter: (path) => !/\/(Help|bash-completion|emacs|vim|aclocal|include)$/.test(path) });
 

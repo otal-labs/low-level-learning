@@ -198,6 +198,7 @@ if (!ref) {
 }
 const macRun = ref ? startMac(ref) : "";
 const env = { MYGO_UPDATER_PRIVATE_KEY: key, ...(rehearsal ? {} : { GH_TOKEN: run("gh", "auth", "token") }) };
+if (!works("bun", ["run", "kit"])) fail("the compiler for Windows could not be put together");
 if (!works("bun", ["run", "build", "-platform", systems.filter((s) => !s.elsewhere).map((s) => s.target.replace("-", "/")).join(","), ...(rehearsal ? [] : ["-upload"])], env)) fail("the build failed, and nothing was published");
 
 const made: string[] = [];
@@ -208,6 +209,7 @@ for (const { target, more, check } of systems) {
     appendFileSync("build/SHA256SUMS", `${createHash("sha256").update(readFileSync(join(folder, name))).digest("hex")}  ${name}\n`);
   }
   await check?.(folder);
+  if (target === "windows-amd64" && !existsSync(join(folder, "kit/bin/clang.exe"))) fail("the app for Windows has no compiler in it");
 }
 
 if (rehearsal) {
