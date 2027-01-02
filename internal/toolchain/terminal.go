@@ -152,7 +152,7 @@ func (b *Built) RunInTerminal(ctx context.Context, input func() (Input, error), 
 		end.Stopped = why
 	}
 	var signal syscall.Signal
-	end.ExitCode, signal = ending(cmd.ProcessState)
+	end.ExitCode, signal = ending(cmd)
 	if signal == tooLarge {
 		end.Stopped = fmt.Sprintf("It wrote more than %d MB into a file.", maxFileKB>>10)
 	}

@@ -92,7 +92,8 @@ func asWritten() (screen, tty *os.File, err error) {
 }
 
 // ending is the exit code, as a shell says it, and the signal that ended a program.
-func ending(state *os.ProcessState) (int, syscall.Signal) {
+func ending(cmd *exec.Cmd) (int, syscall.Signal) {
+	state := cmd.ProcessState
 	if status, ok := state.Sys().(syscall.WaitStatus); ok && status.Signaled() {
 		return 128 + int(status.Signal()), status.Signal()
 	}
@@ -120,6 +121,9 @@ var betweenThreads = []string{"-fsanitize=thread"}
 
 // targetOf is what more the compiler has to be told for a program.
 func targetOf(Program) []string { return nil }
+
+// marks are what has to be known about a program when it starts.
+func marks(Program) []string { return nil }
 
 // otherSteps are the commands that build a program when one of the compiler alone does not do it.
 func (b *Built) otherSteps(Program, []string) [][]string { return nil }

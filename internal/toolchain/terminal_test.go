@@ -31,7 +31,7 @@ func session(t *testing.T, sanitizer, code string, steps [][2]string) (string, E
 		return in, nil
 	}, func(data []byte) error {
 		out.Write(data)
-		for len(steps) > 0 && strings.Contains(out.String(), steps[0][0]) {
+		for len(steps) > 0 && strings.Contains(shown(out.String()), steps[0][0]) {
 			typed <- Input{Data: steps[0][1], Cols: 100, Rows: 30}
 			steps = steps[1:]
 		}
@@ -42,7 +42,7 @@ func session(t *testing.T, sanitizer, code string, steps [][2]string) (string, E
 		t.Fatal(err)
 	}
 
-	return out.String(), end
+	return shown(out.String()), end
 }
 
 func TestATerminalIsARealOne(t *testing.T) {

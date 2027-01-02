@@ -2,6 +2,8 @@ package toolchain
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
@@ -170,5 +172,28 @@ func TestWhatWasPrintedBeforeACrashIsInTheCheck(t *testing.T) {
 		if r := results[0]; r.Outcome.Stdout != "first\n" || r.Miss != Crashed {
 			t.Errorf("%s: %s after printing %q", language, r.Miss, r.Outcome.Stdout)
 		}
+	}
+}
+
+// Nothing is worse than a right program that is called wrong. In each of these something still has the memory when the program ends: a pointer into the
+// middle of it, a variable of main during exit, an exception, another thread.
+func TestRightProgramsAreNotReported(t *testing.T) {
+	t.Parallel()
+	files, err := filepath.Glob("testdata/right/*")
+	if err != nil || len(files) == 0 {
+		t.Fatal(files, err)
+	}
+	for _, file := range files {
+		t.Run(filepath.Base(file), func(t *testing.T) {
+			t.Parallel()
+			code, err := os.ReadFile(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			out, err := build(t, curriculum.Language(filepath.Ext(file)[1:]), string(code)).Run(t.Context(), "")
+			if err != nil || out.ExitCode != 0 {
+				t.Errorf("exit code %d, %v\n%s", out.ExitCode, err, out.Stderr)
+			}
+		})
 	}
 }

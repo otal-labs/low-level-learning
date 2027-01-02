@@ -145,7 +145,7 @@ func Build(ctx context.Context, p Program) (*Built, error) {
 		return nil, err
 	}
 	b.Plain, b.At = b.inPlainWords()
-	b.limits(p.Language)
+	b.limits(p)
 
 	return b, nil
 }
@@ -406,17 +406,17 @@ func (b *Built) inText(out string) []Diagnostic {
 }
 
 // limits decides how the program is kept from filling the computer.
-func (b *Built) limits(language curriculum.Language) {
+func (b *Built) limits(p Program) {
 	memory := strconv.Itoa(memoryMB)
 	options := `color=never:strip_path_prefix="` + filepath.ToSlash(b.dir) + `/"`
 	address := options + ":detect_stack_use_after_return=1:hard_rss_limit_mb=" + memory + ":max_allocation_size_mb=" + memory
 	thread := options + ":halt_on_error=1:hard_rss_limit_mb=" + memory
-	if language == curriculum.Cpp {
+	if p.Language == curriculum.Cpp {
 		thread += ":handle_abort=1"
 		address += ":handle_abort=1" // the only way to the line of an uncaught exception or a library's assertion
 	}
 	b.env = []string{"ASAN_OPTIONS=" + address, "UBSAN_OPTIONS=" + options + ":print_stacktrace=1", "TSAN_OPTIONS=" + thread}
-	b.env = append(b.env, surroundings(b.dir)...)
+	b.env = slices.Concat(b.env, surroundings(b.dir), marks(p))
 	made, _ := os.ReadFile(filepath.Join(b.dir, program))
 	b.limit, b.start = bounds(made)
 }
@@ -483,7 +483,7 @@ func (b *Built) Run(ctx context.Context, stdin string, args ...string) (Outcome,
 		TimedOut: errors.Is(ctx.Err(), context.DeadlineExceeded),
 		stopped:  why,
 	}
-	out.ExitCode, out.signal = ending(cmd.ProcessState)
+	out.ExitCode, out.signal = ending(cmd)
 	out.waited = out.TimedOut && cmd.ProcessState.UserTime()+cmd.ProcessState.SystemTime() < b.patience/20
 	var exit *exec.ExitError
 	if err != nil && !errors.As(err, &exit) && ctx.Err() == nil && !errors.Is(err, exec.ErrWaitDelay) && !errors.Is(err, syscall.EPIPE) {

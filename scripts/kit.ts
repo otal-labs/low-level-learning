@@ -142,7 +142,10 @@ const licences = join(staging, "licences");
 mkdirSync(licences);
 copyFileSync(join(from, "LICENSE.TXT"), join(licences, "llvm-mingw.txt"));
 cpSync(join(from, "x86_64-w64-mingw32/share"), join(licences, "mingw-w64"), { recursive: true });
-cpSync(join(builder, `doc/cmake/LICENSE.rst`), join(licences, "cmake.txt"));
+copyFileSync(join(from, "python/LICENSE.txt"), join(licences, "python.txt"));
+cpSync("windows/licences", licences, { recursive: true });
+// CMake's own, and those of the libraries inside of it.
+cpSync(join(builder, "doc/cmake"), join(licences, "cmake"), { recursive: true, filter: (path) => !/\/html$|\.(html|qch)$/.test(path) });
 copyFileSync("windows/SOURCES.txt", join(licences, "SOURCES.txt"));
 for (const name of readdirSync(join(unix, "usr/share/doc")))
   for (const file of readdirSync(join(unix, "usr/share/doc", name)))

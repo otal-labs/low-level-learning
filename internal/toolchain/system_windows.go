@@ -65,24 +65,43 @@ func install(string) string {
 	return "It came with this app, so install the app again. What you did stays"
 }
 
-// unix is what Windows does not have: processes that fork, signals, sockets that are files. A program with any of it is built for Cygwin, a library that
-// does them on Windows. There is no sanitizer for it.
-var unix = regexp.MustCompile(`(?m)^\s*#\s*include\s*<(?:sys/(?:wait|socket|mman|select|ioctl|un|resource|uio|times)|poll|netinet/\w+|arpa/inet|netdb|termios|spawn|syslog|pwd|grp|dlfcn|fnmatch|glob)\.h>|\b(?:fork|execl|execlp|execv|execvp|execve|pipe|sigaction|sigprocmask|kill|alarm|pause|getppid|daemon|ioctl|setpgid|fcntl|sysconf|dup2|fsync|pread|pwrite|mkfifo|symlink|setenv|sigemptyset)\s*\(`)
+// What Windows does not have: processes that fork, signals, sockets that are files. A program with any of it is built for Cygwin, a library that does them on
+// Windows. There is no sanitizer for it, so a program has to be sure to need it: a header that is nowhere else, or a function of a header for it that the
+// program does not make itself.
+var (
+	unixOnly    = regexp.MustCompile(`(?m)^\s*#\s*include\s*<(?:sys/(?:wait|socket|mman|select|ioctl|un|resource|uio|times|utsname)|poll|netinet/\w+|arpa/inet|netdb|termios|spawn|syslog|pwd|grp|dlfcn|fnmatch|glob)\.h>`)
+	unixShared  = regexp.MustCompile(`(?m)^\s*#\s*include\s*<(?:unistd|signal|fcntl|csignal)(?:\.h)?>`)
+	windowsOnly = regexp.MustCompile(`(?m)^\s*#\s*include\s*<(?:windows|conio|winsock2|direct|io|process)\.h>`)
+	unixCalls   = regexp.MustCompile(`(?:^|[^\w.>:])(fork|execl|execlp|execv|execvp|execve|pipe|sigaction|sigprocmask|kill|alarm|pause|getppid|daemon|ioctl|setpgid|fcntl|sysconf|fsync|pread|pwrite|mkfifo|symlink|sigemptyset|usleep)\s*\(`)
+	// unixInC are of headers that Windows has too, without them. In C++ other things have these names.
+	unixInC = regexp.MustCompile(`(?:^|[^\w.>:])(getline|getdelim|srandom|random|strsep|strndup|setenv|unsetenv)\s*\(`)
+)
 
 func forUnix(p Program) bool {
 	if p.Build != "" || p.Sanitizer == "thread" {
 		return false
 	}
 	b := &Built{files: p.Files, bared: map[string]string{}}
+	all, calls := "", regexp.MustCompile(`$^`)
 	for name := range p.Files {
 		if strings.HasPrefix(filepath.Ext(name), ".c") || strings.HasPrefix(filepath.Ext(name), ".h") {
-			if unix.MatchString(b.bare(name)) {
-				return true
-			}
+			all += text(b.bare(name)) + "\n"
 		}
 	}
+	switch {
+	case windowsOnly.MatchString(all):
+		return false
+	case unixOnly.MatchString(all):
+		return true
+	case unixShared.MatchString(all):
+		calls = unixCalls
+	}
+	found := calls.FindAllStringSubmatch(all, -1)
+	if p.Language == curriculum.C {
+		found = append(found, unixInC.FindAllStringSubmatch(all, -1)...)
+	}
 
-	return false
+	return slices.ContainsFunc(found, func(call []string) bool { _, own := b.defined(call[1]); return !own })
 }
 
 // betweenThreads has the compiler look for mistakes between threads. Its own library for that is not there for Windows, and race.o does it: see
@@ -190,6 +209,30 @@ func surroundings(dir string) []string {
 	}
 }
 
+// What begin, guard and ending have to know about a program is in the environment it starts with.
+const unixMark, threadsMark = "LESSON_UNIX=1", "LESSON_THREADS=1"
+
+// marks are those of a program.
+func marks(p Program) (found []string) {
+	if forUnix(p) {
+		found = append(found, unixMark)
+	}
+	if p.Sanitizer == "thread" {
+		found = append(found, threadsMark)
+	}
+
+	return found
+}
+
+// mostMB is how much memory a program may use. windows/race.c takes nine times as much beside what the program does.
+func mostMB(cmd *exec.Cmd) int {
+	if slices.Contains(cmd.Env, threadsMark) {
+		return 3 * memoryMB
+	}
+
+	return memoryMB
+}
+
 // group is a program with all that it starts.
 type group struct{ job windows.Handle }
 
@@ -238,7 +281,7 @@ func start(cmd *exec.Cmd) error {
 
 // begin puts what is started into a group of its own, and lets it go on then.
 func begin(cmd *exec.Cmd, started func() error) error {
-	most := memoryMB * 5 / 4 // guard ends it before that, and says why
+	most := mostMB(cmd) * 5 / 4 // guard ends it before that, and says why
 	if filepath.Base(cmd.Path) != program {
 		most = buildMemoryMB
 	}
@@ -342,8 +385,8 @@ func guard(cmd *exec.Cmd) func() string {
 			var now windows.JOBOBJECT_EXTENDED_LIMIT_INFORMATION
 			_ = windows.QueryInformationJobObject(g.job, windows.JobObjectExtendedLimitInformation, uintptr(unsafe.Pointer(&now)), uint32(unsafe.Sizeof(now)), nil)
 			switch {
-			case now.PeakProcessMemoryUsed > memoryMB<<20:
-				why = fmt.Sprintf("It used more than %d MB of memory.", memoryMB)
+			case now.PeakProcessMemoryUsed > uintptr(mostMB(cmd))<<20:
+				why = fmt.Sprintf("It used more than %d MB of memory.", mostMB(cmd))
 			case tick%5 == 4 && largest(cmd.Dir) > maxFileKB<<10:
 				why = tooLong
 			default:
@@ -388,13 +431,13 @@ var statuses = map[uint32]syscall.Signal{
 }
 
 // ending is the exit code, as a shell says it, and the signal that ended a program.
-func ending(state *os.ProcessState) (int, syscall.Signal) {
-	code := uint32(state.ExitCode())
+func ending(cmd *exec.Cmd) (int, syscall.Signal) {
+	code := uint32(cmd.ProcessState.ExitCode())
 	if signal, ok := statuses[code]; ok {
 		return 128 + int(signal), signal
 	}
 
-	if signal := code >> 8 & 0x7f; code > 255 && code&0xff == 0 && code < 1<<16 { // as a library for what Unix has says it
+	if signal := code >> 8 & 0x7f; slices.Contains(cmd.Env, unixMark) && code > 255 && code&0xff == 0 && code < 1<<16 { // as Cygwin says it
 		return 128 + int(signal), syscall.Signal(signal)
 	}
 
@@ -437,14 +480,18 @@ type console struct {
 	size    sync.Mutex
 	handle  windows.Handle
 	cols    int
+	unix    bool // the program was built for Cygwin
 	in, out *os.File
 }
 
 func (c *console) Read(p []byte) (int, error) { return c.out.Read(p) } //nolint:wrapcheck // an io.Reader
 
 func (c *console) WriteString(text string) (int, error) {
-	// Ctrl+D ends the input elsewhere. Here it is Ctrl+Z at the beginning of a line, with Enter.
-	return io.WriteString(c.in, strings.ReplaceAll(text, "\x04", "\x1a\r")) //nolint:wrapcheck // RunInTerminal stops then
+	if !c.unix { // Ctrl+D ends the input elsewhere. Here it is Ctrl+Z at the beginning of a line, with Enter.
+		text = strings.ReplaceAll(text, "\x04", "\x1a\r")
+	}
+
+	return io.WriteString(c.in, text) //nolint:wrapcheck // RunInTerminal stops then
 }
 
 func (c *console) resize(cols, rows int) {
@@ -509,7 +556,7 @@ func inTerminal(ctx context.Context, cmd *exec.Cmd, cols, rows int) (terminal, e
 	if err := errors.Join(err1, err2); err != nil {
 		return nil, err
 	}
-	c := &console{in: in, out: out, cols: cols}
+	c := &console{in: in, out: out, cols: cols, unix: slices.Contains(cmd.Env, unixMark)}
 	err := windows.CreatePseudoConsole(windows.Coord{X: int16(cols), Y: int16(rows)}, windows.Handle(inRead.Fd()), windows.Handle(outWrite.Fd()), 0, &c.handle)
 	_, _ = inRead.Close(), outWrite.Close() // the console has its own
 	if err == nil {

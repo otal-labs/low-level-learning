@@ -59,13 +59,13 @@ static Block **found;
 static size_t nfound;
 
 static void *(*begins)(const void *);
-static char *lowest = (char *)UINTPTR_MAX, *highest;
+static uintptr_t lowest, highest; /* upside down, or they would be pointers to blocks themselves */
 
 /* Everything that looks like an address inside of a block is taken for a pointer to it. */
 static void look(void *const *from, void *const *to, int seen) {
     for (; from < to; from++) {
         char *at = *from;
-        if (at < lowest || at >= highest) continue;
+        if ((uintptr_t)at < ~lowest || (uintptr_t)at >= ~highest) continue;
         Block *b = find(at);
         if (!b && (at = begins(at))) b = find(at);
         if (b && !b->seen) { b->seen = seen; found[nfound++] = b; }
@@ -116,7 +116,9 @@ static int theirs(void **stack, size_t n) {
 extern int main(void) __attribute__((weak));
 
 /* When main has returned, its variables are gone, though what they held still lies on the stack. After a call of exit they are not. */
+static DWORD first;
 static int inside_main(void) {
+    if (GetCurrentThreadId() != first) return 1; /* another thread called exit, and is still in the middle of its work */
     void *calls[62];
     int n = CaptureStackBackTrace(0, 62, calls, NULL);
     for (int i = 0; i < n; i++) {
@@ -124,19 +126,69 @@ static int inside_main(void) {
         RUNTIME_FUNCTION *f = RtlLookupFunctionEntry((DWORD64)calls[i], &base, NULL);
         if (f && (void *)(base + f->BeginAddress) == (void *)main) return 1;
     }
-    return 0;
+    return n == 62; /* so deep that main was not reached */
+}
+
+static char *copy;
+enum { MOST = 8 << 20 };
+
+/* Looks at memory that may go away meanwhile. */
+static void look_at(const void *from, SIZE_T size) {
+    if (!ReadProcessMemory(GetCurrentProcess(), from, copy, size < MOST ? size : MOST, &size)) return;
+    look((void **)copy, (void **)copy + size / sizeof(void *), 1);
+}
+
+/* A stack. The sanitizer may keep the variables of a function somewhere else, to see when somebody uses them after its end. Then only the address of that
+ * place is on the stack, and the place begins with a number of its own and a text that says what is where: how many, and for each where it begins, how
+ * large it is, how long its name is, and the name. */
+static void look_stack(void *const *from, void *const *to) {
+    look(from, to, 1);
+    for (; from < to; from++) {
+        uintptr_t at = (uintptr_t)*from, head[2];
+        char text[4096];
+        SIZE_T got = 0;
+        if (at < 65536 || at % 32 || at >> 47 || !ReadProcessMemory(GetCurrentProcess(), (void *)at, head, sizeof head, NULL) || head[0] != 0x41B58AB3) continue;
+        if (!ReadProcessMemory(GetCurrentProcess(), (void *)head[1], text, sizeof text - 1, &got)) continue;
+        text[got] = 0;
+        char *next = text;
+        size_t end = 0;
+        for (unsigned long n = strtoul(next, &next, 10); n; n--) {
+            size_t begin = strtoul(next, &next, 10), size = strtoul(next, &next, 10), name = strtoul(next, &next, 10);
+            if (!size || (size_t)(next - text) + name + 1 >= sizeof text) break;
+            next += name + 1;
+            if (begin + size > end) end = begin + size;
+        }
+        char *place = VirtualAlloc(NULL, end + 1, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+        if (place && ReadProcessMemory(GetCurrentProcess(), (void *)at, place, end, NULL)) look((void **)place, (void **)place + end / sizeof(void *), 1);
+        if (place) VirtualFree(place, 0, MEM_RELEASE);
+    }
+}
+
+/* The variables that a thread has for itself: those of each module, and what libraries keep under a number. */
+static void own(const char *teb, HMODULE *modules, size_t n) {
+    char **blocks_of = NULL, *slots = NULL;
+    ReadProcessMemory(GetCurrentProcess(), teb + 0x58, &blocks_of, sizeof blocks_of, NULL);
+    for (size_t i = 0; blocks_of && i < n; i++) {
+        IMAGE_NT_HEADERS *nt = (void *)((char *)modules[i] + ((IMAGE_DOS_HEADER *)modules[i])->e_lfanew);
+        DWORD at = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_TLS].VirtualAddress;
+        if (!at || modules[i] == sanitizer) continue;
+        IMAGE_TLS_DIRECTORY *tls = (void *)((char *)modules[i] + at);
+        char *block = NULL;
+        if (ReadProcessMemory(GetCurrentProcess(), blocks_of + *(DWORD *)tls->AddressOfIndex, &block, sizeof block, NULL) && block)
+            look_at(block, tls->EndAddressOfRawData - tls->StartAddressOfRawData + tls->SizeOfZeroFill);
+    }
+    look_at(teb + 0x1480, 64 * sizeof(void *));
+    if (ReadProcessMemory(GetCurrentProcess(), teb + 0x1780, &slots, sizeof slots, NULL) && slots) look_at(slots, 1024 * sizeof(void *));
 }
 
 /* What only another thread holds is not lost. It is stopped while its stack is copied and not for the look, since it may have a lock that the look needs. */
-static void threads(void) {
-    enum { MOST = 8 << 20 };
-    char *copy = VirtualAlloc(NULL, MOST, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-    if (!copy) return;
+static void threads(HMODULE *modules, size_t n) {
+    LONG(NTAPI *ask)(HANDLE, int, void *, ULONG, ULONG *) = (void *)GetProcAddress(GetModuleHandleA("ntdll.dll"), "NtQueryInformationThread");
     HANDLE all = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
     THREADENTRY32 t = {.dwSize = sizeof t};
     for (BOOL more = all != INVALID_HANDLE_VALUE && Thread32First(all, &t); more; more = Thread32Next(all, &t)) {
         if (t.th32OwnerProcessID != GetCurrentProcessId() || t.th32ThreadID == GetCurrentThreadId()) continue;
-        HANDLE thread = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT, FALSE, t.th32ThreadID);
+        HANDLE thread = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, t.th32ThreadID);
         if (!thread) continue;
         if (SuspendThread(thread) != (DWORD)-1) {
             _Alignas(16) CONTEXT now = {.ContextFlags = CONTEXT_FULL};
@@ -149,13 +201,27 @@ static void threads(void) {
                 if (!ReadProcessMemory(GetCurrentProcess(), stack, copy, size < MOST ? size : MOST, &size)) size = 0;
             }
             ResumeThread(thread);
-            if (known) look((void **)&now.Rax, (void **)&now.Rip, 1);
-            look((void **)copy, (void **)copy + size / sizeof(void *), 1);
+            if (known) look_stack((void **)&now.Rax, (void **)&now.Rip);
+            look_stack((void **)copy, (void **)copy + size / sizeof(void *));
+            struct { LONG ended; char *teb; void *rest[5]; } basic = {0};
+            if (ask && ask(thread, 0, &basic, sizeof basic, NULL) >= 0 && basic.teb) own(basic.teb, modules, n);
         }
         CloseHandle(thread);
     }
     if (all != INVALID_HANDLE_VALUE) CloseHandle(all);
-    VirtualFree(copy, 0, MEM_RELEASE);
+}
+
+/* What the libraries note for a thread, under a number that only the thread itself can ask for. Nobody can lose it. */
+static int of_library(void *at) {
+    void *stack[5];
+    int thread;
+    char name[64];
+    size_t n = allocated(at, stack, 5, &thread);
+    for (size_t i = 1; i < n; i++) {
+        describe(stack[i], "%f", name, sizeof name);
+        if (!strncmp(name, "__mingw", 7) || !strncmp(name, "std::__1::thread::thread", 24)) return 1;
+    }
+    return 0;
 }
 
 static void leaks(void) {
@@ -169,21 +235,38 @@ static void leaks(void) {
     fflush(NULL);
     found = VirtualAlloc(NULL, sizeof *found * PLACES / 2, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     if (!found || !K32EnumProcessModules(GetCurrentProcess(), modules, sizeof modules, &size)) return;
+    lowest = 0, highest = UINTPTR_MAX;
     for (size_t i = 0; i < PLACES; i++) {
         if (!blocks[i].at || blocks[i].at == GONE) continue;
-        char *from = blocks[i].at, *to = from + blocks[i].size + 1;
-        if (from < lowest) lowest = from;
-        if (to > highest) highest = to;
+        uintptr_t from = (uintptr_t)blocks[i].at, to = from + blocks[i].size + 1;
+        if (from < ~lowest) lowest = ~from;
+        if (to > ~highest) highest = ~to;
     }
-    for (size_t i = 0; i < size / sizeof *modules && i < 256; i++)
+    size_t n_modules = size / sizeof *modules < 256 ? size / sizeof *modules : 256;
+    for (size_t i = 0; i < n_modules; i++)
         if (modules[i] != sanitizer) globals(modules[i]);
     if (inside_main()) {
         ULONG_PTR low, high;
         GetCurrentThreadStackLimits(&low, &high);
-        look((void **)__builtin_frame_address(0), (void **)high, 1);
+        look_stack((void **)__builtin_frame_address(0), (void **)high);
     }
-    threads();
+    copy = VirtualAlloc(NULL, MOST, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    if (!copy) return;
+    own((char *)NtCurrentTeb(), modules, n_modules);
+    for (DWORD i = 0; i < 1024; i++) { /* an exception that is being handled is under one of these */
+        void *value = FlsGetValue(i);
+        look(&value, &value + 1, 1);
+    }
+    threads(modules, n_modules);
     follow(1);
+    for (size_t i = 0, most = 2000; i < PLACES && most; i++) {
+        if (!blocks[i].at || blocks[i].at == GONE || blocks[i].seen) continue;
+        most--;
+        if (!of_library(blocks[i].at)) continue;
+        blocks[i].seen = 1;
+        found[nfound++] = &blocks[i];
+        follow(1);
+    }
     for (size_t i = 0; i < PLACES; i++) {
         if (!blocks[i].at || blocks[i].at == GONE || blocks[i].seen == 1) continue;
         int seen = blocks[i].seen;
@@ -230,16 +313,16 @@ static void *(*poisoned)(void *, size_t);
 static void (*bad_read)(void *, size_t), (*bad_write)(void *, size_t);
 
 static void reads(const void *at, size_t size) {
-    if (size && poisoned((void *)at, size)) bad_read((void *)at, size);
+    if (size && poisoned && poisoned((void *)at, size)) bad_read((void *)at, size);
 }
 
 static void writes(void *at, size_t size) {
-    if (size && poisoned(at, size)) bad_write(at, size);
+    if (size && poisoned && poisoned(at, size)) bad_write(at, size);
 }
 
 static size_t upto(const char *text, size_t most) {
     size_t n = 0;
-    while (n < most && !poisoned((void *)(text + n), 1) && text[n]) n++;
+    while (n < most && !(poisoned && poisoned((void *)(text + n), 1)) && text[n]) n++;
     return n < most ? n + 1 : n;
 }
 
@@ -288,25 +371,70 @@ static size_t (*fread_)(void *, size_t, size_t, FILE *);
 static int (*fputs_)(const char *, FILE *), (*puts_)(const char *);
 static char *(*fgets_)(char *, int, FILE *);
 
+/* A long double has 80 bits for this compiler and 64 for the C library, so it gets a double. */
+typedef struct { char format[1024]; uint64_t args[64]; double read[64]; long double *to[64]; int changed; } Shorter;
+
+static void shorten(Shorter *s, const char **format, va_list *args, int scans) {
+    const char *f = *format;
+    const uint64_t *from = (const uint64_t *)*args, *next = from;
+    size_t n = strlen(f);
+    s->changed = 0;
+    if (!strchr(f, 'L') || n >= sizeof s->format) return;
+    char *out = s->format;
+    while (*f) {
+        if (*f != '%') { *out++ = *f++; continue; }
+        Part p;
+        const char *end = part(f + 1, &p, &next, scans);
+        size_t at = (size_t)(next - from);
+        if (at >= 60) return;
+        int wide = p.kind && strchr("aefgAEFG", p.kind) && memchr(f, 'L', (size_t)(end - f));
+        for (; f < end; f++)
+            if (*f != 'L' || !wide) *out++ = *f;
+            else if (scans) *out++ = 'l';
+        if (p.kind == '%' || !p.kind || (scans && p.star)) continue;
+        next++;
+        if (!wide) continue;
+        s->to[at] = (long double *)from[at];
+        s->changed = 1;
+        if (!scans) s->read[at] = (double)*s->to[at];
+    }
+    *out = 0;
+    size_t used = (size_t)(next - from);
+    if (!s->changed || used > 60) { s->changed = 0; return; }
+    for (size_t i = 0; i < used; i++) {
+        s->args[i] = from[i];
+        if (!s->to[i]) continue;
+        if (scans) s->args[i] = (uint64_t)&s->read[i];
+        else memcpy(&s->args[i], &s->read[i], sizeof(double));
+    }
+    *format = s->format;
+    *args = (va_list)s->args;
+}
+
 static int our_vfprintf(uint64_t options, FILE *to, const char *format, void *locale, va_list args) {
+    Shorter s = {0};
     prints(format, (const uint64_t *)args);
+    if (format) shorten(&s, &format, &args, 0);
     return vfprintf_(options, to, format, locale, args);
 }
 
 static int our_vsprintf(uint64_t options, char *to, size_t size, const char *format, void *locale, va_list args) {
+    Shorter s = {0};
     prints(format, (const uint64_t *)args);
+    if (format) shorten(&s, &format, &args, 0);
     int n = vsprintf_(options, to, size, format, locale, args);
     if (to && n >= 0) writes(to, (size_t)n + 1 < size ? (size_t)n + 1 : size);
     return n;
 }
 
-static void stored(const char *f, const uint64_t *args, int before, int filled) {
+static void stored(uint64_t options, const char *f, const uint64_t *args, int before, int filled) {
     while ((f = strchr(f, '%'))) {
         Part p;
         f = part(f + 1, &p, &args, 1);
         if (p.kind == '%' || !p.kind || p.star) continue;
         void *to = (void *)*args++;
         int text = p.kind == 's' || p.kind == '[';
+        if (options & 1 && (text || p.kind == 'c')) args++; /* scanf_s gets the size behind it */
         if (before) {
             size_t size = p.kind == 'c' ? (p.most == SIZE_MAX ? 1 : p.most) : text ? 1 : (size_t)p.size;
             if ((uintptr_t)to < 65536) *(volatile char *)to = 0; /* the library would say nothing */
@@ -317,18 +445,33 @@ static void stored(const char *f, const uint64_t *args, int before, int filled) 
     }
 }
 
+static void lengthen(Shorter *s, int filled) {
+    for (int i = 0; s->changed && i < 64 && filled > 0; i++)
+        if (s->to[i] && i < filled) *s->to[i] = s->read[i];
+}
+
 static int our_vfscanf(uint64_t options, FILE *from, const char *format, void *locale, va_list args) {
-    stored(format, (const uint64_t *)args, 1, 0);
+    stored(options, format, (const uint64_t *)args, 1, 0);
+    Shorter s = {0};
+    const char *given = format;
+    va_list first = args;
+    shorten(&s, &format, &args, 1);
     int n = vfscanf_(options, from, format, locale, args);
-    stored(format, (const uint64_t *)args, 0, n);
+    lengthen(&s, n);
+    stored(options, given, (const uint64_t *)first, 0, n);
     return n;
 }
 
 static int our_vsscanf(uint64_t options, const char *from, size_t size, const char *format, void *locale, va_list args) {
     if (from) reads(from, upto(from, size));
-    stored(format, (const uint64_t *)args, 1, 0);
+    stored(options, format, (const uint64_t *)args, 1, 0);
+    Shorter s = {0};
+    const char *given = format;
+    va_list first = args;
+    shorten(&s, &format, &args, 1);
     int n = vsscanf_(options, from, size, format, locale, args);
-    stored(format, (const uint64_t *)args, 0, n);
+    lengthen(&s, n);
+    stored(options, given, (const uint64_t *)first, 0, n);
     return n;
 }
 
@@ -418,6 +561,7 @@ __attribute__((constructor(101))) static void start(void) {
     DWORD mode;
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
     _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+    first = GetCurrentThreadId();
     signal(SIGABRT, aborted);
     ULONG spare = 256 * 1024; /* for who says that the stack is full */
     SetThreadStackGuarantee(&spare);
@@ -426,15 +570,15 @@ __attribute__((constructor(101))) static void start(void) {
         if (i || !GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), &mode)) _setmode(i, _O_BINARY); /* a key Enter is two characters */
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
-    setvbuf(stdout, NULL, _IONBF, 0);
+    if (GetFileType(GetStdHandle(STD_OUTPUT_HANDLE)) != FILE_TYPE_DISK) setvbuf(stdout, NULL, _IONBF, 0);
 
     app = GetModuleHandleA(NULL);
     sanitizer = GetModuleHandleA("libclang_rt.asan_dynamic-x86_64.dll");
+    between(app), between(GetModuleHandleA("libc++.dll"));
     if (!sanitizer) return;
     poisoned = (void *)GetProcAddress(sanitizer, "__asan_region_is_poisoned");
     bad_read = (void *)GetProcAddress(sanitizer, "__asan_report_load_n");
     bad_write = (void *)GetProcAddress(sanitizer, "__asan_report_store_n");
-    if (poisoned && bad_read && bad_write) between(app), between(GetModuleHandleA("libc++.dll"));
     hooks = (void *)GetProcAddress(sanitizer, "__sanitizer_install_malloc_and_free_hooks");
     allocated = (void *)GetProcAddress(sanitizer, "__asan_get_alloc_stack");
     describe = (void *)GetProcAddress(sanitizer, "__sanitizer_symbolize_pc");

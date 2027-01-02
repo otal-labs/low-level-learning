@@ -43,7 +43,7 @@ interface. `internal/voice` gets the tutor as a function. `main.go` binds the se
 - **What depends on the system is in files of its own,** `system_linux.go`, `system_darwin.go` and `system_windows.go` (or the same endings on another
   name), with the same few functions in each. `system_unix.go` is for what Linux and macOS share. Everything else has to compile on all three:
   `GOOS=windows go vet ./...` and `GOOS=darwin go vet ./...` say so. A program in `tools.json` names its system in `for`, and a part without one for this computer is not offered.
-- **No Python,** neither at run time nor in the build.
+- **No Python,** neither at run time nor in the build. Only lldb in the kit for Windows brings the library of one along.
 - **Tools and models are pinned** by URL and SHA-256 in `tools.json` and never looked up on `PATH`. Two programs belong to
   the learner and are not ours to ship: the compiler, used from `/usr/bin`, and Claude Code, whose path is a setting.
 - **No cgo.**
@@ -146,7 +146,8 @@ ThreadSanitizer cannot be used together with AddressSanitizer. A lesson about th
 
 ## Windows
 
-The compiler and the tools come with the app, in the folder `kit` beside it. `scripts/kit.ts` puts it together in every build, from pinned archives. Why it is so is in
+The compiler and the tools come with the app, in the folder `kit` beside it. `bun run kit` (`scripts/kit.ts`) puts it together from pinned archives, on Linux. The release does that by
+itself. Do it before you build for Windows, or the app has no compiler and says so when a program is run. Why it is so is in
 [DECISIONS.md](DECISIONS.md), number 19.
 
 - **The compiler** is clang, from llvm-mingw, with clangd, make, CMake and lldb. `internal/toolchain/system_windows.go` has what is different there.
