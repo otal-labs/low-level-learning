@@ -114,7 +114,7 @@ const plain =
 const everyday =
   "windows windowsx bcrypt commctrl commdlg dbghelp dwmapi icmpapi initguid iphlpapi knownfolders lmcons mmsystem mstcpip objbase psapi richedit setupapi shellapi shlobj shlwapi synchapi timeapi tlhelp32 userenv uxtheme versionhelpers wincrypt winhttp wininet winsock2 winspool ws2tcpip wtsapi32 xinput";
 const libraries =
-  "advapi32 bcrypt c++ c++abi c++experimental comctl32 comdlg32 crypt32 dbghelp dwmapi gdi32 imm32 iphlpapi kernel32 m mingw32 mingwex moldname msimg32 msvcrt mswsock ntdll ole32 oleaut32 psapi pthread rpcrt4 setupapi shell32 shlwapi ucrt ucrtbase unwind user32 userenv uuid uxtheme version winhttp wininet winmm winpthread winspool ws2_32 wtsapi32 xinput";
+  "advapi32 bcrypt c++ c++abi c++experimental comctl32 comdlg32 crypt32 dbghelp dwmapi gdi32 imm32 iphlpapi kernel32 m mingw32 mingwex moldname msimg32 msvcrt mswsock ntdll ole32 oleaut32 psapi pthread rpcrt4 setupapi shell32 shlwapi synchronization ucrt ucrtbase unwind user32 userenv uuid uxtheme version winhttp wininet winmm winpthread winspool ws2_32 wtsapi32 xinput";
 const headers = new Map(readdirSync(join(from, "include")).map((name) => [name.toLowerCase(), name])); // they include each other in any case
 const wanted = new Set<string>();
 function want(name: string) {
@@ -173,6 +173,12 @@ copyFileSync("windows/SOURCES.txt", join(licences, "SOURCES.txt"));
 for (const name of readdirSync(join(unix, "usr/share/doc")))
   for (const file of readdirSync(join(unix, "usr/share/doc", name)))
     if (/^(COPYING|LICEN[CS]E|CYGWIN_LICENSE|AUTHORS)/.test(file)) cpSync(join(unix, "usr/share/doc", name, file), join(licences, name, file));
+
+// A library can ask for another one by itself, and then a program only fails where it is used.
+for (const folder of ["lib", "x86_64-w64-mingw32/lib"])
+  for (const file of readdirSync(join(staging, folder), { recursive: true, encoding: "utf8" }).filter((name) => /\.[ao]$/.test(name)))
+    for (const [, name] of readFileSync(join(staging, folder, file), "latin1").matchAll(/DEFAULTLIB:"?([\w-]+)/gi))
+      if (!linked.has(name!.toLowerCase())) throw new Error(`${file} needs the library ${name}, which is left out`);
 
 writeFileSync(join(staging, "made"), made);
 rmSync(kit, { recursive: true, force: true });

@@ -75,7 +75,7 @@ static LRESULT CALLBACK answer(HWND w, UINT m, WPARAM a, LPARAM b) { return DefW
 int main(void) {
     WSADATA net;
     WNDCLASSA look = {.lpfnWndProc = answer, .lpszClassName = "lesson", .hbrBackground = CreateSolidBrush(RGB(1, 2, 3))};
-    INITCOMMONCONTROLSEX controls = {sizeof controls, ICC_STANDARD_CLASSES};
+    INITCOMMONCONTROLSEX controls = {sizeof controls, ICC_WIN95_CLASSES};
     int ok = WSAStartup(MAKEWORD(2, 2), &net) == 0 && RegisterClassA(&look) && InitCommonControlsEx(&controls);
     HWND window = CreateWindowA("lesson", "A window", WS_OVERLAPPEDWINDOW, 0, 0, 200, 100, NULL, NULL, NULL, NULL);
     HWND button = CreateWindowA("BUTTON", "Press", WS_CHILD, 0, 0, 50, 20, window, NULL, NULL, NULL);
