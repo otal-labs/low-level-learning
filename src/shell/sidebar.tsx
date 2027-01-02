@@ -21,7 +21,7 @@ import { useKept } from "../lib/kept";
 import { useMore } from "../lib/more";
 import type { StageProgress, Summary } from "../mygo";
 import { Cell } from "../progress/cells";
-import { UpdateReady } from "../settings/updates";
+import { UpdateIcon } from "../settings/updates";
 import { onCloseAutoFocus } from "./focus";
 import { Hint } from "./hint";
 import { ctrl } from "../lib/keys";
@@ -77,11 +77,11 @@ export function Sidebar() {
       <button type="button" aria-label="More below" tabIndex={-1} onClick={down} className={cn("mx-2.5 flex h-6 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-100 hover:bg-accent hover:text-foreground", !more && "invisible")}>
         <ChevronDown className="size-4" />
       </button>
-      <div className="shrink-0 px-2.5 pt-1 pb-2.5">
-        <UpdateReady />
+      <div className="flex shrink-0 items-center gap-1 px-2.5 pt-1 pb-2.5">
         <button type="button" className={cn(row, "font-medium")} onClick={go(() => app.set({ settingsPart: "tutor" }))}>
           <Settings className="size-4" /> Settings
         </button>
+        <UpdateIcon />
       </div>
     </nav>
   );

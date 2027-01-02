@@ -4,7 +4,7 @@ Each release shows its section here, and the build takes it from here.
 
 ## 0.1.11
 
-- **You see an update coming:** a ring at the foot of the sidebar fills while it is downloaded, and turns while it is unpacked.
+- **You see an update coming:** the icon beside Settings turns while the app looks for one, has a ring while it is downloaded, and a tick when it is ready. Click it to check or to restart.
 
 ## 0.1.10
 

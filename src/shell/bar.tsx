@@ -15,7 +15,7 @@ import {
 import { chooseLanguage, closePanel, work } from "../editor/work";
 import { Place } from "../lesson/place";
 import { app, findLesson, languageNames, languages } from "../lib/app";
-import { UpdateReady } from "../settings/updates";
+import { UpdateIcon } from "../settings/updates";
 import { named, type PanelId, panels } from "./arrangement";
 import { onCloseAutoFocus } from "./focus";
 import { Hint } from "./hint";
@@ -36,7 +36,7 @@ export function Bar() {
         <>
           <SidebarButton />
           <Mark className="mr-2 size-6" />
-          <UpdateReady short />
+          <UpdateIcon news />
         </>
       )}
       <Hint label="Close the lesson">

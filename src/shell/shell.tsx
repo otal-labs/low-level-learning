@@ -12,7 +12,7 @@ import { ThemeEditor } from "../theme/editor";
 import { startThemes, themes } from "../theme/theme";
 import { Find } from "../find/find";
 import { Settings } from "../settings/settings";
-import { UpdateReady, watchUpdates } from "../settings/updates";
+import { UpdateIcon, watchUpdates } from "../settings/updates";
 import { watchTime } from "../stats/clock";
 import { watchSystem } from "../system/system";
 import { Bar, SidebarButton } from "./bar";
@@ -103,7 +103,7 @@ export function Shell() {
               <span className="absolute top-3 left-3 z-20 flex items-center gap-2">
                 <SidebarButton />
                 <Mark className="size-6" />
-                <UpdateReady short />
+                <UpdateIcon news />
               </span>
             )}
             <div className="min-h-0 flex-1">
