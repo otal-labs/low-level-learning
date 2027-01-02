@@ -224,9 +224,10 @@ func marks(p Program) (found []string) {
 	return found
 }
 
-// mostMB is how much memory a program may use. windows/race.c takes nine times as much beside what the program does.
+// mostMB is how much memory a program may use. windows/race.c takes nine times as much beside what the program does, and for a program of Unix memory
+// counts that it only asked for, as a lesson does with a gigabyte.
 func mostMB(cmd *exec.Cmd) int {
-	if slices.Contains(cmd.Env, threadsMark) {
+	if slices.Contains(cmd.Env, threadsMark) || slices.Contains(cmd.Env, unixMark) {
 		return 3 * memoryMB
 	}
 
