@@ -2,6 +2,13 @@
 
 Each release shows its section here, and the build takes it from here.
 
+## 0.1.9
+
+- **On Windows the app needs nothing else any more.** The compiler and the tools are in it. There is nothing to set up, no question for an administrator and no restart, and WSL is not
+  used. Mistakes with memory, memory that was never freed and threads that get in each other's way are found as on Linux, and the lessons about processes, signals and sockets run too.
+- **The terminal on Windows** has the compiler, make, CMake and the debugger lldb.
+- If you set up the Linux system of version 0.1.8, it is not used any more. Removing the app removes it, or type `wsl --unregister LowLevelLearning`.
+
 ## 0.1.8
 
 - **The line under the message box** says that the tutor can be wrong.

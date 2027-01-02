@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -19,6 +20,12 @@ import (
 // help is the real clangd, where the learner or LIVE_TOOLS (a folder laid out like the app's own) has it.
 func help(t *testing.T) *Help {
 	t.Helper()
+	if toolchain.Clangd != "" {
+		h := &Help{Exe: func(context.Context) (string, error) { return toolchain.Clangd, nil }, Log: filepath.Join(t.TempDir(), "live.log")}
+		t.Cleanup(h.Close)
+
+		return h
+	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		t.Fatal(err)
@@ -110,7 +117,7 @@ func TestTheSameWordsAsRun(t *testing.T) {
 			}
 			b.Close()
 			want := regexp.MustCompile("`([^`]+)`").ReplaceAllString(b.Plain, "‘$1’")
-			if curriculum.OnMac && test.name == "semicolon between braces" {
+			if runtime.GOOS != "linux" && test.name == "semicolon between braces" {
 				t.Skip("both are right, and Run names the line above")
 			}
 			if test.own != "" {
@@ -247,8 +254,12 @@ func TestAnswersWhileTyping(t *testing.T) {
 		return one(curriculum.C, "#include <stdio.h>\n#include <math.h>\nstruct bike { int wheels; };\nint add(int a, int b) { return a + b; }\nint main(void) {\n    struct bike b = {2};\n\n"+line+"\n}\n")
 	}
 	printf := "int printf(const char *format, ...)"
-	if curriculum.OnMac {
+	if curriculum.OnMac() {
 		printf = "int printf(const char *, ...)"
+	}
+	takes := printf
+	if runtime.GOOS == "windows" {
+		printf, takes = "int printf(const char *_Format, ...)", "int printf(const char *Format, ...)"
 	}
 	if a, err := h.About(t.Context(), writing("add(1, b.wheels);"), Place{"main.c", 8, 2}); err != nil || a.Code != "int add(int a, int b)" {
 		t.Errorf("add is %+v %v", a, err)
@@ -261,7 +272,7 @@ func TestAnswersWhileTyping(t *testing.T) {
 		t.Errorf("add takes %+v, now %d, %v", ways, parameter, err)
 	}
 	ways, _, parameter, err = h.Takes(t.Context(), writing("printf(\"\", "), Place{"main.c", 8, 12})
-	if err != nil || len(ways) != 1 || ways[0].Label != printf || parameter != 1 || ways[0].Label[ways[0].Parameters[1][0]:ways[0].Parameters[1][1]] != "..." {
+	if err != nil || len(ways) != 1 || ways[0].Label != takes || parameter != 1 || ways[0].Label[ways[0].Parameters[1][0]:ways[0].Parameters[1][1]] != "..." {
 		t.Errorf("printf takes %+v, now %d, %v", ways, parameter, err)
 	}
 	names, err := h.Names(t.Context(), writing("b."), Place{"main.c", 8, 3})

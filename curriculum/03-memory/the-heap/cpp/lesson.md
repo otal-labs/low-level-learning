@@ -102,7 +102,7 @@ that should be.
 
 `new int[n]` goes with `delete[]`, and `new int(7)` goes with `delete`. Mix them up and you have undefined behaviour:
 
-```cpp crash mac=run
+```cpp crash mac=run windows=run
 int main() {
     int* p = new int[10];
     delete p;
@@ -114,6 +114,7 @@ ERROR: AddressSanitizer: alloc-dealloc-mismatch (operator new [] vs operator del
 ```
 
 <!-- mac: the sanitizer does not look for this, so the program runs to its end. The warning when it compiles is all you get. -->
+<!-- windows: the sanitizer does not look for this, so the program runs to its end. The warning when it compiles is all you get. -->
 
 GCC warns about this one when it compiles. In larger programs, where the `new` and the `delete` are in different files,
 it cannot.

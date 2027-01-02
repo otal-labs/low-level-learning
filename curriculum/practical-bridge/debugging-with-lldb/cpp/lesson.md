@@ -10,6 +10,7 @@ knows the short name. (Without a number you get version 18. It crashes itself wh
 something, and that is half of this lesson.) If you have only gdb, follow along with the table below.
 
 <!-- mac: lldb came with the compiler, and nothing has to be installed. -->
+<!-- windows: lldb came with the app. Press **Open the terminal** above, and nothing has to be installed. -->
 
 ## Ten bolts are missing
 

@@ -140,6 +140,7 @@ front of both lines. Build the program with two more flags: `-fno-inline-functio
 `-fno-omit-frame-pointer` lets `perf` follow who called whom.)
 
 <!-- mac: there is no `perf`. `sample words 5` in a second terminal looks at the running program for five seconds and prints the same kind of list. -->
+<!-- windows: there is no `perf`. Read the list here, and measure with a clock in the program, as above. -->
 
 ## Self and total
 

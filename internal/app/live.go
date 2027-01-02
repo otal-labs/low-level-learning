@@ -4,31 +4,20 @@ import (
 	"context"
 
 	"github.com/otal-labs/low-level-learning/curriculum"
-	"github.com/otal-labs/low-level-learning/internal/distro"
 	"github.com/otal-labs/low-level-learning/internal/live"
 	"github.com/otal-labs/low-level-learning/internal/toolchain"
 	"github.com/otal-labs/low-level-learning/internal/tools"
 )
 
 // Live says something about code while it is being written. Every call fails without the download, and the page then does without it.
-type Live struct{ help helper }
-
-// helper is live.Help, or the distro.Machine that has one.
-type helper interface {
-	Mistakes(ctx context.Context, c live.Code) ([]toolchain.Diagnostic, error)
-	About(ctx context.Context, c live.Code, at live.Place) (live.About, error)
-	Takes(ctx context.Context, c live.Code, at live.Place) (ways []live.Signature, way, parameter int, err error)
-	Names(ctx context.Context, c live.Code, at live.Place) ([]live.Name, error)
-	Close()
-}
+type Live struct{ help *live.Help }
 
 // newLive starts nothing: clangd starts with the first question.
-func newLive(files *tools.Store, log string, away *distro.Machine) *Live {
-	if away != nil {
-		return &Live{help: away}
-	}
-
+func newLive(files *tools.Store, log string) *Live {
 	return &Live{help: &live.Help{Log: log, Exe: func(ctx context.Context) (string, error) {
+		if toolchain.Clangd != "" {
+			return toolchain.Clangd, nil
+		}
 		paths, err := files.Paths(ctx, tools.Live)
 
 		return paths["clangd"], err

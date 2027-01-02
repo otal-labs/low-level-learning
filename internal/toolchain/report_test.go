@@ -42,7 +42,7 @@ func TestReportsPointAtTheLearnersLines(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			if curriculum.OnMac && name == "leak" {
+			if curriculum.OnMac() && name == "leak" {
 				t.Skip("Apple's compiler does not look for it")
 			}
 			b, err := Build(t.Context(), Program{Language: c.language, Sanitizer: c.sanitizer, Files: map[string]string{"main." + string(c.language): c.code}})
@@ -112,12 +112,23 @@ func TestACheckSaysWhatStoppedTheProgram(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			if curriculum.OnMac && (strings.HasSuffix(c.want, "hold each other.") || name == "use after free beside threads" || name == "two orders of locks" || strings.HasPrefix(name, "division in") && runtime.GOARCH == "arm64") {
+			if curriculum.OnMac() && (strings.HasSuffix(c.want, "hold each other.") || name == "use after free beside threads" || name == "two orders of locks" || strings.HasPrefix(name, "division in") && runtime.GOARCH == "arm64") {
 				t.Skip("Apple's compiler does not look for what was never freed, nor beside threads for the order of locks and what was freed, and its processor divides by zero without a word")
+			}
+			if runtime.GOOS == "windows" {
+				if name == "two orders of locks" { // it tells of the later one first
+					c.want = strings.NewReplacer("In line 5", "In line 9", "is in line 9", "is in line 5").Replace(c.want)
+				}
+				if name == "use after free beside threads" || name == "waits for ever" {
+					t.Skip("nobody there looks for what was freed beside threads, and a program for Cygwin waits in another way")
+				}
+				if name == "an array too large" {
+					c.want = "The stack is full. Is a local array too large for it?" // and there is none left to say where
+				}
 			}
 			if isClang {
 				c.want = strings.Replace(c.want, "-16843010", "-1431655766", 1)
-				if curriculum.OnMac && name == "thread not joined" {
+				if runtime.GOOS != "linux" && name == "thread not joined" {
 					c.want = "`std::terminate` ended the program. Is a `std::thread` neither joined nor detached?"
 				}
 				if name == "pointer without a value" {

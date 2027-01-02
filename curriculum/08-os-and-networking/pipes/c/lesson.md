@@ -5,6 +5,8 @@ one small number, and a file on the disk would need a name, cleaning up, and a w
 two processes that run at the same time there is something better: a **pipe**. One end takes bytes in, at the other
 end they come out in the same order.
 
+<!-- windows: the system has other functions for this. What you run here is built with Cygwin, a library that came with the app and has those of Unix. Nothing looks for mistakes with memory in such a program. -->
+
 ## Two descriptors
 
 ```c run

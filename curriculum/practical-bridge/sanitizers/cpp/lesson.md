@@ -23,6 +23,7 @@ reports their line numbers. These are the ones you should know:
 | ThreadSanitizer | `thread` | two threads that touch the same thing without a rule |
 
 <!-- mac: Apple's compiler has all of them but the LeakSanitizer. `gcc` and `g++` are only other names for it there, and its messages have other words than the ones shown here. -->
+<!-- windows: `gcc` and `g++` are other names for the compiler clang in the terminal of the app, and its messages have other words than the ones shown here. What is never freed, and what two threads do at once, is found by parts of this app, so only programs that were built here are checked for it. -->
 
 `_GLIBCXX_ASSERTIONS` is no sanitizer. It switches on checks inside the standard library, such as the index of a
 vector.
@@ -106,7 +107,7 @@ and those hit the red zone.
 
 The second blind spot is a vector with spare room:
 
-```cpp run mac=crash
+```cpp run mac=crash windows=crash
 #include <iostream>
 #include <vector>
 
@@ -125,6 +126,7 @@ around it. There is one more switch, `-D_GLIBCXX_SANITIZE_VECTOR`. With it, the 
 in use, and the report says `container-overflow`. Then all your files have to be compiled with it.
 
 <!-- mac: the vector always tells the sanitizer, so this program is stopped with `container-overflow`. What checks an index there is `-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG`. -->
+<!-- windows: the vector always tells the sanitizer, so this program is stopped with `container-overflow`. What checks an index there is `-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG`. -->
 
 ## Undefined behaviour
 

@@ -5,6 +5,8 @@ You know `fopen`, `fprintf` and `fclose`. They are made of something simpler. Th
 the world goes through them: files, the terminal, pipes to other programs, and connections to the other side of the
 earth. Learn them once, and the rest of this stage is variations.
 
+<!-- windows: the system has other functions for this. What you run here is built with Cygwin, a library that came with the app and has those of Unix. Nothing looks for mistakes with memory in such a program. -->
+
 ## A number for an open file
 
 ```c run

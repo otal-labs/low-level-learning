@@ -5,6 +5,8 @@ tunnel. The server sits in `read` and waits for them, and a hundred others wait 
 do, and still nobody is served. Almost everything that a server does is waiting. The question of this lesson is how to
 wait for many at once.
 
+<!-- windows: the system has other functions for this. What you run here is built with Cygwin, a library that came with the app and has those of Unix. Nothing looks for mistakes with memory in such a program. -->
+
 ## Three ways
 
 | Way | Good | Bad |

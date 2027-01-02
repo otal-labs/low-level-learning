@@ -185,7 +185,7 @@ func example(t *testing.T, language curriculum.Language, sanitizer string, e cur
 		return
 	}
 	warned := len(b.Diagnostics) > 0
-	if curriculum.OnMac && warned && (strings.Contains(b.Diagnostics[0].Message, "non-virtual destructor") || strings.Contains(b.Diagnostics[0].Message, "allocated with 'new[]'")) {
+	if curriculum.System != "" && warned && (strings.Contains(b.Diagnostics[0].Message, "non-virtual destructor") || strings.Contains(b.Diagnostics[0].Message, "allocated with 'new[]'")) {
 		warned = false // that is what the lesson says in place of the report that only others get
 	}
 	if !b.OK || e.Expect == curriculum.Runs && warned {

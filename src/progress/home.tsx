@@ -11,7 +11,6 @@ import type { Language, LessonProgress, StageProgress } from "../mygo";
 import { chosen } from "../editor/work";
 import { TitleBytes } from "../lesson/title";
 import { StatsButton } from "../stats/stats";
-import { Programs } from "../system/system";
 import { Cells } from "./cells";
 import { Byte } from "./tick";
 
@@ -54,7 +53,6 @@ function Stages({ stages }: { stages: StageProgress[] }) {
   return (
     <div className="middle-700 px-6 select-none pt-[clamp(60px,8vh,72px)] pb-12 [@media(max-height:820px)]:pt-9">
       {next ? <GoOn next={next} language={now.next!.language} stages={stages} first={now.first} /> : <h1 className="text-[30px] font-[640] tracking-[-0.024em]">You finished every stage</h1>}
-      <Programs className="mt-5 rounded-3xl bg-sunken px-5 py-4" />
       <LookAgain />
       <Course stages={stages} />
       <section aria-label="Stages" className="mt-5">

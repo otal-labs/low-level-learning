@@ -4,6 +4,8 @@ A pipe connects two processes with a common parent. A browser and a web server h
 different continents. They need a way to find each other first. After that, they do what you know: `read` and `write`
 on a descriptor, in a loop. The new part is only the meeting. The end of such a connection is called a **socket**.
 
+<!-- windows: the system has other functions for this. What you run here is built with Cygwin, a library that came with the app and has those of Unix. Nothing looks for mistakes with memory in such a program. -->
+
 ## Who calls whom
 
 As with a telephone, the two sides are not equal. One waits beside the phone, and is called the **server**. The other

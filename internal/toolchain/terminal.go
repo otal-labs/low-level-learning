@@ -4,12 +4,22 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"strings"
 	"syscall"
 	"time"
-
-	"github.com/creack/pty"
 )
+
+// terminal is the screen of a program and its keyboard.
+type terminal interface {
+	io.ReadCloser
+	io.StringWriter
+	resize(cols, rows int)
+	// ended is called when the program has. What it printed can still be read, and then Read fails.
+	ended()
+	// printed is the text of the program in what Read gave.
+	printed(read string) string
+}
 
 const (
 	// maxTerminal is what a program may print into a terminal, a hundred thousand short lines.
@@ -41,19 +51,16 @@ type Ended struct {
 // and once more after the end, so its source has to close then. output gets what the program prints. waits is called once, when the
 // program is seen waiting for somebody to type. idles says every second in which that changed whether it did next to nothing in it.
 func (b *Built) RunInTerminal(ctx context.Context, input func() (Input, error), output func([]byte) error, waits func(), idles func(idle bool)) (Ended, error) {
-	if b.Away != nil {
-		return b.Away.RunInTerminal(ctx, input, output, waits, idles)
-	}
 	running, stop := context.WithCancel(ctx)
 	defer stop()
 	cmd := b.Command(running)
 	cmd.Env = append(cmd.Env, "TERM=xterm-256color", "COLORTERM=truecolor")
-	tty, err := inTerminal(cmd, &pty.Winsize{Cols: 80, Rows: 24})
+	tty, err := inTerminal(running, cmd, 80, 24)
 	if err != nil {
 		return Ended{}, fmt.Errorf("run the program in a terminal: %w", err)
 	}
 	defer tty.Close()
-	tooMuch := guard(cmd.Process.Pid)
+	tooMuch := guard(cmd)
 	go func() {
 		for {
 			in, err := input()
@@ -61,38 +68,39 @@ func (b *Built) RunInTerminal(ctx context.Context, input func() (Input, error), 
 				return
 			}
 			if in.Cols > 0 && in.Rows > 0 {
-				_ = pty.Setsize(tty, &pty.Winsize{Cols: uint16(min(in.Cols, 1000)), Rows: uint16(min(in.Rows, 1000))})
+				tty.resize(min(in.Cols, 1000), min(in.Rows, 1000))
 			}
 			if _, err := tty.WriteString(in.Data); err != nil {
 				return
 			}
 		}
 	}()
-	ended := make(chan struct{})
+	ended, why := make(chan struct{}), ""
 	go func() {
 		defer close(ended)
 		_ = cmd.Wait()
+		why = tooMuch()
 		b.endRest(cmd)
-		_ = tty.SetReadDeadline(time.Now().Add(time.Second))
+		tty.ended()
 	}()
 
 	go func() {
 		look := time.NewTicker(100 * time.Millisecond)
 		defer look.Stop()
-		seen, before, last := false, worked(cmd.Process.Pid), -1
+		seen, before, last := false, worked(cmd), -1
 		for tick := 1; ; tick++ {
 			select {
 			case <-ended:
 				return
 			case <-look.C:
-				if !seen && reads(cmd.Process.Pid) {
+				if !seen && reads(cmd) {
 					seen = true
 					waits()
 				}
 				if tick%10 > 0 {
 					continue
 				}
-				now := worked(cmd.Process.Pid)
+				now := worked(cmd)
 				idle := 0
 				if now-before < 5 { // of a hundred
 					idle = 1
@@ -135,12 +143,12 @@ func (b *Built) RunInTerminal(ctx context.Context, input func() (Input, error), 
 	if err != nil {
 		return end, fmt.Errorf("show what the program printed: %w", err)
 	}
-	text := string(tail)
+	text := tty.printed(string(tail))
 	end.Report = b.Report(text)
 	if strings.Contains(text, "hard rss limit exhausted") {
 		end.Stopped = fmt.Sprintf("It used more than %d MB of memory.", memoryMB)
 	}
-	if why := tooMuch(); why != "" {
+	if why != "" {
 		end.Stopped = why
 	}
 	var signal syscall.Signal

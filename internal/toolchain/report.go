@@ -14,7 +14,7 @@ var (
 	undefinedLine  = regexp.MustCompile(`([^\s:]+):(\d+):(\d+): runtime error: (.+)$`)
 	assertLine     = regexp.MustCompile("([^\\s:]+):(\\d+): .*Assertion [`'](.+)' failed\\.")
 	clangAssert    = regexp.MustCompile(`Assertion failed: \((.+)\), function .*, file ([^,]+), line (\d+)\.`)
-	clangLibrary   = regexp.MustCompile(`/c\+\+/v1/\S+:\d+: (?:libc\+\+ Hardening )?assertion (.+?) failed: `)
+	clangLibrary   = regexp.MustCompile(`(?:/c\+\+/v1/\S+:\d+: (?:libc\+\+ Hardening )?|\S+:\d+: libc\+\+ Hardening )assertion (.+?) failed: `)
 	clangException = regexp.MustCompile(`terminating due to uncaught exception of type ([^:]+(?:::[^:]+)*)(?:: (.*))?$`)
 	leakLine       = regexp.MustCompile(`^(Direct|Indirect) leak of (\d+) byte`)
 	exceptionLine  = regexp.MustCompile(`terminate called after throwing an instance of '(.+)'`)
@@ -214,7 +214,7 @@ func explainException(kind, what string) string {
 
 // called is the learner's file that a report names. On macOS it names one in a folder without that.
 func (b *Built) called(file string) string {
-	file = filepath.Clean(strings.TrimPrefix(file, b.dir+"/"))
+	file = inOurWords(strings.TrimPrefix(filepath.ToSlash(file), filepath.ToSlash(b.dir)+"/"))
 	if b.has(file) || strings.Contains(file, "/") {
 		return file
 	}

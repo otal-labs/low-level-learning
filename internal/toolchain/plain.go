@@ -1,6 +1,7 @@
 package toolchain
 
 import (
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -517,7 +518,7 @@ func (b *Built) noHeader(file, line, name string) string {
 	switch own := b.find(file, name); {
 	case own == "":
 		return "There is no file called `" + name + "` to include. Check the spelling."
-	case strings.Contains(line, "<") && own == filepath.Join(filepath.Dir(file), name):
+	case strings.Contains(line, "<") && own == path.Join(path.Dir(file), name):
 		return "`" + name + "` is your own file. Its name stands between `\"` and `\"`, and not between `<` and `>`."
 	default:
 		return "The file is there, in `" + strings.TrimSuffix(strings.TrimSuffix(own, name), "/") + "`, but the compiler does not know that it has to look there."
@@ -687,11 +688,11 @@ func (b *Built) includes(file, header string) bool {
 
 // find is the learner's file that an #include in from means, empty when there is none of that name.
 func (b *Built) find(from, name string) string {
-	if near := filepath.Join(filepath.Dir(from), name); b.has(near) {
+	if near := path.Join(path.Dir(from), name); b.has(near) {
 		return near
 	}
 	for file := range b.files {
-		if strings.HasSuffix("/"+file, "/"+strings.TrimPrefix(filepath.Clean(name), "../")) {
+		if strings.HasSuffix("/"+file, "/"+strings.TrimPrefix(path.Clean(name), "../")) {
 			return file
 		}
 	}

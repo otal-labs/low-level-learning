@@ -51,7 +51,17 @@ Nothing that is built in stands in the way of the AGPL-3.0. [The FSF's list](htt
 MIT and BSD. Of the OFL it says only that it is free and that a font is not sold alone. The fonts are files beside the code and not a part of it.
 
 The Go modules are collected for Linux, Windows and macOS together, so the list may name one or two that a system does not use. The web view belongs to the
-system and is not in the app. The installer for Windows is made with NSIS, which was not looked at. WSL itself comes from Microsoft, and Windows installs it.
+system and is not in the app. The installer for Windows is made with NSIS, which was not looked at.
+
+**Beside the app for Windows,** in its folder `kit`, are a compiler and tools as their makers built them. They are programs of their own that the app starts, and not a part of it.
+Their licences are in `kit/licences`, and `SOURCES.txt` there says where the source of each is.
+
+| Licence | What has it | What it asks for |
+| --- | --- | --- |
+| Apache 2.0 with LLVM exceptions | clang, lld, lldb, clangd and their libraries, from llvm-mingw | its text goes along |
+| MIT and the like | the headers and libraries of mingw-w64, CMake, ncurses, PCRE2, Python's library | their texts go along |
+| GPL 3, LGPL 2.1 and 3 | make, bash, coreutils, grep, sed and Cygwin's library | their texts go along, and the source in the same versions, which is in our release `windows-kit-1` |
+| GPL 3 with the runtime library exception | libstdc++ and libgcc | the same. What a learner builds with them is the learner's |
 
 ## What the app downloads
 
@@ -67,7 +77,6 @@ The app has none of these files and no copy of them on a server of ours. The lea
 | Kokoro 82M, packed by audio.cpp | Apache 2.0 | "We welcome the deployment of the model in real use cases", [the model's page](https://huggingface.co/hexgrad/Kokoro-82M), and "Apache-2.0" in [the list of the packed files](https://huggingface.co/audio-cpp/audio.cpp-gguf/blob/0dc9c9307387635eb7731ae879671026c6994824/README.md) | yes |
 | audio.cpp 0.9.10-preview | Apache 2.0 | "Licensed under the Apache License, Version 2.0", [LICENSE](https://github.com/0xShug0/audio.cpp/blob/v0.9.10-preview/LICENSE) | yes |
 | eSpeak NG 1.52.0, packed by espeakng-loader 0.2.4 | GPL 3 or later | "released under the GPL version 3 or later license", [README](https://github.com/espeak-ng/espeak-ng/blob/1.52.0/README.md#license-information) | yes, see below |
-| Ubuntu 24.04's base system and its packages (GCC, Make, CMake, gdb and others), only on Windows | GPL 2 and 3, LGPL, MIT, BSD and others | each package has its own in `/usr/share/doc` | yes: it comes from Ubuntu's own servers, and the app passes nothing on |
 | clangd 23.1.0 | Apache 2.0 with LLVM exceptions | "The LLVM Project is under the Apache License v2.0 with LLVM Exceptions", `LICENSE.TXT` in [the download](https://github.com/clangd/clangd/releases/tag/23.1.0) | yes |
 
 misaki, Kokoro's own helper for English, is not used: audio.cpp asks eSpeak NG.

@@ -80,7 +80,8 @@ func mine() []unix.KinfoProc {
 
 // guard looks after a program that runs, since the system has no limit for its memory. It gives a function that says why it ended the program, empty
 // when it did not.
-func guard(pid int) func() string {
+func guard(cmd *exec.Cmd) func() string {
+	pid := cmd.Process.Pid
 	stop, over := make(chan struct{}), make(chan struct{})
 	why := ""
 	go func() {
@@ -202,8 +203,8 @@ func inFolder(dir string) []int {
 }
 
 // worked is how long a process has had the processor, with all its threads, in hundredths of a second.
-func worked(pid int) int {
-	took, _ := usage(pid)
+func worked(cmd *exec.Cmd) int {
+	took, _ := usage(cmd.Process.Pid)
 
 	return int(took / (10 * time.Millisecond))
 }
@@ -223,7 +224,8 @@ var (
 
 // reads says whether a process is inside of a read. Nothing tells that here but its list of calls, and to get that takes a second. So it is asked for once,
 // when the process has done nothing for three looks, and again only after it worked.
-func reads(pid int) bool {
+func reads(cmd *exec.Cmd) bool {
+	pid := cmd.Process.Pid
 	now, _ := usage(pid)
 	looksMu.Lock()
 	l := looks[pid]

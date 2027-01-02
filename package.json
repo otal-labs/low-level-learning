@@ -7,7 +7,7 @@
     "build": "mygo build",
     "generate": "mygo generate",
     "dev:web": "vite",
-    "build:web": "tsc --noEmit && vite build && bun scripts/notices.ts && bun scripts/helper.ts",
+    "build:web": "tsc --noEmit && vite build && bun scripts/notices.ts && bun scripts/kit.ts",
     "release": "bun scripts/release.ts",
     "typecheck": "tsc --noEmit",
     "check": "tsc --noEmit && bun test src scripts && go vet ./... && go test ./..."

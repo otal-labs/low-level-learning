@@ -158,7 +158,7 @@ func Open(lesson Lesson, language Language) (Version, error) {
 	if err != nil {
 		return Version{}, fmt.Errorf("lesson %q has no version in %q", lesson.ID, language)
 	}
-	v := Version{Text: forMac(string(text), OnMac)}
+	v := Version{Text: forSystem(string(text), System)}
 	if err := readJSON(files, dir+"/exercise.json", &v.Exercise); err != nil {
 		return v, err
 	}

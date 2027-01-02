@@ -14,7 +14,6 @@ internal/app            the services the page calls, and the learner's own files
    ├── internal/render     Markdown to finished blocks, code to colours
    ├── internal/toolchain  compile, run in a terminal, check an exercise
    ├── internal/live       help while code is written, from clangd
-   ├── internal/distro     on Windows: a small Linux system of the app's own, in which those two do their work
    ├── internal/chat       conversations, saved
    ├── internal/tutor      what the tutor is told, and the Provider interface
    │      ├── internal/tutor/local    llama-server
@@ -33,7 +32,7 @@ internal/app            the services the page calls, and the learner's own files
 ```
 
 Packages under `internal/` do not import `internal/app`, and each other only so: everything may use `internal/file`, `internal/store`,
-`internal/secret`, `internal/proc` and `internal/tools`, `internal/live` uses `internal/toolchain`, `internal/distro` both of them, `internal/tutor` and its providers the messages of `internal/chat`, `internal/tutor` the memories, and the providers import it for its
+`internal/secret`, `internal/proc` and `internal/tools`, `internal/live` uses `internal/toolchain`, `internal/tutor` and its providers the messages of `internal/chat`, `internal/tutor` the memories, and the providers import it for its
 interface. `internal/voice` gets the tutor as a function. `main.go` binds the services and opens the window, nothing else.
 
 ## Rules
@@ -147,30 +146,23 @@ ThreadSanitizer cannot be used together with AddressSanitizer. A lesson about th
 
 ## Windows
 
-Windows has no GCC, no `fork` and no leak sanitizer, so the app has a Linux system of its own there, a distribution for WSL 2 with the app's name. Nothing in the
-lessons knows of it. Why it is so is in [DECISIONS.md](DECISIONS.md), number 19.
+The compiler and the tools come with the app, in the folder `kit` beside it. `scripts/kit.ts` puts it together in every build, from pinned archives. Why it is so is in
+[DECISIONS.md](DECISIONS.md), number 19.
 
-```
-LowLevelLearning.exe ── wsl.exe ──▶ /opt/lessons/helper (cmd/helper, in the app's distribution)
-  internal/distro: Machine    one JSON object in a line    internal/distro: Serve
-                                                             ├── internal/toolchain
-                                                             └── internal/live and the download of clangd
-```
-
-- **The seam** is `toolchain.Elsewhere`. When it is set, `Build` asks the helper, and the `Built` that comes back has `Away`, which does what `Run`, `Check` and
-  `RunInTerminal` do. It is nil on every other system. Live help has the same five methods in `live.Help` and in `distro.Machine`.
-- **The helper** is a program for Linux inside of the app (`scripts/helper.ts` builds it at the end of `bun run build:web`). The app puts it into the distribution when its
-  SHA-256 is another one than the last time. It ends when its input does, so nothing runs on when the app is gone.
-- **The setup** is `setup_windows.go`. It reads from the registry what is there, since the `wsl.exe` of a Windows without WSL waits for a key. The steps: Windows installs WSL
-  (`wsl --install --no-distribution`, as administrator, in a hidden console, without which it refuses), a restart, `wsl --import` of Ubuntu's base system, and `setup.sh` in it, which installs
-  the tools of one pinned day. `notes.json` beside the disk remembers that it was finished and whether to go on after the restart. What `wsl.exe` says is told apart by its error codes, which are the
-  same in every language. What happened is in `logs/linux.log`.
-- **In the distribution** the learner has `sudo` without a password and the tools the lessons name. It sees no drive of Windows and starts no program there. `System.Terminal` opens
-  a terminal in it, in the settings and in lessons that say `sudo apt install`.
+- **The compiler** is clang, from llvm-mingw, with clangd, make, CMake and lldb. `internal/toolchain/system_windows.go` has what is different there.
+- **`windows/start.c`** is in every program that is built, by the compiler's settings in `kit/bin/x86_64-w64-windows-gnu.cfg`. It has the program print at once and in UTF-8, and finds memory that was
+  never freed and what the C library of Windows does with wrong addresses, which AddressSanitizer does not see there.
+- **`windows/race.c`** is the library for `-fsanitize=thread`, which LLVM does not have for Windows. It is only in programs of lessons about threads. After an update of the compiler, run those lessons:
+  it replaces some functions inside libc++.
+- **Programs that fork, send signals or use sockets as files** are built by the same clang for Cygwin, whose library and headers are in `kit/unix`. `forUnix` decides it by the headers and the
+  functions in the code. There is no sanitizer for them.
+- **A program and all it starts** are in a job, which bounds its memory and ends with the app. Its terminal is a console of Windows (ConPTY), which draws a screen, so `printed` gets the text back out.
+- **The terminal** of `System.Terminal` is Cygwin's bash with the tools of the kit, in a folder in the learner's home.
 - **Programs beside the app** start with `proc.Begin`, which puts them into a job that Windows ends with the app, and `proc.Quiet`, without which each would open a console window.
-- **Uninstalling** (`scripts/installer.nsh`) removes the distribution, and asks about the learner's work. An update replaces only the app's files.
-- **Trying it:** `GOOS=windows go test -c ./curriculum` makes a program that runs every lesson through the app's own distribution, on a Windows where the app has set it up. Tests of the
-  conversation with the helper run on Linux.
+- **Uninstalling** (`scripts/installer.nsh`) asks about the learner's work. An update replaces only the app's files.
+- **Trying it:** `GOOS=windows go test -c ./curriculum` makes a program that runs every lesson, and so do `./internal/toolchain` and `./internal/live`. On Windows set `LESSONS_KIT` to the folder of the kit. Start
+  them in a session with a desktop: one that came in over ssh has too little room for many programs at once.
+- What the app itself logs is in `logs/app.log`.
 
 ## Live help
 

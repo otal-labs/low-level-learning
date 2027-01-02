@@ -7,6 +7,7 @@ project you will meet is built with it. On Ubuntu you get it with `sudo apt inst
 headers of your own before, in "Namespaces and headers".
 
 <!-- mac: `brew install cmake` brings it, with [Homebrew](https://brew.sh). -->
+<!-- windows: it came with the app. Press **Open the terminal** above. -->
 
 ## Two steps, two folders
 

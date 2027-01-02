@@ -20,7 +20,7 @@ export default defineConfig({
     // macOS shows it when it asks the first time.
     infoPlist: { NSMicrophoneUsageDescription: "So that the tutor hears you in a call. Your voice stays on this computer." },
   },
-  // The uninstaller also removes the Linux system that runs the programs on Windows.
+  // The uninstaller asks about the learner's work.
   windows: { installerInclude: "scripts/installer.nsh" },
   // The archive with install.sh is always made too: it is the way that updates itself, which an app that a package put into /opt cannot.
   // The package that only the voice needs is recommended in internal/app/mygo-plugin.json.

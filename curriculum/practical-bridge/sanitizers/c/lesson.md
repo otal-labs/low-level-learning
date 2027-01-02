@@ -22,6 +22,7 @@ gives the reports their line numbers. There are four that you should know:
 | ThreadSanitizer | `thread` | two threads that touch the same thing without a rule |
 
 <!-- mac: Apple's compiler has all of them but the LeakSanitizer. `gcc` and `g++` are only other names for it there, and its messages have other words than the ones shown here. -->
+<!-- windows: `gcc` and `g++` are other names for the compiler clang in the terminal of the app, and its messages have other words than the ones shown here. What is never freed, and what two threads do at once, is found by parts of this app, so only programs that were built here are checked for it. -->
 
 ## How the address sanitizer sees
 

@@ -92,10 +92,10 @@ copies for both ways. Predict the numbers for 1000 elements before you run it.
 #include <iomanip>
 #include <iostream>
 
-long copies(long pushes, bool doubling) {
-    long capacity = 1;
-    long copied = 0;
-    for (long size = 0; size < pushes; ++size) {
+long long copies(long long pushes, bool doubling) {
+    long long capacity = 1;
+    long long copied = 0;
+    for (long long size = 0; size < pushes; ++size) {
         if (size == capacity) {
             copied += size;
             capacity = doubling ? capacity * 2 : capacity + 1;
@@ -106,7 +106,7 @@ long copies(long pushes, bool doubling) {
 
 int main() {
     std::cout << " elements       one more  doubling\n";
-    for (long n = 10; n <= 100000; n *= 10) {
+    for (long long n = 10; n <= 100000; n *= 10) {
         std::cout << std::setw(9) << n << std::setw(15) << copies(n, false)
                   << std::setw(10) << copies(n, true) << "\n";
     }
@@ -122,8 +122,7 @@ int main() {
    100000     4999950000    131071
 ```
 
-(`std::setw(9)` from `<iomanip>` makes the next thing nine characters wide. `long` is a whole number like `int`, but on
-this computer it goes as far as `long long`.)
+(`std::setw(9)` from `<iomanip>` makes the next thing nine characters wide.)
 
 With one more place each time, a hundred thousand elements need five billion copies. The work grows with the square, as
 in the simple sorts. With doubling it is about 131 thousand. That is little more than one copy for each element.

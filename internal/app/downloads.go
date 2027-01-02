@@ -11,7 +11,7 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"github.com/otal-labs/low-level-learning/internal/distro"
+	"github.com/otal-labs/low-level-learning/internal/toolchain"
 	"github.com/otal-labs/low-level-learning/internal/tools"
 	"github.com/otal-labs/low-level-learning/internal/tutor"
 )
@@ -19,8 +19,6 @@ import (
 // Downloads are the models and programs that run on this computer. Nothing is downloaded before the learner asks for it.
 type Downloads struct {
 	files *tools.Store
-	// away has Live where the programs run in another system, nil elsewhere.
-	away *distro.Machine
 	// came is called when a part is complete.
 	came func(tools.Part)
 
@@ -64,10 +62,8 @@ func (d *Downloads) List() []Download {
 	defer d.mu.Unlock()
 	for _, part := range []tools.Part{tools.Voice, tools.Local, tools.Live} {
 		v := Download{ID: part, Name: downloadNames[part], Bytes: tools.Bytes(part), Ready: d.files.Here(part)}
-		if d.away != nil && part == tools.Live {
-			if v.Ready, v.Bytes = d.away.LiveHere(); v.Bytes == 0 {
-				continue
-			}
+		if part == tools.Live && toolchain.Clangd != "" {
+			v.Ready = true // it came with the app
 		} else if !tools.Runs(part) {
 			continue
 		}
@@ -101,13 +97,7 @@ func (d *Downloads) Start(id tools.Part) error {
 	go func() {
 		defer close(j.over)
 		defer cancel()
-		fetch := d.files.Fetch
-		if d.away != nil && id == tools.Live {
-			fetch = func(ctx context.Context, _ tools.Part, progress func(int64)) error {
-				return d.away.FetchLive(ctx, progress)
-			}
-		}
-		err := fetch(ctx, id, func(done int64) {
+		err := d.files.Fetch(ctx, id, func(done int64) {
 			d.mu.Lock()
 			j.done = done
 			tell := time.Since(j.told) > 500*time.Millisecond
