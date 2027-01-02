@@ -16,6 +16,8 @@ is doing.
 | `SIGPIPE` | writing to a pipe that nobody reads | it ends |
 | `SIGCHLD` | a child has ended | nothing |
 
+<!-- windows: the system has other functions for this. What you run here is built with Cygwin, a library that came with the app and has those of Unix. Nothing looks for mistakes with memory in such a program. -->
+
 ## Catch one
 
 You can give a function to the system and say: when this signal comes, call that. It is a callback, like the one for

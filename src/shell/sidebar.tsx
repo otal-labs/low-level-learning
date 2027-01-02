@@ -22,7 +22,6 @@ import { useMore } from "../lib/more";
 import type { StageProgress, Summary } from "../mygo";
 import { Cell } from "../progress/cells";
 import { UpdateReady } from "../settings/updates";
-import { ProgramsSoon } from "../system/system";
 import { onCloseAutoFocus } from "./focus";
 import { Hint } from "./hint";
 import { ctrl } from "../lib/keys";
@@ -79,7 +78,6 @@ export function Sidebar() {
         <ChevronDown className="size-4" />
       </button>
       <div className="shrink-0 px-2.5 pt-1 pb-2.5">
-        <ProgramsSoon onClick={go(() => app.set({ view: "home" }))} />
         <UpdateReady />
         <button type="button" className={cn(row, "font-medium")} onClick={go(() => app.set({ settingsPart: "tutor" }))}>
           <Settings className="size-4" /> Settings

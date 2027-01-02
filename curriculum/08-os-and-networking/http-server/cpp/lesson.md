@@ -5,6 +5,8 @@ understand each other at once, because both keep to the same protocol. **HTTP** 
 request is a few lines of text, and so is the answer. You can write both by hand. After this lesson you will know what
 happens between a click and a page.
 
+<!-- windows: the system has other functions for this. What you run here is built with Cygwin, a library that came with the app and has those of Unix. Nothing looks for mistakes with memory in such a program. -->
+
 ## What the browser says
 
 This is a complete request:

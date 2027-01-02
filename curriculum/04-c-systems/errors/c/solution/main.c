@@ -59,7 +59,7 @@ void report(enum status status, const struct table *t) {
 
 int main(void) {
     struct table t = {0};
-    long *sums = NULL;
+    long long *sums = NULL;
 
     enum status status = load_table(&t);
     if (status != OK) {
@@ -74,7 +74,7 @@ int main(void) {
         sums[i / t.columns] += t.values[i];
     }
     for (int row = 0; row < t.rows; row++) {
-        printf("%ld\n", sums[row]);
+        printf("%lld\n", sums[row]);
     }
 
 cleanup:

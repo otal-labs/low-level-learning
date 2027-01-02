@@ -4,6 +4,8 @@ A shell looks like part of the computer. It is an ordinary program with a loop: 
 again. You have all the parts: `fork`, `execvp`, `waitpid`, `pipe` and `dup2`. This project puts them together. In the
 end you will run real programs from your own shell, in the terminal of this app.
 
+<!-- windows: the system has other functions for this. What you run here is built with Cygwin, a library that came with the app and has those of Unix. Nothing looks for mistakes with memory in such a program. -->
+
 ## The loop
 
 ```

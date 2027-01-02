@@ -1,4 +1,4 @@
-; What the uninstaller for Windows does besides removing the app: its Linux system always goes, and the learner's work when they say so.
+; What the uninstaller for Windows does besides removing the app: the learner's work goes when they say so.
 !include "nsDialogs.nsh"
 Var RemoveWork
 Var RemoveWorkBox
@@ -11,8 +11,6 @@ Var RemoveWorkBox
   Pop $0
   ${NSD_CreateCheckbox} 0 42u 100% 12u "Delete them too. This cannot be undone."
   Pop $RemoveWorkBox
-  ${NSD_CreateLabel} 0 66u 100% 36u "The Linux system that ran your programs is removed in any case, with everything you saved in its terminal. Other Linux systems on this computer are not touched."
-  Pop $0
   nsDialogs::Show
 !macroend
 
@@ -21,7 +19,7 @@ Var RemoveWorkBox
 !macroend
 
 !macro customUnInstall
-  ; The app makes this folder for its Linux system only. Somebody else's system with the same name has another one.
+  ; Version 0.1.8 had a Linux system in this folder. Somebody else's system with the same name has another one.
   ${If} ${FileExists} "$LOCALAPPDATA\LowLevelLearning\linux\disk\*.*"
     DetailPrint "Removing the Linux system"
     nsExec::Exec '"$PROGRAMFILES64\WSL\wsl.exe" --unregister LowLevelLearning'

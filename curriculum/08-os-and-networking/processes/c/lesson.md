@@ -5,6 +5,8 @@ it, and the Run button of this app does it. A program that is running is called 
 own, a number, and a parent that started it. On Linux, there are two separate steps to it, and the first is one of the
 strangest functions you will meet.
 
+<!-- windows: the system has other functions for this. What you run here is built with Cygwin, a library that came with the app and has those of Unix. Nothing looks for mistakes with memory in such a program. -->
+
 ## One goes in, two come out
 
 `fork` makes a copy of the running process. Both copies go on from the same place.

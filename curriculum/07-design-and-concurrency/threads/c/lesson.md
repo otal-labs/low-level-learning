@@ -14,7 +14,7 @@ at the mistake that makes threads famous.
 typedef struct {
     int from;
     int to;
-    long sum;    // filled by the thread
+    long long sum;    // filled by the thread
 } job;
 
 void *add_up(void *arg) {
@@ -39,7 +39,7 @@ int main(void) {
     }
     pthread_join(first, NULL);
     pthread_join(second, NULL);
-    printf("%ld\n", low.sum + high.sum);
+    printf("%lld\n", low.sum + high.sum);
     return 0;
 }
 ```

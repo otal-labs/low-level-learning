@@ -21,6 +21,9 @@ var (
 	// Apple's linker puts what it misses on a line of its own, and a name of C with a _ in front.
 	appleMissing = regexp.MustCompile(`(?m)^ +"_?([^"]+)", referenced from:$`)
 	appleTwice   = regexp.MustCompile(`(?m)^duplicate symbol '_?([^']+)' in:$`)
+	// LLVM's linker, on Windows.
+	otherMissing = regexp.MustCompile(`(?m)^ld\.lld: error: undefined symbol: (.+)$`)
+	otherTwice   = regexp.MustCompile(`(?m)^ld\.lld: error: duplicate symbol: (.+)$`)
 	chatter      = regexp.MustCompile(`(?m)^-- (?:The CXX? compiler|Detecting|Check for working|Found|Looking|Performing).*\n`)
 	maths        = regexp.MustCompile(`^(?:sqrt|pow|sin|cos|tan|asin|acos|atan|atan2|exp|log|log2|log10|floor|ceil|round|fabs|fmod|hypot|cbrt)f?$`)
 	// builds are what make, cmake and the tools they start say, and what it means.
@@ -48,6 +51,7 @@ func (b *Built) linking() string {
 	shown := b.Log
 	defer func() { b.Log = shown }()
 	b.Log = appleTwice.ReplaceAllString(appleMissing.ReplaceAllString(b.Log, "undefined reference to `$1'"), "multiple definition of `$1'")
+	b.Log = otherTwice.ReplaceAllString(otherMissing.ReplaceAllString(b.Log, "/ld: undefined reference to `$1'"), "/ld: multiple definition of `$1'")
 	for _, m := range linkerTwice.FindAllStringSubmatch(b.Log, -1) {
 		if !strings.HasPrefix(m[1], "__") {
 			return b.madeTwice(nameOf(m[1]))
@@ -271,6 +275,11 @@ const (
 	no
 )
 
+var (
+	listFile       = regexp.MustCompile(`@CMakeFiles\S+\.rsp`)
+	objectsArchive = regexp.MustCompile(`\S*objects\.a\b|\S*--out-implib,\S+`)
+)
+
 // linked says whether a source file went into the program, from the command that linked it.
 func (b *Built) linked(file string) answer {
 	if b.build == "" {
@@ -278,7 +287,12 @@ func (b *Built) linked(file string) answer {
 	}
 	link := ""
 	if text, err := os.ReadFile(filepath.Join(b.dir, "build/CMakeFiles/app.dir/link.txt")); err == nil {
-		link = string(text)
+		// On Windows lists of files are in files of their own, and the learner's are put together into objects.a.
+		link = objectsArchive.ReplaceAllString(listFile.ReplaceAllStringFunc(string(text), func(s string) string {
+			list, _ := os.ReadFile(filepath.Join(b.dir, "build", filepath.FromSlash(strings.ReplaceAll(s[1:], `\`, "/"))))
+
+			return string(list)
+		}), "")
 	} else if before, _, found := strings.Cut(strings.Replace(b.Log, "Undefined symbols for architecture", "/ld: ", 1), "/ld: "); found {
 		lines := strings.Split(before, "\n")
 		if len(lines) > 1 && compilerCalled.MatchString(lines[len(lines)-2]) && !strings.Contains(lines[len(lines)-2], " -c ") {

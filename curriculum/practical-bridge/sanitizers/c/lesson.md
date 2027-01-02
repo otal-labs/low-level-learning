@@ -22,6 +22,7 @@ gives the reports their line numbers. There are four that you should know:
 | ThreadSanitizer | `thread` | two threads that touch the same thing without a rule |
 
 <!-- mac: Apple's compiler has all of them but the LeakSanitizer. `gcc` and `g++` are only other names for it there, and its messages have other words than the ones shown here. -->
+<!-- windows: `gcc` and `g++` are other names for the compiler clang in the terminal of the app, and its messages have other words than the ones shown here. The LeakSanitizer and the ThreadSanitizer do not exist for Windows. This app has its own in their place: that for memory works in its terminal too, and that for threads only in the lessons. -->
 
 ## How the address sanitizer sees
 

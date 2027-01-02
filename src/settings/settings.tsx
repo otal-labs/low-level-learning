@@ -16,7 +16,7 @@ import { arrows } from "../lib/arrows";
 import { words } from "../lib/store";
 import { type Devices, Downloads, type Effort, type Memory, type Part, type ProviderStatus, type Settings as Choices, Tutor, Voice } from "../mygo";
 import { Versions } from "../history/history";
-import { OwnTerminal, Programs } from "../system/system";
+import { OwnTerminal } from "../system/system";
 import { bringBackMemory, memoryHistory } from "../history/memory";
 import { Memories } from "./memories";
 import { PanelsPart } from "./panels";
@@ -451,7 +451,6 @@ function ThisApp({ settings }: { settings: Choices }) {
           ))}
         </dl>
       </section>
-      <Programs className={part} />
       <OwnTerminal className={part} heading={title} />
       <Updates className={part} />
       <section aria-labelledby="places" className={part}>

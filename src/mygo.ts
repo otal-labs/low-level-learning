@@ -202,21 +202,6 @@ export interface DiffPart {
   lines: DiffLine[];
 }
 
-/** State is how far a computer is that cannot run the lessons' programs by itself. */
-export type DistroState = "ready" | "no_wsl" | "restart" | "no_linux" | "working" | "never";
-
-/** Status is what the page shows. */
-export interface DistroStatus {
-  state: DistroState;
-  /** Step says what is done while Working, and Done is how much of everything, from 0 to 1. It is below 0 when nobody knows. */
-  step: string;
-  done: number;
-  /** Error is why the last try ended, in a sentence. */
-  error: string;
-  /** Terminal is true where the learner's terminal is one that the app opens. */
-  terminal: boolean;
-}
-
 /** Download is something that can be downloaded. */
 export interface Download {
   id: Part;
@@ -946,15 +931,11 @@ export const Live = {
   takes: bind<[Draft, Place], Taking>("Live.Takes", (d: Draft, at: Place) => [d, at]),
 } as const;
 
-/** System is what the learner's programs run in: this computer itself, and on Windows a small Linux of the app's own. */
+/** System is the computer on which the learner's programs run. */
 export const System = {
-  /** Install gets what is missing. It returns at once, and SystemChanged tells the rest. */
-  install: bind<[], void>("System.Install", () => []),
-  /** Restart restarts the computer, after which the app goes on. */
-  restart: bind<[], void>("System.Restart", () => []),
-  /** Status is whether programs can run, and what is missing when they cannot. */
-  status: bind<[], DistroStatus>("System.Status", () => []),
-  /** Terminal opens a terminal for the lessons that need one. */
+  /** HasTerminal says whether the app has a terminal with the lessons' tools, for a system that has none of its own. */
+  hasTerminal: bind<[], boolean>("System.HasTerminal", () => []),
+  /** Terminal opens it in a folder of the learner's. */
   terminal: bind<[], void>("System.Terminal", () => []),
 } as const;
 
@@ -968,8 +949,6 @@ export const events = {
   fileDamaged: event<{}>("fileDamaged"),
   /** DownloadsChanged is sent when a download went on, at most twice a second. Fetch the list again. */
   downloadsChanged: event<{}>("downloadsChanged"),
-  /** SystemChanged is sent when setting up what runs the programs went on. Fetch the status again. */
-  systemChanged: event<{}>("systemChanged"),
   /** TutorChanged is sent when a provider's state changed. Fetch the providers again. */
   tutorChanged: event<{}>("tutorChanged"),
   /** ThreadChanged is sent with a thread's ID when something other than the page's own call added to it, such as a call. */

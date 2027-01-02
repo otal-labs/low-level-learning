@@ -104,10 +104,10 @@ numbers for 1000 elements before you run it.
 ```c run
 #include <stdio.h>
 
-long copies(long pushes, int doubling) {
-    long capacity = 1;
-    long copied = 0;
-    for (long count = 0; count < pushes; count++) {
+long long copies(long long pushes, int doubling) {
+    long long capacity = 1;
+    long long copied = 0;
+    for (long long count = 0; count < pushes; count++) {
         if (count == capacity) {
             copied += count;
             capacity = doubling ? capacity * 2 : capacity + 1;
@@ -118,8 +118,8 @@ long copies(long pushes, int doubling) {
 
 int main(void) {
     printf("%9s %14s %9s\n", "elements", "one more", "doubling");
-    for (long n = 10; n <= 100000; n *= 10) {
-        printf("%9ld %14ld %9ld\n", n, copies(n, 0), copies(n, 1));
+    for (long long n = 10; n <= 100000; n *= 10) {
+        printf("%9lld %14lld %9lld\n", n, copies(n, 0), copies(n, 1));
     }
     return 0;
 }
@@ -133,8 +133,6 @@ int main(void) {
     10000       49995000     16383
    100000     4999950000    131071
 ```
-
-(`long` is a whole number like `int`, but on this computer it goes as far as `long long`. Its gap is `%ld`.)
 
 With one more place each time, a hundred thousand elements need five billion copies. The work grows with the square, as
 in the simple sorts. With doubling it is about 131 thousand. That is little more than one copy for each element.

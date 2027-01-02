@@ -5,6 +5,8 @@ You send "left" and then "right" over a socket, in two steps. On the other side,
 promises that the bytes arrive in order. It never heard of your messages. The two sides have to agree on where one
 ends and what is in it, and such an agreement is a **protocol**.
 
+<!-- windows: the system has other functions for this. What you run here is built with Cygwin, a library that came with the app and has those of Unix. Nothing looks for mistakes with memory in such a program. -->
+
 ## The borders are gone
 
 See it for yourself. `socketpair` makes two connected sockets at once, without addresses, which is handy for trying

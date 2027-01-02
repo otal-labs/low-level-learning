@@ -10,8 +10,10 @@ import (
 	"io/fs"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -41,9 +43,12 @@ const (
 // watched is what the compilers are asked to warn about.
 var watched = []string{"-Wall", "-Wextra", "-pthread"}
 
-// Flags are the compiler of a language and what decides which code is right. They are also for who reads the code without building it.
-func Flags(language curriculum.Language) []string {
-	return slices.Concat(compilers[language], watched)
+// Compiler is the program that compiles a language.
+func Compiler(language curriculum.Language) string { return compilers[language][0] }
+
+// Flags are the compiler for a program and what decides which code is right. They are also for who reads the code without building it.
+func Flags(p Program) []string {
+	return slices.Concat(compilers[p.Language], targetOf(p), watched)
 }
 
 // Program is what the learner wrote and how to build it.
@@ -91,34 +96,16 @@ type Built struct {
 	first bool
 	files map[string]string // the learner's
 	bared map[string]string // the same without comments, once they were needed
-	env   []string          // the sanitizers' options
+	env   []string          // the sanitizers' options, and what the system needs
 	limit string            // for the shell that starts it
 	start string            // the program, for the same shell
 
 	patience time.Duration // how long a check may take
 
-	// Away is the program when it was built in another system, which then does what the methods here do.
-	Away Away
 }
-
-// Away is a program in another system.
-type Away interface {
-	Run(ctx context.Context, stdin string, args ...string) (Outcome, error)
-	Check(ctx context.Context, checks []curriculum.Check) ([]CheckResult, error)
-	RunInTerminal(ctx context.Context, input func() (Input, error), output func([]byte) error, waits func(), idles func(idle bool)) (Ended, error)
-	Close()
-}
-
-// Elsewhere builds programs in another system, on a computer that cannot do it itself. It is set before anything is built, and nil otherwise.
-var Elsewhere func(context.Context, Program) (*Built, error)
 
 // Close removes the program and its folder.
 func (b *Built) Close() {
-	if b.Away != nil {
-		b.Away.Close()
-
-		return
-	}
 	_ = os.RemoveAll(b.dir)
 }
 
@@ -144,9 +131,6 @@ func Folder() (string, error) {
 
 // Build compiles a program. Code that does not compile is no error.
 func Build(ctx context.Context, p Program) (*Built, error) {
-	if Elsewhere != nil {
-		return Elsewhere(ctx, p)
-	}
 	if missing := Missing(); missing != "" {
 		return nil, errors.New(missing)
 	}
@@ -161,7 +145,7 @@ func Build(ctx context.Context, p Program) (*Built, error) {
 		return nil, err
 	}
 	b.Plain, b.At = b.inPlainWords()
-	b.limits(p.Language)
+	b.limits(p)
 
 	return b, nil
 }
@@ -172,7 +156,7 @@ func (b *Built) make(ctx context.Context, p Program) error {
 		if !filepath.IsLocal(name) {
 			return fmt.Errorf("%q is not a file name", name)
 		}
-		b.files[filepath.Clean(name)] = text
+		b.files[inOurWords(name)] = text
 		full := filepath.Join(b.dir, name)
 		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
 			return fmt.Errorf("write the program: %w", err)
@@ -193,7 +177,7 @@ func (b *Built) make(ctx context.Context, p Program) error {
 	case "make":
 		return b.steps(ctx, []string{makeProgram, "--no-print-directory"})
 	case "cmake":
-		return b.steps(ctx, []string{cmakeProgram, "-S", ".", "-B", "build", "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=" + b.dir},
+		return b.steps(ctx, []string{cmakeProgram, "-S", ".", "-B", "build", "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=" + filepath.ToSlash(b.dir)},
 			[]string{cmakeProgram, "--build", "build"})
 	}
 
@@ -205,25 +189,38 @@ func (b *Built) compile(ctx context.Context, p Program, sources []string) error 
 	if compiler == nil || len(sources) == 0 {
 		return errors.New("there is nothing to compile")
 	}
-	sanitize := "-fsanitize=address,undefined"
+	sanitize := []string{"-fsanitize=address,undefined"}
 	if p.Sanitizer == "thread" {
-		sanitize = "-fsanitize=thread"
+		sanitize = betweenThreads
 	}
 	// No sanitizer of GCC sees a variable that was never filled, and by luck it is often 0. With the pattern it never is.
-	args := slices.Concat(compiler[1:], watched, []string{
-		"-g", "-fno-omit-frame-pointer", sanitize, "-fno-sanitize-recover=all",
+	args := slices.Concat(compiler[1:], watched, sanitize, []string{
+		"-g", "-fno-omit-frame-pointer", "-fno-sanitize-recover=all",
 		"-ftrivial-auto-var-init=pattern",
-		"-o", "app",
+		"-o", program,
 	}, asText, sources, []string{"-lm"})
-	out, ok, err := b.command(ctx, compiler[0], args...)
-	if err != nil {
-		return err
+	steps := b.otherSteps(p, sources)
+	if steps == nil {
+		steps = [][]string{append([]string{compiler[0]}, args...)}
 	}
-	b.OK = ok
-	b.Diagnostics, b.Log = b.messages(out)
+	all := ""
+	for _, step := range steps {
+		out, ok, err := b.command(ctx, step[0], step[1:]...)
+		if err != nil {
+			return err
+		}
+		all += out
+		if b.OK = ok; !ok {
+			break
+		}
+	}
+	b.Diagnostics, b.Log = b.messages(all)
 
 	return nil
 }
+
+// inOurWords is the name of a file as the learner's files have it, with / on every system.
+func inOurWords(name string) string { return path.Clean(filepath.ToSlash(name)) }
 
 // has says whether a file is the learner's.
 func (b *Built) has(file string) bool {
@@ -247,7 +244,7 @@ func (b *Built) messages(out string) ([]Diagnostic, string) {
 	for line := range strings.Lines(out) {
 		text := strings.TrimSuffix(line, "\n")
 		if m := requiredFrom.FindStringSubmatch(text); m != nil && led == nil {
-			if file := filepath.Clean(m[1]); b.has(file) {
+			if file := inOurWords(m[1]); b.has(file) {
 				led = &Diagnostic{File: file}
 				led.Line, led.Column = b.place(file, m[2], m[3])
 			}
@@ -260,7 +257,7 @@ func (b *Built) messages(out string) ([]Diagnostic, string) {
 
 			continue
 		}
-		d := Diagnostic{File: filepath.Clean(m[1]), Severity: m[4], Message: m[5]}
+		d := Diagnostic{File: inOurWords(m[1]), Severity: m[4], Message: m[5]}
 		d.Line, d.Column = b.place(d.File, m[2], m[3])
 		if isClang {
 			if d.Message, d.code = splitCode(d.Message); b.followsClang(found, d) {
@@ -302,13 +299,18 @@ func (b *Built) steps(ctx context.Context, steps ...[]string) error {
 			return err
 		}
 	}
-	info, err := os.Stat(filepath.Join(b.dir, "app"))
+	info, err := os.Stat(filepath.Join(b.dir, program))
 	if err != nil {
+		if _, err := os.Stat(filepath.Join(b.dir, "app")); err == nil {
+			b.Log += "\nThe file app is not a program.\n"
+
+			return nil
+		}
 		b.Log += "\nThe build made no program called app.\n"
 
 		return nil
 	}
-	if info.Mode()&0o111 == 0 { // what is only compiled can be called app too
+	if info.Mode()&0o111 == 0 && runtime.GOOS != "windows" { // what is only compiled can be called app too
 		b.Log += "\nThe file app is not a program.\n"
 
 		return nil
@@ -327,9 +329,16 @@ func (b *Built) command(ctx context.Context, name string, args ...string) (out s
 	command := slices.Concat(limitedBuild(), []string{name}, args)
 	cmd := exec.CommandContext(ctx, command[0], command[1:]...)
 	cmd.Dir = b.dir
-	cmd.Env = append(os.Environ(), "LC_ALL=C.UTF-8", "TMPDIR="+b.dir) // what a stopped compiler leaves goes with the folder
+	cmd.Env = append(append(os.Environ(), "LC_ALL=C.UTF-8", "TMPDIR="+b.dir), surroundings(b.dir)...) // what a stopped compiler leaves goes with the folder
 	inGroup(cmd)
-	data, err := cmd.CombinedOutput()
+	var data bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &data, &data
+	err = start(cmd)
+	if err == nil {
+		err = cmd.Wait()
+		endGroup(cmd)
+		forget(cmd)
+	}
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		return "", false, errors.New("the compiler was not done after a minute and was stopped")
 	}
@@ -341,7 +350,7 @@ func (b *Built) command(ctx context.Context, name string, args ...string) (out s
 		return "", false, fmt.Errorf("start %s: %w", filepath.Base(name), err)
 	}
 
-	return strings.ReplaceAll(string(data), b.dir+"/", ""), err == nil, nil
+	return withoutFolders(data.String(), b.dir), err == nil, nil
 }
 
 // column turns a place in a line that counts bytes into the editor's.
@@ -381,7 +390,7 @@ var textMessage = regexp.MustCompile(`(?m)^([^\s:]+):(\d+):(?:(\d+):)? (?:fatal 
 func (b *Built) inText(out string) []Diagnostic {
 	var found []Diagnostic
 	for _, m := range textMessage.FindAllStringSubmatch(out, -1) {
-		if file := filepath.Clean(m[1]); b.has(file) {
+		if file := inOurWords(m[1]); b.has(file) {
 			d := Diagnostic{File: file, Severity: m[4], Message: m[5]}
 			d.Line, _ = strconv.Atoi(m[2])
 			place, _ := strconv.Atoi(m[3])
@@ -397,18 +406,19 @@ func (b *Built) inText(out string) []Diagnostic {
 }
 
 // limits decides how the program is kept from filling the computer.
-func (b *Built) limits(language curriculum.Language) {
+func (b *Built) limits(p Program) {
 	memory := strconv.Itoa(memoryMB)
-	options := "color=never:strip_path_prefix=" + b.dir + "/"
+	options := `color=never:strip_path_prefix="` + filepath.ToSlash(b.dir) + `/"`
 	address := options + ":detect_stack_use_after_return=1:hard_rss_limit_mb=" + memory + ":max_allocation_size_mb=" + memory
 	thread := options + ":halt_on_error=1:hard_rss_limit_mb=" + memory
-	if language == curriculum.Cpp {
+	if p.Language == curriculum.Cpp {
 		thread += ":handle_abort=1"
 		address += ":handle_abort=1" // the only way to the line of an uncaught exception or a library's assertion
 	}
 	b.env = []string{"ASAN_OPTIONS=" + address, "UBSAN_OPTIONS=" + options + ":print_stacktrace=1", "TSAN_OPTIONS=" + thread}
-	program, _ := os.ReadFile(filepath.Join(b.dir, "app"))
-	b.limit, b.start = bounds(program)
+	b.env = slices.Concat(b.env, surroundings(b.dir), marks(p))
+	made, _ := os.ReadFile(filepath.Join(b.dir, program))
+	b.limit, b.start = bounds(made)
 }
 
 // Command is the program with its limits, for the caller to give it a terminal or pipes. Its folder is its working
@@ -441,9 +451,6 @@ type Outcome struct {
 // Run runs the program once, without a screen. What it prints goes into a terminal all the same: into a pipe it would be kept back, and a
 // crash would take with it what the learner saw before the same crash in their own run.
 func (b *Built) Run(ctx context.Context, stdin string, args ...string) (Outcome, error) {
-	if b.Away != nil {
-		return b.Away.Run(ctx, stdin, args...)
-	}
 	ctx, cancel := context.WithTimeout(ctx, b.patience)
 	defer cancel()
 	cmd := b.Command(ctx, args...)
@@ -454,28 +461,29 @@ func (b *Built) Run(ctx context.Context, stdin string, args ...string) (Outcome,
 	}
 	defer screen.Close()
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = strings.NewReader(stdin), tty, stderr
-	err = cmd.Start()
+	err = start(cmd)
 	_ = tty.Close()
 	if err != nil {
 		return Outcome{}, fmt.Errorf("run the program: %w", err)
 	}
-	ended := guard(cmd.Process.Pid)
+	ended := guard(cmd)
 	printed := make(chan struct{})
 	go func() {
 		defer close(printed)
 		_, _ = io.Copy(stdout, screen) // ends with EIO once nobody has the terminal open any more
 	}()
 	err = cmd.Wait()
+	why := ended()
 	b.endRest(cmd)
 	_ = screen.SetReadDeadline(time.Now().Add(time.Second))
 	<-printed
 	out := Outcome{
-		Stdout: stdout.kept.String(), Stderr: strings.ReplaceAll(stderr.kept.String(), b.dir+"/", ""),
+		Stdout: stdout.kept.String(), Stderr: withoutFolders(stderr.kept.String(), b.dir),
 		Cut:      stdout.cut || stderr.cut,
 		TimedOut: errors.Is(ctx.Err(), context.DeadlineExceeded),
-		stopped:  ended(),
+		stopped:  why,
 	}
-	out.ExitCode, out.signal = ending(cmd.ProcessState)
+	out.ExitCode, out.signal = ending(cmd)
 	out.waited = out.TimedOut && cmd.ProcessState.UserTime()+cmd.ProcessState.SystemTime() < b.patience/20
 	var exit *exec.ExitError
 	if err != nil && !errors.As(err, &exit) && ctx.Err() == nil && !errors.Is(err, exec.ErrWaitDelay) && !errors.Is(err, syscall.EPIPE) {
@@ -483,15 +491,6 @@ func (b *Built) Run(ctx context.Context, stdin string, args ...string) (Outcome,
 	}
 
 	return out, nil
-}
-
-// ending is the exit code, as a shell says it, and the signal that ended a program.
-func ending(state *os.ProcessState) (int, syscall.Signal) {
-	if status, ok := state.Sys().(syscall.WaitStatus); ok && status.Signaled() {
-		return 128 + int(status.Signal()), status.Signal()
-	}
-
-	return state.ExitCode(), 0
 }
 
 // limited keeps the beginning of what is written and calls full when there is more.
@@ -530,9 +529,6 @@ type CheckResult struct {
 // Check runs the checks of an exercise in their order. One that ran into the time limit is the last: a loop that never ends does so in
 // the others too, and each would take as long.
 func (b *Built) Check(ctx context.Context, checks []curriculum.Check) ([]CheckResult, error) {
-	if b.Away != nil {
-		return b.Away.Check(ctx, checks)
-	}
 	results := make([]CheckResult, 0, len(checks))
 	for _, check := range checks {
 		out, err := b.Run(ctx, check.Stdin, check.Args...)

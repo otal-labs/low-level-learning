@@ -1,0 +1,35 @@
+The compiler and the tools in this folder are the work of others. They are here as their makers built them, and only files that nobody
+needs here were left out. Each has its licence in a folder beside this file.
+
+From llvm-mingw 20261215, https://github.com/mstorsjo/llvm-mingw
+  clang, lld, lldb, clangd, libc++, compiler-rt      Apache 2.0 with LLVM exceptions
+  mingw-w64 headers and libraries, winpthreads       their own, MIT and public domain
+  libpython                                          PSF
+  make 4.4.1                                         GPL 3
+
+From CMake 4.5.2, https://cmake.org
+  cmake                                              BSD
+
+From Cygwin, https://cygwin.com
+  cygwin1.dll                                        LGPL 3 with a linking exception
+  bash, coreutils, grep, sed, gettext, readline, GMP GPL 3 or LGPL 3
+  libstdc++ and libgcc of GCC                        GPL 3 with the runtime library exception
+  libiconv, ncurses, PCRE2, attr                     LGPL 2.1, MIT, BSD, LGPL 2.1
+
+The source of everything here that is under a GPL or LGPL can be downloaded free of charge, in the same versions, from
+  https://github.com/otal-labs/low-level-learning/releases/tag/windows-kit-1
+as these files:
+  attr-2.5.2-2-src.tar.xz
+  bash-5.2.21-1-src.tar.xz
+  coreutils-9.0-1-src.tar.xz
+  cygwin-3.6.12-1-src.tar.xz
+  gcc-14.4.0-1-src.tar.zst
+  gettext-0.26-2-src.tar.xz
+  gmp-6.3.0-1-src.tar.zst
+  grep-3.12-1-src.tar.xz
+  libiconv-1.19-2-src.tar.xz
+  ncurses-6.5+20240427-1-src.tar.xz
+  pcre2-10.50-1-src.tar.zst
+  readline-8.2-2-src.tar.xz
+  sed-4.10-1-src.tar.xz
+  make-4.4.1.tar.gz

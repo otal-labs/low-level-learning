@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -61,6 +62,12 @@ func New(dir string) (*App, error) {
 		return nil, fmt.Errorf("make the app's folder: %w", err)
 	}
 	_ = os.Chmod(dir, 0o700) // the window makes it for everybody to look into
+
+	if runtime.GOOS == "windows" { // a program with a window has nowhere else to write to there
+		if said, err := os.Create(filepath.Join(logs, "app.log")); err == nil {
+			log.SetOutput(said)
+		}
+	}
 	toolchain.Clear(false)
 	harm := &damage{dir: dir}
 	harm.watch()
@@ -114,13 +121,12 @@ func New(dir string) (*App, error) {
 	t.api = anthropic.New(anthropic.Config{Key: t.key.Load, Changed: tutorChanged})
 	t.voice = &Voice{tutor: t, speech: &speech{files: files, dir: logs}, now: Call{State: CallOff}}
 
-	system := newSystem(filepath.Join(shares[0], mygo.App.Name(), "linux"), logs)
 	u := &Updates{manager: updates.New(updates.MyGo{}, func(s updates.Status) { _ = UpdateChanged.Broadcast(s) })}
 	u.ctx, u.cancel = context.WithCancel(context.Background())
 	a := &App{
 		Course: course, Runner: &Runner{Course: course}, Tutor: t, Settings: &Settings{store: choices, tutor: t, damage: harm},
-		Memories: &Memories{store: notes}, History: &History{db: db, memories: notes}, Stats: &Stats{db: db}, Again: &Again{db: db}, Themes: &Themes{store: themes.New(db)}, Voice: t.voice, Downloads: &Downloads{files: files, away: system.setup.Machine, came: t.came},
-		Find: &Find{chats: t.chats, course: lessons}, Updates: u, Live: newLive(files, filepath.Join(logs, "live.log"), system.setup.Machine), System: system,
+		Memories: &Memories{store: notes}, History: &History{db: db, memories: notes}, Stats: &Stats{db: db}, Again: &Again{db: db}, Themes: &Themes{store: themes.New(db)}, Voice: t.voice, Downloads: &Downloads{files: files, came: t.came},
+		Find: &Find{chats: t.chats, course: lessons}, Updates: u, Live: newLive(files, filepath.Join(logs, "live.log")), System: &System{},
 		db: db, dir: dir, quit: make(chan struct{}),
 	}
 	u.doing = a.doing
@@ -149,7 +155,6 @@ func (a *App) Begin() {
 		tools.Clear(filepath.Join(shares[0], mygo.App.Name()))
 	}
 	a.Updates.watch()
-	a.System.setup.Begin()
 	_ = os.Remove(filepath.Join(a.dir, "update-token.json")) // up to 0.1.7 the releases needed one
 	if err := putAway(a.db, a.dir); err != nil {
 		log.Print(err) // they are in nobody's way, and the next start tries again
@@ -185,7 +190,6 @@ func (a *App) Close() {
 	wg.Go(a.Voice.speech.close)
 	wg.Go(a.Updates.close)
 	wg.Go(a.Live.help.Close)
-	wg.Go(a.System.setup.Close)
 	wg.Go(func() { toolchain.Clear(true) })
 	close(a.quit)
 	wg.Go(a.copies.Wait)

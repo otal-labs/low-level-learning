@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -74,7 +75,7 @@ func TestTheCompilerIsLimited(t *testing.T) {
 func TestLinkerErrorIsInTheLog(t *testing.T) {
 	t.Parallel()
 	b := build(t, curriculum.C, "int other(void);\nint main(void) { return other(); }\n")
-	if b.OK || !linkerMissing.MatchString(b.Log) && !appleMissing.MatchString(b.Log) || strings.Contains(b.Log, "/tmp/") {
+	if b.OK || !linkerMissing.MatchString(b.Log) && !appleMissing.MatchString(b.Log) && !otherMissing.MatchString(b.Log) || strings.Contains(b.Log, "/tmp/") {
 		t.Errorf("built %v, log %q", b.OK, b.Log)
 	}
 }
@@ -145,6 +146,9 @@ int main(void) { fwrite("ok", 1, 3, stdout); return 0; }`, "ok␀", false},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
+			if runtime.GOOS == "windows" && strings.Contains(c.code, "fork()") {
+				t.Skip("nothing looks for mistakes with memory in a program that forks there")
+			}
 			got, err := build(t, curriculum.C, c.code).Check(t.Context(), []curriculum.Check{{Stdout: "ok\n"}})
 			if err != nil || got[0].Passed != c.passed || got[0].Outcome.Stdout != c.printed {
 				t.Errorf("%+v, %v", got, err)
@@ -185,6 +189,9 @@ func TestNothingRunsOn(t *testing.T) {
 }
 
 func TestWhatAKilledAppLeftIsCleared(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("everything there is in a group that ends with the app")
+	}
 	gone := exec.Command("true")
 	if err := gone.Run(); err != nil {
 		t.Fatal(err)

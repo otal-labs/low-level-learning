@@ -11,8 +11,8 @@ at the mistake that makes threads famous.
 #include <iostream>
 #include <thread>
 
-long add_up(int from, int to) {
-    long sum = 0;
+long long add_up(int from, int to) {
+    long long sum = 0;
     for (int n = from; n < to; n++) {
         sum += n;
     }
@@ -20,8 +20,8 @@ long add_up(int from, int to) {
 }
 
 int main() {
-    long low = 0;
-    long high = 0;
+    long long low = 0;
+    long long high = 0;
     {
         std::jthread first([&low] { low = add_up(0, 500000); });
         std::jthread second([&high] { high = add_up(500000, 1000000); });

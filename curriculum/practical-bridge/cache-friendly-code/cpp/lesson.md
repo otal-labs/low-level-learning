@@ -26,7 +26,7 @@ int main() {
     }
 
     auto start = std::chrono::steady_clock::now();
-    long by_rows = 0;
+    long long by_rows = 0;
     for (int row = 0; row < side; row++) {
         for (int column = 0; column < side; column++) {
             by_rows += field[row * side + column];
@@ -35,7 +35,7 @@ int main() {
     double rows = seconds_since(start);
 
     start = std::chrono::steady_clock::now();
-    long by_columns = 0;
+    long long by_columns = 0;
     for (int column = 0; column < side; column++) {
         for (int row = 0; row < side; row++) {
             by_columns += field[row * side + column];

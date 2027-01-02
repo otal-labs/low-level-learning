@@ -1,6 +1,5 @@
 import { lazy, Suspense } from "react";
 import { waiting } from "../chat/situation";
-import { Programs, useNoPrograms } from "../system/system";
 import { Messages, Reads } from "./status";
 import { about, NoProgram, Verdict } from "./verdict";
 import { run, work } from "./work";
@@ -11,14 +10,11 @@ const Terminal = lazy(() => import("./terminal"));
 export function Output() {
   const { open, scratch } = work.use((w) => w);
   const state = run.now.use((r) => r);
-  const none = useNoPrograms();
   const go = (d: { file: string; line: number; column: number }) => work.set({ file: d.file, goTo: { file: d.file, line: d.line, column: d.column } });
   const first = (state.plain && state.at?.line ? state.at : undefined) ?? state.report[0];
   return (
     <section aria-label="Terminal" data-part="terminal" className="flex h-full flex-col bg-sunken [container-type:size]">
-      {none && (state.state === "idle" || state.state === "failed") ? (
-        <Programs className="fade-y h-full overflow-y-auto px-5 py-3" />
-      ) : state.state === "idle" ? (
+      {state.state === "idle" ? (
         <p className="px-5 py-3 text-[13px] text-muted-foreground">Run your program and it prints here.</p>
       ) : state.state === "ended" && !state.built ? (
         <div data-result className="fade-y h-full overflow-y-auto overscroll-contain">

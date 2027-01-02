@@ -5,6 +5,8 @@ values to it, and both read back their own. How can one place in memory hold two
 your program sees are not places in the memory chips. They are **virtual** addresses, and the processor translates
 every one of them, at every access.
 
+<!-- windows: the system has other functions for this. What you run here is built with Cygwin, a library that came with the app and has those of Unix. Nothing looks for mistakes with memory in such a program. -->
+
 ## Pages
 
 A table with an entry for every byte would be larger than the memory. So memory is divided into **pages**, usually of
@@ -36,12 +38,13 @@ int main(void) {
 }
 ```
 
-```output mac=other
+```output mac=other windows=other
 a page has 4096 bytes
 20490 is in page 5 at 10
 ```
 
-(On some computers, for example a Mac with Apple's processor, a page has 16384 bytes. So ask, and do not write 4096
+(On some computers, for example a Mac with Apple's processor, a page has 16384 bytes, and programs of this stage
+see 65536 on Windows. So ask, and do not write 4096
 into your program.)
 
 This one idea explains a surprising number of things:

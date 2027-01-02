@@ -21,6 +21,7 @@ the line is what you type. If `g++` is not found, `sudo apt install build-essent
 and `make`.
 
 <!-- mac: `xcode-select --install` brings them. `gcc` and `g++` are other names for Apple's compiler clang there, so its messages have other words than the ones shown here. -->
+<!-- windows: press **Open the terminal** above, and everything is there. `gcc` and `g++` are other names for the compiler clang in it, so its messages have other words than the ones shown here, and a program is called `app.exe`. `./app` starts it all the same. -->
 
 This lesson needs only the first stage. gdb, sanitizers, profiling and caches go well with the stage on memory. CMake,
 lldb, "Testing larger code" and "Reading a codebase" use classes and headers, so do them after the stage C++ bridge.
@@ -218,6 +219,7 @@ although the build was fine. The message then begins with `error while loading s
 what the program looks for.
 
 <!-- mac: `otool -L app` does the work of `ldd`. -->
+<!-- windows: `objdump -p app.exe | grep "DLL Name"` does the work of `ldd`. -->
 
 ## Remember
 

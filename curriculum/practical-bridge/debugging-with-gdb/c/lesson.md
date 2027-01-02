@@ -8,6 +8,7 @@ You need a terminal for this lesson, and gdb: `sudo apt install gdb`, or on Arch
 this as `lockers.c`:
 
 <!-- mac: gdb does not run on the newer ones with a processor of Apple's. Read the sessions to see how a debugger is used, and type those of the next lesson, "Debugging with lldb". -->
+<!-- windows: the terminal of the app has lldb and no gdb. Read the sessions to see how a debugger is used, and type those of the next lesson, "Debugging with lldb". -->
 
 ```c run
 #include <stdio.h>

@@ -40,52 +40,23 @@ What was chosen where there was a choice, and why.
 18. **Packages depend on all tools of the lessons,** also gdb and CMake, which only some need: a learner should not have to install something in the middle of a lesson.
     Perl is there for one program that the lesson about pipes starts, and Debian has it anyway.
     Git, curl, LLDB and perf stay out. The lessons that want them say how to get them.
-19. **On Windows the lessons run in WSL 2,** in a small distribution that belongs to the app. The app itself is a Windows program. Tried on
-    GitHub's `windows-latest` (Windows Server 2025, 2 processors and 4 GB for WSL 3.0.5), against the other way, llvm-mingw 20261215, a compiler the app
-    would download.
+19. **On Windows the app brings its own compiler.** Version 0.1.8 ran the lessons in WSL 2, where all of them worked at once. But it asked for an administrator, a restart and ten minutes, it did
+    not work with the older WSL that is a part of Windows 10, and a beginner should not have to know what WSL is.
 
-    | | WSL 2, GCC 13 | llvm-mingw, Clang 23 |
-    | --- | --- | --- |
-    | Lessons that work, of 139 versions | 139 | 99 |
-    | Programs that fail, of 822 | 0 | 89 |
-    | Exercises whose own solution fails | 0 | 22 |
-    | On the disk | 1.3 GB | 0.7 GB |
-    | The learner has to install | WSL, as administrator, with a restart | nothing |
-
-    **What fails with llvm-mingw.** It has no thread sanitizer, which 9 versions need. All 13 versions about the operating system fail: they use `fork`, sockets,
-    `sigaction` or `mmap`. In 11 versions a mistake goes by without a word, 7 times because Windows has no leak sanitizer. `long` has 32 bits there, so right programs overflow
-    in 5. Three more fail because Clang and its library are stricter than GCC, one of them
-    with a false alarm. (One version counts twice.) The sentences that explain an error are also written for GCC's messages.
-
-    **How it feels in WSL.** A small Linux program in the distribution stays running and does the work of `internal/toolchain`. The app talks to it through the
-    standard input and output of one `wsl.exe`.
+    With clang from llvm-mingw alone, 104 of 139 lesson versions worked. What was missing, and what does it now:
 
     | | |
     | --- | --- |
-    | First start, the virtual machine with it | 2.8 s, with systemd 4.2 s |
-    | The helper is ready, in a distribution that runs | 85 ms |
-    | Build a small program in C, in C++ | 59 ms, 0.67 s |
-    | Run a small program to its end | 11 ms |
-    | A key and its echo | 4.5 ms |
-    | Stop an endless program that had forked | 5 ms |
-    | Memory of the virtual machine after that | 0.9 GB |
+    | No look for memory that was never freed | `windows/start.c` |
+    | What `printf`, `scanf` and the like do with wrong addresses goes unseen | `windows/start.c` |
+    | No ThreadSanitizer, which 9 versions need | `windows/race.c` |
+    | No `fork`, `sigaction`, `mmap` or sockets that are files, which 14 need | the same clang builds these programs for Cygwin |
+    | `long` has 32 bits | the lessons say `long long` where it matters |
 
-    The terminal, a new size, Ctrl+C, "the program waits for input" and the limit on output worked through it, with the code there is. ConPTY is not needed, since the terminal
-    is in Linux. When the app was killed, its program was gone a second later. All tests of `internal/toolchain` pass with two at a time. With all at once the one that
-    fills 1 GB of memory ran into its three seconds, and alone it takes one or two.
+    Now all 139 work. Tried on Windows 10 (19045) in a virtual machine.
 
-    **A distribution of its own,** not the learner's. `wsl --import` left theirs the default one and `wsl --unregister` took only ours away. Where there is none yet, ours
-    becomes the default. An account without administrator rights could import it. It sees no drive of Windows and could start no program of Windows, so a mistake of the
-    learner stays inside. It stops by itself within 16 seconds after its last program. A server in it answers the browser at `localhost`.
-
-    **What is in it.** Ubuntu's base 24.04.5 (30 MB, pinned by its SHA-256) with `g++ make cmake` and systemd from Ubuntu's snapshot of one day, which pins every version. Setting
-    it up took a minute on the runner. A finished file would take 6 seconds, but it has 151 MB that somebody has to host, with the duties of the GPL. systemd costs 20 MB and
-    1.4 s, and the limits on processes and memory then work as on Linux, without new code.
-
-    **Files stay inside** and go through the helper. 100 small files took 0.3 s inside, 0.5 s over `\\wsl.localhost` and 1.8 s on `/mnt/c`.
-
-    **Since built and tried** in a Windows 11 Pro virtual machine, in the app's window: from the one line that installs the app over WSL and the restart to every lesson. On the disk it is 1.5 GB with the
-    tools for the terminal. **Not tried:** Windows 10, and a computer that is not a virtual machine.
+    **The price:** the installer has about 75 MB instead of 15, and the app takes about 450 MB. Programs for Cygwin have no sanitizer. A new version of the compiler can break `race.c`, and the lessons about threads say so.
+    **Left out:** GCC, since there is none for Windows with sanitizers, and a small virtual machine inside the app, where compiling would have taken many times as long.
 20. **The voice and the local tutor are not on Windows yet.** There the settings say so. Both need other builds of their programs, and there was no Windows with such a graphics card to try them on.
 21. **On a Mac the compiler is Apple's,** from the command line tools of Xcode. It is what every Mac developer has, and GCC from Homebrew has no sanitizers on a processor of Apple's.
     The price is that memory which was never freed, and the order of locks, are not found there. The lessons say so where it matters, and a check says nothing about it.

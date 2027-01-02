@@ -34,6 +34,7 @@ func Clear(own bool) {
 func (b *Built) endRest(cmd *exec.Cmd) {
 	if cmd.Process != nil {
 		endGroup(cmd)
+		forget(cmd)
 	}
 	endAll(b.dir)
 }

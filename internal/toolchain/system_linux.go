@@ -72,13 +72,13 @@ func install(tool string) string {
 }
 
 // bounds are the limits a program gets in the shell that starts it, and how it is started.
-func bounds(program []byte) (limit, start string) {
+func bounds(made []byte) (limit, start string) {
 	limit, start = "ulimit -c 0; ulimit -f "+strconv.Itoa(maxFileKB*blocks)+"; ", "./app"
 	// These two reserve terabytes of addresses, which ulimit would refuse.
 	switch {
-	case bytes.Contains(program, []byte("__tsan_init")):
+	case bytes.Contains(made, []byte("__tsan_init")):
 		start = "/usr/bin/setarch -R ./app" // GCC's ThreadSanitizer refuses some of the random addresses of newer kernels
-	case !bytes.Contains(program, []byte("__asan_init")):
+	case !bytes.Contains(made, []byte("__asan_init")):
 		limit += "ulimit -v " + strconv.Itoa(memoryMB<<10) + "; "
 	}
 
@@ -123,7 +123,7 @@ func threads() int {
 
 // guard looks after a program that runs, where the system has no limit for it. It gives a function that says why it ended the program, empty
 // when it did not. Here the limits are the system's.
-func guard(int) func() string { return func() string { return "" } }
+func guard(*exec.Cmd) func() string { return func() string { return "" } }
 
 // inFolder are the processes that run in a program's folder or have it in the environment they were started with.
 func inFolder(dir string) []int {
@@ -145,8 +145,8 @@ func inFolder(dir string) []int {
 
 // worked is how long a process has had the processor, with all its threads, in hundredths of a second.
 // shortcut: without the programs it started, count its control group when a lesson lets one of them work for long.
-func worked(pid int) int {
-	stat, _ := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid))
+func worked(cmd *exec.Cmd) int {
+	stat, _ := os.ReadFile(fmt.Sprintf("/proc/%d/stat", cmd.Process.Pid))
 	_, rest, _ := strings.Cut(string(stat), ") ")
 	sum := 0
 	if fields := strings.Fields(rest); len(fields) > 12 {
@@ -160,8 +160,8 @@ func worked(pid int) int {
 }
 
 // reads says whether a process is inside of a read from its standard input. A program that cannot be looked into does not.
-func reads(pid int) bool {
-	call, err := os.ReadFile(fmt.Sprintf("/proc/%d/syscall", pid))
+func reads(cmd *exec.Cmd) bool {
+	call, err := os.ReadFile(fmt.Sprintf("/proc/%d/syscall", cmd.Process.Pid))
 
 	return err == nil && strings.HasPrefix(string(call), fmt.Sprintf("%d 0x0 ", syscall.SYS_READ))
 }

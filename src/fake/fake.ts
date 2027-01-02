@@ -2,7 +2,6 @@
 // It is loaded in development only and is no part of the built app.
 import type { Channel, Runtime, Source } from "mygo-runtime";
 import type {
-  DistroStatus,
   About,
   AnswerEvent,
   Block,
@@ -50,8 +49,6 @@ const data = raw as unknown as {
 };
 
 const kind = new URLSearchParams(location.search).get("fake");
-/** With &system=no_wsl it is a Windows that has nothing yet. */
-let system: DistroStatus = { state: (new URLSearchParams(location.search).get("system") ?? "ready") as DistroStatus["state"], step: "", done: 0, error: "", terminal: false };
 const full = kind === "full" || kind === "long";
 const sleep = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((done, stop) => {
@@ -440,21 +437,7 @@ const services: Record<string, (signal: AbortSignal | undefined, ...args: any[])
   },
   "Live.Takes": (): Taking => ({ ways: [{ label: "int printf(const char *format, ...)", parameters: [[11, 29], [31, 34]] }], way: 0, parameter: 0 }),
   "Live.Names": (): Name[] => [{ text: "total", kind: 6, is: "int" }, { text: "printf", kind: 3, is: "int" }],
-  "System.Status": (): DistroStatus => system,
-  "System.Install": () => {
-    const then = system.state === "no_wsl" ? "restart" : "ready";
-    const steps = then === "restart" ? ["Windows asks for your permission, and then installs its part. This takes a few minutes"] : ["Downloading Linux", "Starting Linux", "Downloading the compiler and its tools", "Installing the compiler and its tools", "Almost done"];
-    let at = 0;
-    const go = setInterval(() => {
-      system = at < steps.length * 4 ? { state: "working", step: steps[Math.floor(at / 4)]!, done: then === "restart" ? -1 : at / steps.length / 4, error: "", terminal: false } : { state: then, step: "", done: 0, error: "", terminal: then === "ready" };
-      if (at++ >= steps.length * 4) clearInterval(go);
-      emit("systemChanged");
-    }, 400);
-  },
-  "System.Restart": () => {
-    system = { ...system, state: "no_linux" };
-    emit("systemChanged");
-  },
+  "System.HasTerminal": () => new URLSearchParams(location.search).has("terminal"),
   "System.Terminal": () => {},
   "Runner.Missing": () => (kind === "error" ? "There is no compiler on this computer yet, and your programs need one. Open a terminal, type “sudo apt install build-essential” and press Enter. Then try again" : ""),
   "Runner.Run": (signal, program: Program, source: FakeSource<Terminal>, events: FakeChannel<RunEvent>) => run(program, source, events, signal),

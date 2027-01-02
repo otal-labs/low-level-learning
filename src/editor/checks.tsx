@@ -12,12 +12,10 @@ import { Line } from "../lesson/quiz";
 import { differences, headline, matter, linesOf, type Piece, type Row, rows } from "./outputs";
 import { Messages } from "./status";
 import { NoProgram, Verdict } from "./verdict";
-import { Programs, useNoPrograms } from "../system/system";
 import { chosen, openLesson, placeOf, work } from "./work";
 
 export function Checks({ open }: { open: OpenLesson }) {
   const { checking, report, checkError, file } = work.use((w) => w);
-  const none = useNoPrograms();
   const go = (d: { file: string; line: number; column: number }) => work.set({ file: d.file || file, goTo: { file: d.file || file, line: d.line, column: d.column } });
   if (checking)
     return (
@@ -25,7 +23,6 @@ export function Checks({ open }: { open: OpenLesson }) {
         Checking…
       </p>
     );
-  if (none && (checkError || !report)) return <Programs className="px-5 py-3" />;
   if (checkError)
     return (
       <p role="alert" className="px-5 py-3 text-[13px] text-destructive select-text">

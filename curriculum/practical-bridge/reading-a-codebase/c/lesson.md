@@ -13,6 +13,7 @@ terminal in a folder of your own, and press Enter. You need not read it. It make
 settings of git alone.
 
 <!-- mac: git and make came with the compiler. -->
+<!-- windows: make is in the terminal of the app, and you get git from [git-scm.com](https://git-scm.com). -->
 
 ```sh
 sh <<'TRAM'

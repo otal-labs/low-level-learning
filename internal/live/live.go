@@ -180,7 +180,7 @@ func (h *Help) start(ctx context.Context) error {
 	alive, stop := context.WithCancel(context.Background())
 	command := append(proc.Limited(memoryKB), exe,
 		// Only these two are asked where the system's headers are.
-		"--query-driver="+toolchain.Flags(curriculum.C)[0]+","+toolchain.Flags(curriculum.Cpp)[0],
+		"--query-driver="+toolchain.Compiler(curriculum.C)+","+toolchain.Compiler(curriculum.Cpp),
 		"--background-index=0", "--clang-tidy=0", "--pch-storage=memory", "-j=3", "--limit-results=200", "--log=error")
 	cmd := proc.Command(alive, log, command[0], command[1:]...)
 	cmd.Dir = os.TempDir()
@@ -422,8 +422,11 @@ func (s *server) move(c Code, commands [][]string) error {
 var ours = []string{".clangd", "compile_commands.json", "compile_flags.txt"}
 
 func (f folder) uri(name string) string {
-	return (&url.URL{Scheme: "file", Path: string(f) + "/" + name}).String()
+	return (&url.URL{Scheme: "file", Path: f.path() + "/" + name}).String()
 }
+
+// path is the folder as an address has it, which begins with a / also in front of a drive of Windows.
+func (f folder) path() string { return "/" + strings.TrimPrefix(filepath.ToSlash(string(f)), "/") }
 
 // name is the learner's file at an address, empty for one of the system.
 func (f folder) name(uri string) string {
@@ -431,12 +434,12 @@ func (f folder) name(uri string) string {
 	if err != nil {
 		return ""
 	}
-	name, ok := strings.CutPrefix(u.Path, string(f)+"/")
-	if !ok {
+	folder := f.path() + "/"
+	if len(u.Path) < len(folder) || !strings.EqualFold(u.Path[:len(folder)], folder) { // a drive can be c: and C:
 		return ""
 	}
 
-	return name
+	return u.Path[len(folder):]
 }
 
 func isSource(name string) bool { return slices.Contains([]string{".c", ".cpp"}, path.Ext(name)) }
@@ -450,7 +453,7 @@ var (
 
 // commands are how each source is compiled, its name last.
 func (c Code) commands() [][]string {
-	flags := toolchain.Flags(c.Language)
+	flags := toolchain.Flags(toolchain.Program{Language: c.Language, Files: c.Files, Build: c.Build})
 	// A build of the learner's own decides the flags. It is read and not run: what is not found here only means that less is said.
 	if c.Build != "" {
 		flags = slices.DeleteFunc(flags, func(f string) bool { return strings.HasPrefix(f, "-W") })

@@ -2,6 +2,8 @@ package toolchain
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
@@ -42,7 +44,7 @@ func TestReportsPointAtTheLearnersLines(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			if curriculum.OnMac && name == "leak" {
+			if curriculum.OnMac() && name == "leak" {
 				t.Skip("Apple's compiler does not look for it")
 			}
 			b, err := Build(t.Context(), Program{Language: c.language, Sanitizer: c.sanitizer, Files: map[string]string{"main." + string(c.language): c.code}})
@@ -112,12 +114,23 @@ func TestACheckSaysWhatStoppedTheProgram(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			if curriculum.OnMac && (strings.HasSuffix(c.want, "hold each other.") || name == "use after free beside threads" || name == "two orders of locks" || strings.HasPrefix(name, "division in") && runtime.GOARCH == "arm64") {
+			if curriculum.OnMac() && (strings.HasSuffix(c.want, "hold each other.") || name == "use after free beside threads" || name == "two orders of locks" || strings.HasPrefix(name, "division in") && runtime.GOARCH == "arm64") {
 				t.Skip("Apple's compiler does not look for what was never freed, nor beside threads for the order of locks and what was freed, and its processor divides by zero without a word")
+			}
+			if runtime.GOOS == "windows" {
+				if name == "two orders of locks" { // it tells of the later one first
+					c.want = strings.NewReplacer("In line 5", "In line 9", "is in line 9", "is in line 5").Replace(c.want)
+				}
+				if name == "use after free beside threads" || name == "waits for ever" {
+					t.Skip("nobody there looks for what was freed beside threads, and a program for Cygwin waits in another way")
+				}
+				if name == "an array too large" {
+					c.want = "The stack is full. Is a local array too large for it?" // and there is none left to say where
+				}
 			}
 			if isClang {
 				c.want = strings.Replace(c.want, "-16843010", "-1431655766", 1)
-				if curriculum.OnMac && name == "thread not joined" {
+				if runtime.GOOS != "linux" && name == "thread not joined" {
 					c.want = "`std::terminate` ended the program. Is a `std::thread` neither joined nor detached?"
 				}
 				if name == "pointer without a value" {
@@ -159,5 +172,28 @@ func TestWhatWasPrintedBeforeACrashIsInTheCheck(t *testing.T) {
 		if r := results[0]; r.Outcome.Stdout != "first\n" || r.Miss != Crashed {
 			t.Errorf("%s: %s after printing %q", language, r.Miss, r.Outcome.Stdout)
 		}
+	}
+}
+
+// Nothing is worse than a right program that is called wrong. In each of these something still has the memory when the program ends: a pointer into the
+// middle of it, a variable of main during exit, an exception, another thread.
+func TestRightProgramsAreNotReported(t *testing.T) {
+	t.Parallel()
+	files, err := filepath.Glob("testdata/right/*")
+	if err != nil || len(files) == 0 {
+		t.Fatal(files, err)
+	}
+	for _, file := range files {
+		t.Run(filepath.Base(file), func(t *testing.T) {
+			t.Parallel()
+			code, err := os.ReadFile(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			out, err := build(t, curriculum.Language(filepath.Ext(file)[1:]), string(code)).Run(t.Context(), "")
+			if err != nil || out.ExitCode != 0 {
+				t.Errorf("exit code %d, %v\n%s", out.ExitCode, err, out.Stderr)
+			}
+		})
 	}
 }
