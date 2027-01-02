@@ -392,7 +392,10 @@ async function check(id: string, language: Language, files: Record<string, strin
   return { built: true, diagnostics: unused, log: "", at: unused[0] ?? nowhere, plain: unused.length ? "<code>unused</code> is made here and never used." : "", results, passed: good };
 }
 
+/** With &update=42 a new version is being downloaded and 42% of it has come. */
+const coming = new URLSearchParams(location.search).get("update");
 const update = (): Status => {
+  if (coming) return { state: "downloading", current: "0.1.0", version: "0.2.0", percent: Number(coming), page: "", reason: "" };
   const state = kind === "long" ? "ready" : kind === "error" ? "failed" : "up_to_date";
   return { state, current: "0.1.0", version: state === "ready" ? "0.2.0" : "", percent: 0, page: "", reason: kind === "error" ? "GitHub cannot be reached. Is this computer online?" : "" };
 };

@@ -1,4 +1,4 @@
-import { ArrowDownToLine, RotateCw } from "lucide-react";
+import { ArrowDownToLine, LoaderCircle, RotateCw } from "lucide-react";
 import { useId } from "react";
 import { Button } from "@/components/ui/button";
 import { flush } from "../editor/work";
@@ -17,6 +17,19 @@ export function watchUpdates() {
   Updater.status().then(show, complain);
 }
 
+const around = 2 * Math.PI * 7;
+
+/** How much of an update has come, as a ring that fills, and one that turns while it is unpacked. */
+function Ring({ percent }: { percent: number }) {
+  if (percent >= 100) return <LoaderCircle aria-hidden className="size-4 shrink-0 motion-safe:animate-spin" />;
+  return (
+    <svg viewBox="0 0 16 16" fill="none" strokeWidth="2" aria-hidden className="size-4 shrink-0 -rotate-90">
+      <circle cx="8" cy="8" r="7" className="stroke-foreground/20" />
+      <circle cx="8" cy="8" r="7" stroke="currentColor" strokeLinecap="round" strokeDasharray={around} strokeDashoffset={around * (1 - percent / 100)} className="transition-[stroke-dashoffset] duration-300 ease-out motion-reduce:transition-none" />
+    </svg>
+  );
+}
+
 /** At the foot of the sidebar, where it covers nothing, and short at the top of the window while the sidebar is hidden. */
 export function UpdateReady({ short }: { short?: boolean }) {
   const status = updates.use((u) => u.status);
@@ -28,6 +41,24 @@ export function UpdateReady({ short }: { short?: boolean }) {
         <span className="text-[13px] font-normal text-muted-foreground">Download</span>
       </a>
     );
+  if (status?.state === "downloading") {
+    const label = says.downloading(status);
+    return short ? (
+      <Hint side="bottom" label={label}>
+        <span role="img" aria-label={label} tabIndex={0} className="grid size-8 place-items-center rounded-lg text-muted-foreground">
+          <Ring percent={status.percent} />
+        </span>
+      </Hint>
+    ) : (
+      <div role="progressbar" aria-label={`Downloading version ${status.version}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={status.percent} className="flex h-9 items-center gap-2.5 px-2.5 text-sm text-muted-foreground">
+        <Ring percent={status.percent} />
+        <span className="min-w-0 flex-1 truncate">
+          {status.percent < 100 ? "Updating to" : "Unpacking"} {status.version}
+        </span>
+        {status.percent < 100 && <span className="text-[13px] tabular-nums">{status.percent}%</span>}
+      </div>
+    );
+  }
   if (status?.state !== "ready") return null;
   if (short)
     return (
@@ -49,7 +80,7 @@ export function UpdateReady({ short }: { short?: boolean }) {
 const says: Record<Status["state"], (status: Status) => string> = {
   checking: () => "Looking for an update…",
   up_to_date: () => "This is the newest one.",
-  downloading: (s) => `Version ${s.version} is being downloaded, ${s.percent}%.`,
+  downloading: (s) => (s.percent < 100 ? `Version ${s.version} is being downloaded, ${s.percent}%.` : `Version ${s.version} is being unpacked.`),
   ready: (s) => `Update ${s.version} ready. It starts with the app the next time, or now.`,
   by_hand: (s) => `Version ${s.version} is out. This copy cannot update itself, so download the new one and install it as you did this one.`,
   failed: (s) => s.reason,
@@ -70,6 +101,7 @@ export function Updates({ className }: { className: string }) {
         <p className="min-w-0 text-sm">
           Version {status.current}
           <span role="status" className="mt-0.5 block text-[13px] leading-snug text-muted-foreground tabular-nums select-text">
+            {state === "checking" && <LoaderCircle aria-hidden className="mr-1.5 inline size-3.5 align-[-2px] motion-safe:animate-spin" />}
             {says[state](status)}
           </span>
         </p>
