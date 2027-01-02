@@ -43,7 +43,7 @@ Open PowerShell from the Start menu and type:
 irm https://github.com/otal-labs/low-level-learning/releases/latest/download/install.ps1 | iex
 ```
 
-The app opens by itself. The compiler and everything else the lessons need is in it, so there is nothing to set up. It takes about 450 MB of the disk, and is removed in the settings of
+The app opens by itself. The compiler and everything else the lessons need is in it, so there is nothing to set up. It takes about 350 MB of the disk, and is removed in the settings of
 Windows, under Apps.
 
 The `.exe` is not signed, so Windows may warn about it: press **More info** and **Run anyway**.
